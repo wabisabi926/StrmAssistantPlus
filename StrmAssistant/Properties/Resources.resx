@@ -201,7 +201,7 @@
     <value>Auto Merge Multi-version</value>
   </data>
   <data name="GeneralOptions_MergeMultiVersion_Auto_merge_multiple_versions_if_in_the_same_folder_" xml:space="preserve">
-    <value>While library scan, auto merge movies and series to multi versions, bypass naming convention. Default is OFF.</value>
+    <value>During a library scan, automatically merge movies and series into multiple versions without requiring naming conventions. Default is OFF.</value>
   </data>
   <data name="PluginOptions_ModOptions_Mod_Features" xml:space="preserve">
     <value>Search</value>
@@ -396,7 +396,7 @@
     <value>Enforce Library Order</value>
   </data>
   <data name="UIFunctionOptions_EnforceLibraryOrder_Enforce_library_order_per_the_first_admin__Default_if_OFF_" xml:space="preserve">
-    <value>Enforce customized library order per the first admin. Default if OFF.</value>
+    <value>Enforce customized library order per the first admin. Default is OFF.</value>
   </data>
   <data name="EnforceUserDisplayOption_LibraryOrder_LibraryOrder" xml:space="preserve">
     <value>Library order</value>
@@ -564,7 +564,7 @@
     <value>Unavailable</value>
   </data>
   <data name="InvalidMarkerEnabledLibraryScope" xml:space="preserve">
-    <value>None of TV show libraries has intro detection enabled. Favorites is invalid.</value>
+    <value>None of the TV show libraries has intro detection enabled. Favorites is invalid.</value>
   </data>
   <data name="NetworkOptions_EditorTitle_Network" xml:space="preserve">
     <value>Network</value>
@@ -747,7 +747,7 @@
     <value>Enable Periodic Memory Cleanup</value>
   </data>
   <data name="GeneralOptions_EnableMemoryCleanup_Description" xml:space="preserve">
-    <value>Periodically force a full GC and (on Windows) trim the process working set to prevent Emby's memory from growing unboundedly. Default is True.</value>
+    <value>Periodically force a full GC and (on Windows) trim the process working set to prevent Emby's memory from growing unboundedly. Default is ON.</value>
   </data>
   <data name="GeneralOptions_MemoryCleanupInterval_Title" xml:space="preserve">
     <value>Memory Cleanup Interval (Minutes)</value>
@@ -813,7 +813,7 @@
     <value>Show Collections from Seasons</value>
   </data>
   <data name="UIFunctionOptions_ShowCollectionsFromSeasons_Show_collections_for_TV_show_considering_its_seasons__Default_is_OFF_" xml:space="preserve">
-    <value>Show collections for TV show considering its seasons. Default is OFF.</value>
+    <value>Show collections for a TV show, taking its seasons into account. Default is OFF.</value>
   </data>
   <data name="ServerPreferredMetadataLanguageIsNotZh" xml:space="preserve">
     <value>Server Preferred Metadata Language is not set to Chinese. RefreshPerson Task Aborted.</value>
@@ -990,7 +990,7 @@
     <value>Enable Deep Delete</value>
   </data>
   <data name="ExperienceEnhanceOptions_EnableDeepDelete_Attempt_to_cascade_delete_the_underlying_file_of_strm_or_symlink__Default_is_OFF_" xml:space="preserve">
-    <value>Attempt to cascade delete the target file of strm or symlink, and the related files and emptry directory. Default is OFF.</value>
+    <value>Attempt to cascade delete the target file of strm or symlink, and the related files and empty directory. Default is OFF.</value>
   </data>
   <data name="ExperienceEnhanceOptions_EnableAutoMarkWatched_Auto_Mark_Previous_Episodes_Watched" xml:space="preserve">
     <value>Auto Mark Previous Episodes Watched</value>
@@ -1155,7 +1155,7 @@
     <value>Auto Restart On Memory Limit</value>
   </data>
   <data name="PluginOptions_EnableMemoryAutoRestart_Automatically_restart_the_server_after_working_set_exceeds_the_limit_sustained__Admins_get_a_countdown_notification__Default_is_OFF_" xml:space="preserve">
-    <value>Automatically restart the server after working set exceeds the limit sustained. Admins get a countdown notification. Default is OFF.</value>
+    <value>Automatically restart the server when the working set remains above the limit. Admins get a countdown notification. Default is OFF.</value>
   </data>
   <data name="PluginOptions_MemoryAutoRestartThresholdMB_Memory_Limit" xml:space="preserve">
     <value>Memory Limit (MB)</value>
@@ -1844,6 +1844,24 @@
   <data name="GeneralOptions_ConfigTransfer_Failed" xml:space="preserve">
     <value>Config operation failed: {0}</value>
   </data>
+  <data name="ConfigImport_EmptyBody" xml:space="preserve">
+    <value>The request body is empty. Select a valid configuration file and try again.</value>
+  </data>
+  <data name="ConfigImport_TooLarge" xml:space="preserve">
+    <value>The configuration file exceeds the 1 MB limit. Reduce its size and try again.</value>
+  </data>
+  <data name="ConfigImport_MissingValues" xml:space="preserve">
+    <value>The configuration file is missing the values field. Use a configuration exported by this plugin.</value>
+  </data>
+  <data name="ConfigImport_InvalidJson" xml:space="preserve">
+    <value>The configuration file contains invalid JSON: {0}. Check the file and try again.</value>
+  </data>
+  <data name="ConfigImport_Failed" xml:space="preserve">
+    <value>Failed to import the configuration: {0}. Check the configuration or review the server log.</value>
+  </data>
+  <data name="PluginConfigurationCorrupt" xml:space="preserve">
+    <value>The plugin configuration file is corrupt. Repair or remove it before saving.</value>
+  </data>
   <data name="GeneralOptions_ClearMetadataCache_Clear_Metadata_Cache" xml:space="preserve">
     <value>Clear Metadata Cache</value>
   </data>
@@ -2055,13 +2073,13 @@
     <value>TVDB fallback metadata languages, priority left to right. Default is zhtw,yue.</value>
   </data>
   <data name="CommunityRating_Notify_Apply" xml:space="preserve">
-    <value>Community rating unify completed: source {0}, {1} items; updated {2}, unchanged {3}, cleared {4}, locked {5}, no ID {6}, no rating {7}, low votes {8}, failed {9}.</value>
+    <value>Community rating unification completed: source {0}, {1} items; updated {2}, unchanged {3}, cleared {4}, locked {5}, no ID {6}, no rating {7}, low votes {8}, failed {9}.</value>
   </data>
   <data name="CommunityRating_Notify_DryRun" xml:space="preserve">
     <value>Community rating dry run completed (nothing written): source {0}, {1} items; would update {2}, unchanged {3}, cleared {4}, locked {5}, no ID {6}, no rating {7}, low votes {8}, failed {9}.</value>
   </data>
   <data name="DoubanUnify_Notify_Summary" xml:space="preserve">
-    <value>Douban rating unify completed: {0} items; updated {1}, unchanged {2}, cleared {3}, locked {4}, no ID {5}, no rating {6}, failed {7}.</value>
+    <value>Douban rating unification completed: {0} items; updated {1}, unchanged {2}, cleared {3}, locked {4}, no ID {5}, no rating {6}, failed {7}.</value>
   </data>
   <data name="MemoryGuard_Notify_Restart" xml:space="preserve">
     <value>Memory usage {0} MB exceeds the {1} MB limit; the server will restart automatically in {2} seconds.</value>

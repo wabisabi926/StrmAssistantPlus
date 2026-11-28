@@ -21,10 +21,10 @@
     <value>電影洗版或劇集有更新後即時擷取媒體資訊以及片頭片尾標記探測或同步，預設為關閉。</value>
   </data>
   <data name="PluginOptions_IncludeExtra_Include_Extra" xml:space="preserve">
-    <value>包含分集與附加內容</value>
+    <value>包含分段與附加內容</value>
   </data>
   <data name="PluginOptions_IncludeExtra_Include_media_extras_to_extract__Default_is_False_" xml:space="preserve">
-    <value>同時擷取分集與附加內容。預設關閉。</value>
+    <value>同時擷取分段與附加內容。預設關閉。</value>
   </data>
   <data name="PluginOptions_LibraryScope_Library_Scope" xml:space="preserve">
     <value>媒體庫範圍</value>
@@ -432,7 +432,7 @@
     <value>掃描影片的外掛字幕與外掛音軌，並將變更更新至媒體資訊。</value>
   </data>
   <data name="Uninstall_Warning" xml:space="preserve">
-    <value>警告：中文搜索增强未正常关闭，Emby 将无法工作。</value>
+    <value>警告：中文搜索增強未正常關閉，Emby 將無法工作。</value>
   </data>
   <data name="InvalidProxyServer" xml:space="preserve">
     <value>代理伺服器無效，格式為 http[s]://[&lt;username&gt;:&lt;password&gt;@]&lt;host&gt;:&lt;port&gt;</value>
@@ -1350,7 +1350,7 @@
     <value>無圖</value>
   </data>
   <data name="EpisodeRefreshOption_NonChineseOverview_Non_Chinese_Overview" xml:space="preserve">
-    <value>不是中文簡介</value>
+    <value>非中文簡介</value>
   </data>
   <data name="EpisodeRefreshOption_DefaultEpisodeName_Default_Episode_Name" xml:space="preserve">
     <value>預設集標題</value>
@@ -1686,7 +1686,7 @@
     <value>重建播放進度索引</value>
   </data>
   <data name="RebuildUserDataKeysTask_Description_Recompute_and_persist_the_per_library_user_data_key_for_every_movie_and_episode__Run_once_after_toggling_Track_Play_Progress_per_Library_and_restarting" xml:space="preserve">
-    <value>重新計算電影、劇集、季與單集的按媒體庫播放進度索引。變更「各媒體庫內記錄播放進度」並重新啟動 Emby 後執行一次；關閉該功能後再次執行可還原原索引。</value>
+    <value>重新計算電影、劇集、季與單集的按媒體庫播放進度索引。變更「各媒體庫內記錄播放進度」並重新啟動 Emby 後執行一次；關閉該功能後再次執行可還原原始索引。</value>
   </data>
   <data name="CleanupMetadataCacheTask_Name_Cleanup_Metadata_Cache" xml:space="preserve">
     <value>清理過期元資料快取</value>
@@ -1756,6 +1756,24 @@
   </data>
   <data name="GeneralOptions_ConfigTransfer_Failed" xml:space="preserve">
     <value>設定操作失敗：{0}</value>
+  </data>
+  <data name="ConfigImport_EmptyBody" xml:space="preserve">
+    <value>請求內容為空，請選擇有效的設定檔後重試。</value>
+  </data>
+  <data name="ConfigImport_TooLarge" xml:space="preserve">
+    <value>設定檔超過 1 MB 大小限制，請精簡後重試。</value>
+  </data>
+  <data name="ConfigImport_MissingValues" xml:space="preserve">
+    <value>設定檔缺少 values 欄位，請使用本外掛匯出的設定。</value>
+  </data>
+  <data name="ConfigImport_InvalidJson" xml:space="preserve">
+    <value>設定檔 JSON 格式無效：{0}。請檢查檔案內容後重試。</value>
+  </data>
+  <data name="ConfigImport_Failed" xml:space="preserve">
+    <value>匯入設定失敗：{0}。請檢查設定內容或查看伺服器記錄。</value>
+  </data>
+  <data name="PluginConfigurationCorrupt" xml:space="preserve">
+    <value>外掛設定檔已損毀，請修復或移除該檔案後再儲存。</value>
   </data>
   <data name="GeneralOptions_ClearMetadataCache_Clear_Metadata_Cache" xml:space="preserve">
     <value>清理元資料快取</value>

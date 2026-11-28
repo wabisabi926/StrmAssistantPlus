@@ -18,10 +18,10 @@
     <value>电影洗版或剧集有更新后实时提取媒体信息以及片头片尾标记探测或同步，默认关闭。</value>
   </data>
   <data name="PluginOptions_IncludeExtra_Include_Extra" xml:space="preserve">
-    <value>包含分集与附加内容</value>
+    <value>包含分段与附加内容</value>
   </data>
   <data name="PluginOptions_IncludeExtra_Include_media_extras_to_extract__Default_is_False_" xml:space="preserve">
-    <value>同时提取分集与附加内容。默认关闭。</value>
+    <value>同时提取分段与附加内容。默认关闭。</value>
   </data>
   <data name="PluginOptions_MaxConcurrentCount_Max_Concurrent_Count" xml:space="preserve">
     <value>主任务最大并发</value>
@@ -1756,6 +1756,24 @@
   </data>
   <data name="GeneralOptions_ConfigTransfer_Failed" xml:space="preserve">
     <value>配置操作失败：{0}</value>
+  </data>
+  <data name="ConfigImport_EmptyBody" xml:space="preserve">
+    <value>请求内容为空，请选择有效的配置文件后重试。</value>
+  </data>
+  <data name="ConfigImport_TooLarge" xml:space="preserve">
+    <value>配置文件超过 1 MB 大小限制，请精简后重试。</value>
+  </data>
+  <data name="ConfigImport_MissingValues" xml:space="preserve">
+    <value>配置文件缺少 values 字段，请使用本插件导出的配置。</value>
+  </data>
+  <data name="ConfigImport_InvalidJson" xml:space="preserve">
+    <value>配置文件 JSON 格式无效：{0}。请检查文件内容后重试。</value>
+  </data>
+  <data name="ConfigImport_Failed" xml:space="preserve">
+    <value>导入配置失败：{0}。请检查配置内容或查看服务器日志。</value>
+  </data>
+  <data name="PluginConfigurationCorrupt" xml:space="preserve">
+    <value>插件配置文件已损坏，请修复或移除该文件后再保存。</value>
   </data>
   <data name="GeneralOptions_ClearMetadataCache_Clear_Metadata_Cache" xml:space="preserve">
     <value>清理元数据缓存</value>

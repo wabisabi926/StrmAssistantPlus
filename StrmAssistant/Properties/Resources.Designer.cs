@@ -314,7 +314,7 @@ namespace StrmAssistant.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Attempt to cascade delete the target file of strm or symlink, and the related files and emptry directory. Default is OFF..
+        ///   Looks up a localized string similar to Attempt to cascade delete the target file of strm or symlink, and the related files and empty directory. Default is OFF..
         /// </summary>
         public static string ExperienceEnhanceOptions_EnableDeepDelete_Attempt_to_cascade_delete_the_underlying_file_of_strm_or_symlink__Default_is_OFF_ {
             get {
@@ -560,7 +560,7 @@ namespace StrmAssistant.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Automatically restart the server after working set exceeds the limit sustained. Admins get a countdown notification. Default is OFF..
+        ///   Looks up a localized string similar to Automatically restart the server when the working set remains above the limit. Admins get a countdown notification. Default is OFF..
         /// </summary>
         public static string PluginOptions_EnableMemoryAutoRestart_Automatically_restart_the_server_after_working_set_exceeds_the_limit_sustained__Admins_get_a_countdown_notification__Default_is_OFF_ {
             get {
@@ -992,7 +992,7 @@ namespace StrmAssistant.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to While library scan, auto merge movies and series to multi versions, bypass naming convention. Default is OFF..
+        ///   Looks up a localized string similar to During a library scan, automatically merge movies and series into multiple versions without requiring naming conventions. Default is OFF..
         /// </summary>
         public static string GeneralOptions_MergeMultiVersion_Auto_merge_multiple_versions_if_in_the_same_folder_ {
             get {
@@ -1039,7 +1039,7 @@ namespace StrmAssistant.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Periodically force a full GC and (on Windows) trim the process working set to prevent Emby's memory from growing unboundedly. Default is True..
+        ///   Looks up a localized string similar to Periodically force a full GC and (on Windows) trim the process working set to prevent Emby's memory from growing unboundedly. Default is ON..
         /// </summary>
         public static string GeneralOptions_EnableMemoryCleanup_Description {
             get {
@@ -1421,7 +1421,7 @@ namespace StrmAssistant.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show collections for TV show considering its seasons..
+        ///   Looks up a localized string similar to Show collections for a TV show, taking its seasons into account. Default is OFF..
         /// </summary>
         public static string UIFunctionOptions_ShowCollectionsFromSeasons_Show_collections_for_TV_show_considering_its_seasons__Default_is_OFF_ {
             get {
@@ -1922,7 +1922,7 @@ namespace StrmAssistant.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to None of TV show libraries has intro detection enabled. Favorites is invalid..
+        ///   Looks up a localized string similar to None of the TV show libraries has intro detection enabled. Favorites is invalid..
         /// </summary>
         public static string InvalidMarkerEnabledLibraryScope {
             get {
@@ -3969,7 +3969,7 @@ namespace StrmAssistant.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enforce customized library order per the first admin. Default if OFF..
+        ///   Looks up a localized string similar to Enforce customized library order per the first admin. Default is OFF..
         /// </summary>
         public static string UIFunctionOptions_EnforceLibraryOrder_Enforce_library_order_per_the_first_admin__Default_if_OFF_ {
             get {
@@ -6090,6 +6090,60 @@ namespace StrmAssistant.Properties {
         public static string IntroSkipOptions_UnlockIntroSkip_Intro_Credits_Enhanced {
             get {
                 return ResourceManager.GetString("IntroSkipOptions_UnlockIntroSkip_Intro_Credits_Enhanced", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string ConfigImport_EmptyBody {
+            get {
+                return ResourceManager.GetString("ConfigImport_EmptyBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string ConfigImport_Failed {
+            get {
+                return ResourceManager.GetString("ConfigImport_Failed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string ConfigImport_InvalidJson {
+            get {
+                return ResourceManager.GetString("ConfigImport_InvalidJson", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string ConfigImport_MissingValues {
+            get {
+                return ResourceManager.GetString("ConfigImport_MissingValues", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string ConfigImport_TooLarge {
+            get {
+                return ResourceManager.GetString("ConfigImport_TooLarge", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginConfigurationCorrupt {
+            get {
+                return ResourceManager.GetString("PluginConfigurationCorrupt", resourceCulture);
             }
         }
 

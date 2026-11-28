@@ -5,6 +5,7 @@
 
     using Emby.Web.GenericEdit;
     using StrmAssistant.Common;
+using StrmAssistant.Properties;
 
     using MediaBrowser.Common;
     using MediaBrowser.Common.Configuration;
@@ -112,7 +113,7 @@
                 {
                     if (this._loadFailed)
                     {
-                        throw new InvalidOperationException("Plugin configuration is corrupt. Repair or remove the file before saving.");
+                        throw new InvalidOperationException(Resources.PluginConfigurationCorrupt);
                     }
                 }
 

@@ -390,8 +390,11 @@ const dataExplorerCommandSource = {
     getCommands(options) {
         const commands = [];
         if (options.items?.length === 1 && options.items[0].ProviderIds) {
+            const locale = (this.globalize?.getCurrentLocale?.() || '').toLowerCase();
+            const name = locale === 'zh-cn' ? '浏览条目数据' :
+                (['zh-hk', 'zh-tw'].includes(locale) ? '瀏覽條目資料' : 'Explore Item Data');
             commands.push({
-                name: 'Explore Item Data',
+                name: name,
                 id: 'dataexplorer',
                 icon: 'manage_search'
             });
@@ -406,7 +409,10 @@ const dataExplorerCommandSource = {
 };
 
 setTimeout(() => {
-    Emby.importModule('./modules/common/itemmanager/itemmanager.js').then((itemmanager) => {
+    Emby.importModule('./modules/common/globalize.js').then((globalize) => {
+        dataExplorerCommandSource.globalize = globalize;
+        return Emby.importModule('./modules/common/itemmanager/itemmanager.js');
+    }).then((itemmanager) => {
         itemmanager.registerCommandSource(dataExplorerCommandSource);
     });
 }, 5000);

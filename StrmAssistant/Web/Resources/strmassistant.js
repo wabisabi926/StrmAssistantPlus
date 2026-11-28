@@ -55,7 +55,7 @@ define([
     function startSharedObserver() {
         if (sharedObserverStarted || !window.MutationObserver) return;
 
-        // 模块可能在 body 尚未就绪时加载（设置页搜索框在顶层立即注册），延迟重试避免抛错
+        // 模块可能在 body 尚未就绪时加载（设置页清理在顶层立即注册），延迟重试避免抛错
         if (!document.body) {
             setTimeout(startSharedObserver, 100);
             return;
@@ -117,140 +117,13 @@ define([
         }
     })();
 
-    // ===== 插件设置页：选项搜索 =====
-    // 设置页有 6 个 Tab、30+ 分组，选项多且分散。这里提供一个浮动搜索框：
-    // 输入关键词后按选项文本过滤，DOM 重渲染后自动重新应用过滤。
-    (function setupOptionsSearch() {
-        if (window.__saOptionsSearchHooked) return;
-        window.__saOptionsSearchHooked = true;
-
-        const CONTAINER_SELECTORS = ['.fieldset-field', '.inputContainer', '.emby-input-container'];
-
-        let box = null;
-        let keyword = '';
-        let originalDisplays = new Map();
-
-        function isSettingsPage() {
-            const hash = (location.hash || '').toLowerCase();
-            if (hash.indexOf('configurationpage') < 0 && hash.indexOf('genericui') < 0) return false;
-            const text = (document.body && document.body.innerText || '').toLowerCase();
-            return text.indexOf('strmassistant') >= 0 || text.indexOf('神医助手') >= 0 || text.indexOf('神醫助手') >= 0;
-        }
-
-        function optionContainers() {
-            for (let i = 0; i < CONTAINER_SELECTORS.length; i++) {
-                const els = document.querySelectorAll(CONTAINER_SELECTORS[i]);
-                if (els.length >= 3) return Array.prototype.slice.call(els);
-            }
-            return [];
-        }
-
-        function applyFilter(value) {
-            const items = optionContainers();
-            if (!items.length) return 0;
-
-            const q = (value || '').trim().toLowerCase();
-            if (!q) {
-                restoreDisplays();
-                return 0;
-            }
-
-            let hits = 0;
-            items.forEach(function (el) {
-                if (!originalDisplays.has(el)) originalDisplays.set(el, el.style.display);
-                const match = (el.textContent || '').toLowerCase().indexOf(q) >= 0;
-                el.style.display = match ? '' : 'none';
-                if (match) hits++;
-            });
-
-            return hits;
-        }
-
-        function restoreDisplays() {
-            for (const [el, display] of originalDisplays) el.style.display = display;
-            originalDisplays = new Map();
-        }
-
-        function removeBox() {
-            restoreDisplays();
-            if (box && box.parentNode) box.parentNode.removeChild(box);
-            box = null;
-            keyword = '';
-        }
-
-        function removeEmptySubCaptions() {
-            const parents = document.querySelectorAll('.mainContentParent');
-            for (const parent of parents) {
-                for (const section of parent.children) {
-                    if (!section.classList.contains('verticalSection')) continue;
-                    if ((section.textContent || '').trim()) continue;
-                    if (section.querySelector('button,input,select,textarea,[contenteditable="true"]')) continue;
-                    section.remove();
-                }
-            }
-        }
-
-        function ensureBox() {
-            if (box && document.body.contains(box)) return box;
-            if (!optionContainers().length) return null;
-
-            box = document.createElement('div');
-            box.className = 'sa-options-search';
-            box.setAttribute('style', 'position:fixed;right:18px;top:88px;z-index:9999;' +
-                'background:rgba(28,28,30,.96);border:1px solid rgba(255,255,255,.15);' +
-                'border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;' +
-                'box-shadow:0 4px 14px rgba(0,0,0,.35);');
-
-            const input = document.createElement('input');
-            input.type = 'search';
-            input.placeholder = globalize.translate('Search');
-            input.setAttribute('style', 'width:200px;background:transparent;border:none;' +
-                'outline:none;color:#fff;font-size:13px;');
-            input.value = keyword;
-
-            const hint = document.createElement('span');
-            hint.setAttribute('style', 'color:rgba(255,255,255,.6);font-size:12px;min-width:30px;');
-
-            input.addEventListener('input', function () {
-                keyword = input.value;
-                const hits = applyFilter(keyword);
-                hint.textContent = keyword ? hits + ' ' + globalize.translate('Items') : '';
-            });
-
-            const close = document.createElement('span');
-            close.textContent = '×';
-            close.title = globalize.translate('Close');
-            close.setAttribute('style', 'cursor:pointer;color:rgba(255,255,255,.6);' +
-                'font-size:16px;line-height:1;');
-            close.addEventListener('click', removeBox);
-
-            box.appendChild(input);
-            box.appendChild(hint);
-            box.appendChild(close);
-            document.body.appendChild(box);
-
-            return box;
-        }
-
-        function tick() {
-            try {
-                if (!isSettingsPage()) {
-                    if (box) removeBox();
-                    return;
-                }
-
-                removeEmptySubCaptions();
-                ensureBox();
-
-                // Emby 的 GenericUI 会整块重渲染选项，过滤状态会被重置 → 每次扫描重新应用
-                if (keyword) applyFilter(keyword);
-            } catch (e) {
-                // ignore
-            }
-        }
-
-        registerScan(tick);
-        startSharedObserver();
+    // ===== 插件设置页：隐藏 Emby 自带的空副标题容器 =====
+    (function hideEmptySettingsSubtitle() {
+        if (document.getElementById('sa-settings-style')) return;
+        const style = document.createElement('style');
+        style.id = 'sa-settings-style';
+        style.textContent = '.mainContentParent > .verticalSection:has(> .mainSubTitle:empty){display:none!important;}';
+        document.head.appendChild(style);
     })();
 
     return {
@@ -302,8 +175,8 @@ define([
                 }).then(() => {
                     loading.hide();
                     const locale = globalize.getCurrentLocale().toLowerCase();
-                    const confirmMessage = (locale === 'zh-cn') ? '\u5408\u96c6\u5220\u9664\u6210\u529f' : 
-                        (['zh-hk', 'zh-tw'].includes(locale) ? '\u5408\u96C6\u5236\u9662\u6210\u529F' : 'Delete Collections Success');
+                    const confirmMessage = (locale === 'zh-cn') ? '\u5220\u9664\u5a92\u4f53\u5e93\u6210\u529f' :
+                        (['zh-hk', 'zh-tw'].includes(locale) ? '\u522a\u9664\u5a92\u9ad4\u5eab\u6210\u529f' : 'Library deleted successfully.');
                     toast(confirmMessage);
                     const itemsContainer = document.querySelector('.view-librarysetup-library .itemsContainer, .view-librarysetup-librarysetup .itemsContainer');
                     if (itemsContainer) {
@@ -455,9 +328,9 @@ define([
                             return;
                         }
                         if (status === 'Denied') {
-                            toast(locale === 'zh-cn' ? '无权限或版本无法确认，未删除。' :
-                                (['zh-hk', 'zh-tw'].includes(locale) ? '無權限或版本無法確認，未刪除。' :
-                                    'Not authorized or the version could not be confirmed. Nothing was deleted.'));
+                            toast(locale === 'zh-cn' ? '无删除权限，未删除任何内容。' :
+                                (['zh-hk', 'zh-tw'].includes(locale) ? '無刪除權限，未刪除任何內容。' :
+                                    'Not authorized. Nothing was deleted.'));
                             return;
                         }
                         if (status === 'RolledBack') {
@@ -1134,7 +1007,8 @@ define([
                             card.querySelector('.indicator');
                         if (ind && /^\d+$/.test((ind.textContent || '').trim())) {
                             ind.textContent = total;
-                            ind.title = total + ' Episodes';
+                            const locale = (globalize.getCurrentLocale() || '').toLowerCase();
+                            ind.title = total + ' ' + (locale.startsWith('zh') ? '集' : 'Episodes');
                         }
                     });
                 }).catch(function () { });

@@ -2,6 +2,7 @@ using Emby.Web.GenericEdit;
 using MediaBrowser.Controller.Api;
 using StrmAssistant.Common;
 using StrmAssistant.Options;
+using StrmAssistant.Properties;
 using StrmAssistant.Web.Api;
 using System;
 using System.Collections.Generic;
@@ -151,7 +152,7 @@ namespace StrmAssistant.Web.Service
 
             if (request?.RequestStream == null)
             {
-                response.Error = "empty request body";
+                response.Error = Resources.ConfigImport_EmptyBody;
                 return response;
             }
 
@@ -165,7 +166,7 @@ namespace StrmAssistant.Web.Service
                 {
                     if (buffer.Length + read > MaxImportBytes)
                     {
-                        response.Error = "request body too large";
+                        response.Error = Resources.ConfigImport_TooLarge;
                         return response;
                     }
 
@@ -182,7 +183,7 @@ namespace StrmAssistant.Web.Service
 
             if (string.IsNullOrWhiteSpace(body))
             {
-                response.Error = "empty request body";
+                response.Error = Resources.ConfigImport_EmptyBody;
                 return response;
             }
 
@@ -192,7 +193,7 @@ namespace StrmAssistant.Web.Service
                 if (!TryGetValuesElement(document.RootElement, out var valuesElement) ||
                     valuesElement.ValueKind != JsonValueKind.Object)
                 {
-                    response.Error = "missing values object";
+                    response.Error = Resources.ConfigImport_MissingValues;
                     return response;
                 }
 
@@ -339,11 +340,11 @@ namespace StrmAssistant.Web.Service
             }
             catch (JsonException e)
             {
-                response.Error = "invalid json: " + e.Message;
+                response.Error = string.Format(Resources.ConfigImport_InvalidJson, e.Message);
             }
             catch (Exception e)
             {
-                response.Error = "import failed: " + e.Message;
+                response.Error = string.Format(Resources.ConfigImport_Failed, e.Message);
             }
 
             return response;

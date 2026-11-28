@@ -92,19 +92,16 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
-        public void SettingsSearch_RestoresOriginalDisplayAndIsPluginScoped()
+        public void SettingsStyle_HidesEmptySubtitleWithoutSearchOrCleanupScript()
         {
             var source = ReadSource("StrmAssistant/Web/Resources/strmassistant.js");
 
-            Assert.Contains("originalDisplays = new Map()", source);
-            Assert.DoesNotContain("originalDisplays = new WeakMap()", source);
-            Assert.Contains("restoreDisplays", source);
-            Assert.Contains("removeEmptySubCaptions", source);
-            Assert.Contains("document.querySelectorAll('.mainContentParent')", source);
-            Assert.Contains("section.classList.contains('verticalSection')", source);
-            Assert.Contains("hash.indexOf('genericui')", source);
-            Assert.Contains("text.indexOf('strmassistant')", source);
-            Assert.DoesNotContain("el.style.display = '';", source);
+            Assert.DoesNotContain("setupOptionsSearch", source);
+            Assert.DoesNotContain("sa-options-search", source);
+            Assert.DoesNotContain("originalDisplays", source);
+            Assert.DoesNotContain("removeEmptySubCaptions", source);
+            Assert.Contains("sa-settings-style", source);
+            Assert.Contains(".mainContentParent > .verticalSection:has(> .mainSubTitle:empty)", source);
         }
 
         private static string ReadSource(string relativePath)
