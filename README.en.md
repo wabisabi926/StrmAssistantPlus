@@ -39,13 +39,13 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 - Passes basic ARM64 NAS deployment: module initialization, health check, and ffprobe self-check
 
 ✅ **Intro/credits clearing and movie coverage (4.0.1.2)**
-- Clear Intro & Credits Markers no longer depends on Enable Intro Skip; online scraping or fingerprint detection alone is enough
+- The Clear Intro & Credits Markers action no longer depends on Enable Intro Skip; online scraping or fingerprint detection alone is enough
 - Seasons, episodes, and movies can clear intro/credits markers directly from the item menu
 - Bulk clear only touches the configured scopes; all TV libraries are cleared only when playback, fingerprint, and online scrape scopes are all blank
 - Movie scraping no longer skips a movie forever once it has an intro: missing credits are filled, and later source updates are refreshed when the task runs again
 
 ✅ **Intro/credits scrape diagnostics (4.0.1.1)**
-- No-data results are split into "no submissions", "episode not found", and "media not found", with per-run counts
+- No-data results are split into "no submissions", "episode not found", and "media ID could not be resolved", with per-run counts
 - Media ID resolution failures are called out separately for metadata review
 - Online updates and the About page link now point to the new StrmAssistantPlus repository (old URLs redirect)
 
@@ -90,7 +90,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 ✅ **Online plugin updates (4.0.0.2)**
 - New "Plugin Update" settings group: current/latest version, manual check and auto-download toggle
 - Checks and notifies by default; with auto-download enabled, same-major updates are verified, backed up and replaced, then applied after restart
-- Fixed update source, optional GitHub token and proxy; major updates require a manual upgrade
+- The update source is fixed; an optional GitHub token and proxy are supported. Major updates require a manual upgrade
 
 ✅ **Intro scope and marker protection (4.0.0.1)**
 - Playback detection, fingerprint detection and online scraping can each select TV/mixed libraries; blank includes all
@@ -151,7 +151,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 - Shown on the web detail page; readable by Kodi via `ProviderIds`; refresh on demand instead of full-library polling
 
 ✅ **Automatic media-info catch-up (3.0.0.70)**
-- Missing items extracted after each scan; failed items retried (3 attempts max)
+- Missing items are extracted after each scan; failed items are retried (up to 3 attempts)
 
 ✅ **Search and compatibility (3.0.0.66 ~ 3.0.0.67)**
 - Search ratings fixed for Emby 4.10.2; Chinese search no longer self-disables on upgrade; ISO mount misdetection cached for 5 minutes; Dolby Vision P7 detection corrected
@@ -192,7 +192,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 ✅ **ARM64/aarch64 compatibility path (2026-09)**
 - **Harmony 2.4.2**: upgraded Lib.Harmony 2.3.6 → 2.4.2, fixing `NotImplementedException` in patches on arm64
 - **Chinese search enhancement on arm64**: built arm64 `libsimple.so` (SQLite FTS5 Chinese/Pinyin tokenizer)
-- **libsimple source integrated**: full source + one-click build script in `Tokenizer/libsimple-src/`
+- **libsimple source integrated**: full source + one-click build script in `StrmAssistant/Tokenizer/libsimple-src/`
 
 ✅ **Architecture refactoring**
 - New `EmbyVersionAdapter` for Emby version detection and adaptation
@@ -258,14 +258,12 @@ The plugin settings are organized into 6 tabs, with a **master switch** at the t
 
 | Tab | Contents |
 |---|---|
-| Basic | Master switch, task concurrency, memory management, Chinese search, UI features, runtime status & maintenance |
-| Advanced | Multi-version merge & display, playback & cleanup, notifications, item display, library & sorting, search & logs |
-| Media Info | Extraction scope, image capture, ISO extraction, HDR tagging, persistence, performance & exclusivity |
+| Basic | Enable Plugin and catch-up, Task Concurrency, Chinese Search, Memory, Common Tasks, Diagnostics and Maintenance |
+| Advanced Features | Multiple Versions, Playback, Cleanup & Safety, Item Display, Library & Sorting, Logs (4.11) / Notifications & Logs (4.10) |
+| Media Info | Extraction Scope, Extraction Policy, Persistence, Image Capture, ISO & HDR, Advanced · Extraction Control & Performance |
 | Metadata | Chinese metadata, community ratings, Douban enhancements, episode groups, scraping optimization, person enhancement, poster & sorting, metadata refresh, local metadata cache |
-| Intro & Credits | Fingerprint detection, behavior detection, online scraping |
-| Network | Network & local discovery, media direct link, TMDB replacement |
-
-An **option search box** at the top-left of the settings page filters options by keyword.
+| Intro & Credits | Playback Detection, Intro & Credits Detection (4.11) / Fingerprint Detection (4.10), Online Scraping |
+| Network & API | Network & local discovery, media direct link, TMDB replacement |
 
 ## Scheduled Tasks
 
@@ -280,7 +278,7 @@ An **option search box** at the top-left of the settings page filters options by
 | Merge Multi Versions | Scan and merge multiple versions of the same title |
 | Sync Douban Data | Sync Douban IDs, cache, badge/Kodi ratings, overview, cast, poster and critic ratings for the whole library |
 | Populate Douban IDs | Incrementally fill missing Douban IDs (with retry queue) |
-| Refresh Episodes | Refresh episodes by scope and lookback days |
+| Refresh Episode Metadata | Refresh episode metadata by scope and lookback days |
 | Refresh Chinese Actors / Delete Persons | Person metadata maintenance |
 | Scan External Subtitles | Independent external subtitle scanning |
 
@@ -308,7 +306,7 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 | Architecture | Status | Notes |
 |---|---|---|
 | x86-64 / x64 | ✅ Tested in this round | 4.10.2.0 and 4.11.0.19 |
-| ARM64 / aarch64 | 🟢 NAS basic acceptance passed | 43 modules initialized, Healthy, ffprobe self-check passed; 4.0.1.3 candidate hash pending confirmation |
+| ARM64 / aarch64 | 🟢 NAS basic acceptance passed | 43 modules initialized, Healthy, ffprobe self-check passed; the ARM64 DLL hash was not verified and full feature parity remains unvalidated |
 
 ### Emby 4.11 capability boundaries
 
@@ -316,7 +314,7 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 - **Alternative implementations**: batch DTO filtering uses model setters; intro detection uses native MarkerDetector; discovery overrides use serialization; image capture has a direct-extraction fallback.
 - **Currently unavailable**: plugin fingerprint task, series notification summaries, and `-skip_frame` keyframe optimization.
 - **Limited**: ExclusiveExtract is off by default and retains limited mode only on 4.11; numeric/provider-ID search enhancements are disabled; no global `SaveChapters` protection hook; deep delete handles local targets only and keeps empty folders.
-- **Not yet validated**: full feature parity of the 4.0.1.3 candidate on ARM64. Basic ARM64 NAS deployment and self-checks passed. Real multi-m2ts local ISO and weak-network sampling passed locally; real STRM intro detection and synthetic STRM credits detection also passed. Emby 4.9 is no longer a target, and BDMV is not supported.
+- **Not yet validated**: the ARM64 DLL hash and full feature parity. Basic ARM64 NAS deployment and self-checks passed. Real STRM intro and credits detection, real multi-m2ts ISO, the 300-segment safe fallback, and weak-network fallback all passed local acceptance. Emby 4.9 is no longer a target, and BDMV is not supported.
 
 > ISO extraction: Emby's third-party `IsoMounter` plugin is incompatible with 4.10 and blocks ISO probing; disable or remove it. This plugin does not depend on it. Local ISOs need no mount on Linux/Docker, and Windows falls back to title sampling when mounting fails.
 
@@ -326,10 +324,10 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 CI can be triggered two ways:
 
-- **Automatic on tag push**: `git push origin v3.0.0.73` builds and publishes that version (the tag name is validated against the project version)
+- **Automatic on tag push**: `git push origin v4.0.1.3` builds and publishes that version (the tag name is validated against the project version)
 - **Manually**: open the Actions tab, choose `Build Plugin`, then click `Run workflow`
 
-When done, download `StrmAssistantPlus_v<version>.dll` for the matching tag (e.g. `v3.0.0.73`) from [Releases](https://github.com/wabisabi926/StrmAssistantPlus/releases), rename it to `StrmAssistantPlus.dll`, overwrite `config/plugins/StrmAssistantPlus.dll`, then restart Emby.
+When done, download `StrmAssistantPlus_v<version>.dll` for the matching tag (e.g. `v4.0.1.3`) from [Releases](https://github.com/wabisabi926/StrmAssistantPlus/releases), rename it to `StrmAssistantPlus.dll`, overwrite `config/plugins/StrmAssistantPlus.dll`, then restart Emby.
 
 > Always use the filename `StrmAssistantPlus.dll`. If an older copy such as `StrmAssistant.dll` is still in the plugins folder, delete it — Emby loads both and you end up with a duplicate plugin.
 

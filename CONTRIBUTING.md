@@ -24,9 +24,9 @@ dotnet test StrmAssistant.Tests/StrmAssistant.Tests.csproj -c Release --no-build
 两个顺序约束：
 
 1. **先构建插件，再跑测试**。测试工程引用的是构建产物，不是源码；顺序反了测的是旧 DLL。
-2. **运行目录只保留一个可加载的插件 DLL**。默认部署文件名是 `StrmAssistant.dll`；不要同时保留
-   `StrmAssistantPlus*.dll` 等其他插件副本，否则 Emby 会重复加载同一个插件。版本化产物
-   `StrmAssistantPlus_v<版本>.dll` 只用于 Release 资产。
+2. **运行目录只保留一个可加载的插件 DLL**。本地构建自动部署默认文件名为 `StrmAssistant.dll`；
+   按 README 安装 Release 包时重命名为 `StrmAssistantPlus.dll`。两种方式都不要同时保留多个可加载副本；
+   版本化产物 `StrmAssistantPlus_v<版本>.dll` 只用于 Release 资产。
 
 测试工程已在 `StrmAssistant.sln` 中，IDE 可直接构建与运行；CI 的 `Build Plugin` 也会在构建后执行 `dotnet test`，
 测试不通过不会进入发布步骤。
@@ -53,7 +53,7 @@ dotnet test StrmAssistant.Tests/StrmAssistant.Tests.csproj -c Release --no-build
 
 ## 提交前自查
 
-- [ ] `dotnet build` **0 警告 0 错误**
+- [ ] `dotnet build StrmAssistant/StrmAssistant.csproj -c Release -p:StrmAssistantPluginOutputDir=` **0 警告 0 错误**
 - [ ] 构建输出 `[OK] resx keys consistent`
 - [ ] `dotnet test` 全绿（当前基线：848 通过 / 0 跳过）
 - [ ] 涉及 Emby 内部行为的改动，在真机上验证过，并把日志原文贴进提交信息

@@ -242,7 +242,7 @@ title sample` / `probe summary: 256/300 clips, probe=2V/2A/0S` / `corrected bitr
 
 ### 8. ARM64 NAS 回归（发版前）
 
-4.9 不再作为适配目标，仅保留历史兼容路径。ARM64 NAS 基础部署已通过：43 模块初始化、Healthy、ffprobe 自检成功、后台任务 Idle；4.0.1.3 候选哈希待确认。中文搜索、ISO、截图、章节、多版本和通知的完整 ARM64 功能一致性仍未承诺。
+4.9 不再作为适配目标，仅保留历史兼容路径。ARM64 NAS 基础部署已通过：43 模块初始化、Healthy、ffprobe 自检成功、后台任务 Idle；ARM64 实机 DLL 哈希未核对。中文搜索、ISO、截图、章节、多版本和通知的完整 ARM64 功能一致性仍未承诺。
 
 ## 观察项（4.0.0.9 上线后）
 
