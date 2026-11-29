@@ -17,7 +17,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 | Item | Value |
 |---|---|
-| Plugin Version | **4.0.1.3** |
+| Plugin Version | **4.0.1.4** |
 | Minimum Emby Version | 4.9.1.0 |
 | Advertised Version | 4.11.0.19 |
 | Tested On | 4.10.2.0 / 4.11.0.19 |
@@ -28,7 +28,13 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
-## Latest Optimizations (v3.0.0.66 ~ v4.0.1.3)
+## Latest Optimizations (v3.0.0.66 ~ v4.0.1.4)
+
+✅ **Copy and runtime finalization (4.0.1.4)**
+- Streamlines trilingual settings and messages, with consistent terminology, punctuation, defaults, and scope
+- Removes the options search panel and restores the full disclaimer
+- Fixes the Emby 4.11 fingerprint-task visibility contract and the TMDb null metadata-language exception
+- Reports version-delete failures by state and shows empty health reports as normal
 
 ✅ **Emby 4.11 adaptation and settings cleanup (4.0.1.3)**
 - Restores MovieDb, DTO, Chinese search, ISO, screenshots, chapter protection, external subtitles, and box-set blocking on Emby 4.11
@@ -36,10 +42,10 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 - Fixes STRM intro/credits detection, marker protection, multi-source JSON restore, and cancellation propagation
 - Regroups settings and narrows community-rating and Emby 4.11 visibility by source and server version
 - Removes page subtitles and idle empty result boxes, hides the legacy fingerprint task on 4.11, and aligns task names with episode-level refresh
-- Passes basic ARM64 NAS deployment: module initialization, health check, and ffprobe self-check
+- Basic ARM64 NAS acceptance is based on 4.0.1.2: module initialization, health check, and ffprobe self-check passed; the 4.0.1.4 DLL hash and full feature parity remain unverified
 
 ✅ **Intro/credits clearing and movie coverage (4.0.1.2)**
-- The Clear Intro & Credits Markers action no longer depends on Enable Intro Skip; online scraping or fingerprint detection alone is enough
+- The Clear Intro & Credits Markers action no longer depends on Enable Playback Detection; online scraping or fingerprint detection alone is enough
 - Seasons, episodes, and movies can clear intro/credits markers directly from the item menu
 - Bulk clear only touches the configured scopes; all TV libraries are cleared only when playback, fingerprint, and online scrape scopes are all blank
 - Movie scraping no longer skips a movie forever once it has an intro: missing credits are filled, and later source updates are refreshed when the task runs again
@@ -62,7 +68,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 - Migrated to TheIntroDB API v4 (v2/v3 are frozen and will be removed): reads go to `/v4`, movies no longer send `type`, throttling follows v4 quotas (400ms anonymous / 200ms with a key), and 429 enters a cooldown
 - Dual-source resolution now prefers a complete source: intro and credits for one episode come from the same source instead of being stitched together (the two sources differed by up to 156.7s on credits start); movies prefer TheIntroDB because it matches release versions by duration
 - Fixed TheIntroDB 404 responses being counted as request failures: Emby throws on non-2xx, so the old status-code branch never ran; no-data now caches negatively and no longer logs warnings
-- Titles are addressed by TMDB first (TMDB -> TVDB -> IMDb), with the episode TVDB id attached as an extra pin when available; TMDB is no longer mandatory
+- Titles are addressed by TMDb first (TMDb -> TVDB -> IMDb), with the episode TVDB ID attached as an extra pin when available; a TMDb ID is no longer mandatory
 - Added per-source circuit breaking: after 5 consecutive failures (timeout/429/5xx) a source is skipped for the rest of the run
 
 ✅ **Scheduled task robustness fixes (4.0.0.7 ~ 4.0.0.8)**
@@ -120,12 +126,12 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 - Community rating source selector: Do not interfere / TMDb / IMDb / Douban, mutually exclusive; choosing Douban takes over the community rating directly, and the legacy Douban override switch migrates automatically
 - Douban capabilities are independent checkboxes: fetch Douban rating (badge), sync to Kodi, overview/genres/locations, Chinese cast names, poster fallback, MdbList critic ratings; only what you check is done
 - The Douban data layer activates automatically when the source is Douban or any Douban capability is checked; with everything off, detail pages never request Douban
-- New 'Sync Community Rating' scheduled task and a one-click settings button with dry-run support; configurable minimum vote threshold (default 5)
-- The web detail page rating row shows a per-source icon (Douban / TMDB / IMDb), plus a Douban badge for non-Douban sources
+- New 'Unify Community Rating' scheduled task and a one-click settings button; dry-run is available for TMDb/IMDb, and the minimum vote threshold (default 5) applies only to TMDb
+- The web detail page rating row shows the icon for the active source (Douban / TMDb / IMDb)
 
 ✅ **Playback experience (3.0.0.73)**
 - External audio/subtitle language tags normalized (`und` / `chs` / `cht` / bilingual to standard Emby language codes, with Simplified/Traditional/bilingual written into track titles); new 'Normalize Track Languages' scheduled task
-- Media health check (declaration-level): cross-checks filename claims against probed media info, flags fake 4K / HDR / Atmos, missing audio and zero duration; reports written to the plugin config folder, with 'Run Health Check', 'Export Report' and a summary line on the Home page
+- Media health check (declaration-level): cross-checks filename claims against probed media info, flags fake 4K / HDR / Atmos, missing audio and zero duration; reports are written to the plugin config folder, with 'Check Media Info', 'Export Check Report' and a summary line on the Home page
 - HDR static metadata capture: reads MaxCLL / MaxFALL / mastering colour and luminance from ffprobe `side_data` into the video track title (only when the source carries static metadata)
 - Home runtime overview now shows the FTS index count and last library scan time, breaks the queue down into media / intro / episodes, and fixes the index count showing an empty dash
 - All three switches are OFF by default; full unit tests now run on every push and PR
@@ -135,7 +141,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 - Settings groups follow workflows; copy is now short titles plus one-line descriptions, with storage paths unchanged
 
 ✅ **Per-library play progress (3.0.0.72)**
-- Track progress and favorites separately when a title exists in multiple libraries; restart and run 'Rebuild Per-Library Progress Index' after toggling
+- Track progress and favorites separately when a title exists in multiple libraries; restart and run 'Rebuild Progress Index' after toggling
 
 ✅ **Server-side version label (3.0.0.72)**
 - Version labels are written into `MediaSourceInfo.Name`, visible in Kodi, Apple TV and mobile apps; audio badges support Atmos / DTS:X
@@ -161,12 +167,12 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 ## Latest Optimizations (v3.0.0.57)
 
 ✅ **Media info backup / restore split**
-- "Persist Media Info" and "Restore Media Info" are now separate tasks, with selective restore by library or item
+- "Export Media Info" and "Restore Media Info" are separate tasks, with selective restore by library or item
 - Force re-extract marker: after clearing media info, items can truly re-probe and rebuild the JSON
 
 ✅ **Settings page polish**
 - "UI Features" split into Item Display / Library & Sorting / Search & Logs, with runtime status moved to the page end
-- Option search box, friendly hint when an action fails after a server restart
+- Friendly hint when an action fails after a server restart
 - Chinese dropdowns for multi-version display and sorting
 
 ✅ **Full ISO extraction pipeline**
@@ -225,21 +231,21 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 - **Fingerprint detection**: audio fingerprint extraction based on Emby's native intro detection
 - **Behavior detection**: marks intros/credits from playback behavior
-- **Online scraping**: syncs markers from IntroDB / Tidb, batch-scrape by library or series
+- **Online scraping**: syncs markers from IntroDB / TheIntroDB, with batch scraping by library or series
 - **Manual control**: mark, clear, or re-detect per episode or per season
 
 ### Multi-Version
 
-- **Automatic merging**: merges same-title videos in a folder or across libraries without strict naming rules
+- **Automatic merging**: movies merge by folder and series by library by default; cross-library merging requires Global Scope. Strict naming rules are not required
 - **Display enhancement**: labels show resolution tier, codec, bitrate and size (e.g. `4K HEVC 46.1Mbps 168.4MB`)
 - **Sorting**: by quality, size, or path; customizable display format
 - **Delete preview**: before deleting a whole-season version, see which files would be removed and which candidates are skipped as ambiguous
 
 ### Metadata Enhancement
 
-- **Chinese metadata**: custom TMDB / TVDB fallback languages and priority order
+- **Chinese metadata**: custom TMDb / TVDB fallback languages and priority order
 - **Douban enhancements**: Community rating can let Douban take over the community rating; badge rating, Kodi third rating, overview, cast, poster and critic rating are independent options; season matching with title validation and mapping cache
-- **Episode group scraping**: TMDB episode groups and local episode group JSON
+- **Episode group scraping**: TMDb episode groups and local episode group JSON
 - **Person enhancement**: cast aliases, season cast import, series cast merging
 - **Poster & sorting**: original-language poster priority, Pinyin initial sorting, NFO enhancement, tagline clearing
 - **Local metadata cache**: two-layer `override/` + `cache/` structure, enables offline library rebuild
@@ -250,7 +256,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 - **Chinese search enhancement**: SQLite FTS5 + libsimple tokenizer for Chinese fuzzy search and Pinyin search
 - **Proxy & direct link**: HTTP proxy, local server discovery, media direct-link redirection
-- **TMDB replacement**: replace the TMDB API endpoint
+- **TMDb replacement**: replace the TMDb API endpoint
 
 ## Settings Page
 
@@ -263,24 +269,25 @@ The plugin settings are organized into 6 tabs, with a **master switch** at the t
 | Media Info | Extraction Scope, Extraction Policy, Persistence, Image Capture, ISO & HDR, Advanced · Extraction Control & Performance |
 | Metadata | Chinese metadata, community ratings, Douban enhancements, episode groups, scraping optimization, person enhancement, poster & sorting, metadata refresh, local metadata cache |
 | Intro & Credits | Playback Detection, Intro & Credits Detection (4.11) / Fingerprint Detection (4.10), Online Scraping |
-| Network & API | Network & local discovery, media direct link, TMDB replacement |
+| Network & API | Network & local discovery, media direct link, TMDb replacement |
 
 ## Scheduled Tasks
 
 | Task | Description |
 |---|---|
 | Extract Media Info | Batch probe media info and screenshots |
-| Persist Media Info | Write media info to JSON backups |
+| Export Media Info | Export or refresh JSON for existing items; does not probe or copy media files |
 | Restore Media Info | Restore media info from JSON backups |
 | Extract Video Thumbnails | Generate chapter preview thumbnails (enable "Generate video preview thumbnails" in the library settings first) |
 | Detect Intro Fingerprints | Extract fingerprints, detect intros and write intro markers (intro only) |
-| Scrape Intro & Credits | Sync intro/credits markers online |
-| Merge Multi Versions | Scan and merge multiple versions of the same title |
+| Scrape Intro & Credits Markers | Fill missing markers within the selected library scope without overwriting other sources; movies are excluded by default |
+| Merge Multiple Versions | Scan and merge multiple versions of the same title |
 | Sync Douban Data | Sync Douban IDs, cache, badge/Kodi ratings, overview, cast, poster and critic ratings for the whole library |
 | Populate Douban IDs | Incrementally fill missing Douban IDs (with retry queue) |
 | Refresh Episode Metadata | Refresh episode metadata by scope and lookback days |
-| Refresh Chinese Actors / Delete Persons | Person metadata maintenance |
-| Scan External Subtitles | Independent external subtitle scanning |
+| Refresh People | Refresh people metadata and images |
+| Delete All People | Delete all Person items |
+| Scan External Subtitles & Audio | Scan external subtitle and audio tracks and update changed tracks in media info |
 
 ## Install
 
@@ -306,7 +313,7 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 | Architecture | Status | Notes |
 |---|---|---|
 | x86-64 / x64 | ✅ Tested in this round | 4.10.2.0 and 4.11.0.19 |
-| ARM64 / aarch64 | 🟢 NAS basic acceptance passed | 43 modules initialized, Healthy, ffprobe self-check passed; the ARM64 DLL hash was not verified and full feature parity remains unvalidated |
+| ARM64 / aarch64 | 🟡 4.0.1.2 basic acceptance passed | 43 modules initialized, Healthy, ffprobe self-check passed; the 4.0.1.4 DLL hash and full feature parity remain unverified |
 
 ### Emby 4.11 capability boundaries
 
@@ -314,7 +321,9 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 - **Alternative implementations**: batch DTO filtering uses model setters; intro detection uses native MarkerDetector; discovery overrides use serialization; image capture has a direct-extraction fallback.
 - **Currently unavailable**: plugin fingerprint task, series notification summaries, and `-skip_frame` keyframe optimization.
 - **Limited**: ExclusiveExtract is off by default and retains limited mode only on 4.11; numeric/provider-ID search enhancements are disabled; no global `SaveChapters` protection hook; deep delete handles local targets only and keeps empty folders.
-- **Not yet validated**: the ARM64 DLL hash and full feature parity. Basic ARM64 NAS deployment and self-checks passed. Real STRM intro and credits detection, real multi-m2ts ISO, the 300-segment safe fallback, and weak-network fallback all passed local acceptance. Emby 4.9 is no longer a target, and BDMV is not supported.
+- **Not yet validated**: the 4.0.1.4 ARM64 DLL hash and full feature parity.
+- **Accepted**: 4.0.1.2 ARM64 NAS basic deployment and self-checks, Edge credits overlay, real STRM intro/credits detection, real multi-m2ts ISO, the 300-segment safe fallback, and weak-network fallback.
+- **Scope**: Emby 4.9 retains a compatibility path but is no longer a regression target; BDMV is not supported.
 
 > ISO extraction: Emby's third-party `IsoMounter` plugin is incompatible with 4.10 and blocks ISO probing; disable or remove it. This plugin does not depend on it. Local ISOs need no mount on Linux/Docker, and Windows falls back to title sampling when mounting fails.
 
@@ -324,17 +333,17 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 CI can be triggered two ways:
 
-- **Automatic on tag push**: `git push origin v4.0.1.3` builds and publishes that version (the tag name is validated against the project version)
+- **Automatic on tag push**: `git push origin v4.0.1.4` builds and publishes that version (the tag name is validated against the project version)
 - **Manually**: open the Actions tab, choose `Build Plugin`, then click `Run workflow`
 
-When done, download `StrmAssistantPlus_v<version>.dll` for the matching tag (e.g. `v4.0.1.3`) from [Releases](https://github.com/wabisabi926/StrmAssistantPlus/releases), rename it to `StrmAssistantPlus.dll`, overwrite `config/plugins/StrmAssistantPlus.dll`, then restart Emby.
+When done, download `StrmAssistantPlus_v<version>.dll` for the matching tag (e.g. `v4.0.1.4`) from [Releases](https://github.com/wabisabi926/StrmAssistantPlus/releases), rename it to `StrmAssistantPlus.dll`, overwrite `config/plugins/StrmAssistantPlus.dll`, then restart Emby.
 
-> Always use the filename `StrmAssistantPlus.dll`. If an older copy such as `StrmAssistant.dll` is still in the plugins folder, delete it — Emby loads both and you end up with a duplicate plugin.
+> Manual Release deployment uses `StrmAssistantPlus.dll`; local auto-deployment uses `StrmAssistant.dll`. Keep only one loadable DLL in the plugin folder to avoid duplicate loading.
 
 ### Method 2: Local build
 
 - Requires .NET 6.0 SDK or higher
-- On Linux use `build-local.sh` (works around the Resource.Embedder Linux path bug)
+- On Linux, `build-local.sh` builds the merged DLL; it expects .NET and ILRepack under the root user's home directory
 
 ```bash
 bash build-local.sh

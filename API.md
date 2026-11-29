@@ -114,8 +114,8 @@ POST /Douban/RefreshRating?Id=27820
 - `/Douban/Ratings` 的 `Enabled` 在「豆瓣数据」或「社区评分来源」任一开启时为 `true`。
 - `/Douban/RatingsByImdb` 只要求「豆瓣数据」开启；`Ids` 支持 IMDb / TMDb / 豆瓣键，接口内部按条目 ProviderIds 取豆瓣快照。
 - 查询键只用于定位 Emby 条目；条目没有豆瓣 ID 时，仍会尝试 IMDb key 下的兜底评分快照。
-- 未开启「抓取豆瓣评分」时，分数相关字段会置空（`Rating`/`Votes` 为 `null`，`Applied=false`），但 ID 映射仍会返回。
-- `/Douban/RatingsByImdb` 在开启「同步豆瓣评分到 Kodi」时仍会返回分数。
+- 社区评分来源非豆瓣且未开启「抓取豆瓣评分」时，`/Douban/Ratings` 不返回评分（`Rating`/`Votes` 为 `null`，`Applied=false`）；ID 映射仍返回。
+- `/Douban/RatingsByImdb` 还需同时关闭「同步豆瓣评分到 Kodi」才置空评分；开启 Kodi 同步时仍返回分数。
 
 ## 示例
 
