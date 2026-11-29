@@ -23,6 +23,31 @@ using System.Threading.Tasks;
 
 namespace StrmAssistant.Common
 {
+    internal static class ExternalSubtitleChangeTracker
+    {
+        private static readonly LruCache States = new LruCache(4096);
+
+        public static bool HasMtimeChanged(BaseItem item, IReadOnlyDictionary<string, DateTime> currentWriteTimes)
+        {
+            if (!States.TryGetFromCache<Dictionary<string, DateTime>>(item.InternalId.ToString(), out var previousWriteTimes))
+            {
+                Remember(item, currentWriteTimes);
+                return currentWriteTimes.Values.Any(writeTime => writeTime > item.DateLastSaved.UtcDateTime);
+            }
+
+            return currentWriteTimes.Count != previousWriteTimes.Count ||
+                   currentWriteTimes.Any(entry =>
+                       !previousWriteTimes.TryGetValue(entry.Key, out var previousWriteTime) ||
+                       entry.Value != previousWriteTime);
+        }
+
+        public static void Remember(BaseItem item, IReadOnlyDictionary<string, DateTime> currentWriteTimes)
+        {
+            States.AddOrUpdateCache(item.InternalId.ToString(),
+                new Dictionary<string, DateTime>(currentWriteTimes, StringComparer.Ordinal));
+        }
+    }
+
     public class SubtitleApi
     {
         private readonly ILogger _logger;
@@ -357,8 +382,16 @@ namespace StrmAssistant.Common
                     .Select(i => i.Path)
                     .ToArray();
                 var newSet = new HashSet<string>(newExternalSubtitleFiles, StringComparer.Ordinal);
+                if (!currentSet.SetEquals(newSet)) return true;
 
-                return !currentSet.SetEquals(newSet);
+                var writeTimes = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+                foreach (var path in newExternalSubtitleFiles)
+                {
+                    if (directoryService.GetFile(path) is { } file)
+                        writeTimes[path] = file.LastWriteTimeUtc.UtcDateTime;
+                }
+
+                return ExternalSubtitleChangeTracker.HasMtimeChanged(item, writeTimes);
             }
             catch { return false; }
         }
@@ -379,6 +412,13 @@ namespace StrmAssistant.Common
 
             if (GetExternalSubtitleStreams(item, startIndex, directoryService, clearCache) is { } externalSubtitleStreams)
             {
+                var writeTimes = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+                foreach (var subtitleStream in externalSubtitleStreams)
+                {
+                    if (directoryService.GetFile(subtitleStream.Path) is { } file)
+                        writeTimes[subtitleStream.Path] = file.LastWriteTimeUtc.UtcDateTime;
+                }
+
                 foreach (var subtitleStream in externalSubtitleStreams)
                 {
                     var extension = Path.GetExtension(subtitleStream.Path);
@@ -403,6 +443,8 @@ namespace StrmAssistant.Common
                 {
                     _ = Plugin.MediaInfoApi.SerializeMediaInfo(item.InternalId, directoryService, true, "External Subtitle Update").ConfigureAwait(false);
                 }
+
+                ExternalSubtitleChangeTracker.Remember(item, writeTimes);
             }
         }
 
