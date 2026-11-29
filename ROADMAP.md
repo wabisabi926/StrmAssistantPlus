@@ -4,13 +4,13 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
-## 🟡 4.0.1.5 发版准备（2026-11-29）
+## ✅ 4.0.1.5 已发布（2026-11-29）
 
-- 完善 4.11 独占提取门禁、播放边界放行与可选严格探测拦截，修复外挂字幕同路径修改检测。
-- 恢复 4.11 纯数字 TMDb 与 Provider ID 精确搜索，新增独立剧集汇总通知。
-- 全量 **871/871** 测试通过，Release 构建 0 警告 0 错误；4.10/4.11 真机验收通过。
-- 最终候选 DLL `8,364,032 B`，SHA-256 `bc367e98ebf15d7b395dde0d1735347c6696a7eabc363ff89b6a1892c2d403be`，版本元数据均为 4.0.1.5；4.10/4.11 启动均 `Healthy`。
-- 当前仅完成发版前准备，尚未打 tag 或创建 Release；ARM64 完整功能一致性未验证。
+- 发布提交 `f224200`，tag `v4.0.1.5`；Build Plugin [`46254987416`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46254987416) 与 Test [`46254894531`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46254894531) 均成功。
+- Release [`StrmAssistantPlus v4.0.1.5`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.1.5) 已发布，资产 `StrmAssistantPlus_v4.0.1.5.dll`（8,364,544 B，SHA-256 `78f1d2cd923ce7fb2ccdec099fa33a9331d3fbac2a7f671a04524bb51c461d53`）。
+- 完善 4.11 独占提取门禁、播放边界放行与可选严格探测拦截，修复外挂字幕同路径修改检测；恢复 Provider ID 精确搜索并新增独立剧集汇总通知。
+- 全量 **871/871** 测试通过，Release 构建 0 警告 0 错误；4.10/4.11 真机验收与最终候选启动 `Healthy` 通过。
+- 本地候选 DLL `8,364,032 B`，SHA-256 `bc367e98ebf15d7b395dde0d1735347c6696a7eabc363ff89b6a1892c2d403be`，与 CI 产物哈希不同但版本元数据均为 4.0.1.5；ARM64 完整功能一致性未验证。
 
 ## ✅ 4.0.1.4 已发布（2026-11-29）
 
