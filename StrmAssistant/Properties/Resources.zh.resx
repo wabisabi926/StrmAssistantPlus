@@ -923,7 +923,7 @@
     <value>增强通知</value>
   </data>
   <data name="ExperienceEnhanceOptions_EnhanceNotification_Show_episode_details_in_series_notification__Default_is_OFF_" xml:space="preserve">
-    <value>提供媒体深度删除、元数据、图像与合集变更通知；剧集通知的单集摘要取决于 Emby 通知接口支持情况。默认关闭。</value>
+    <value>提供媒体深度删除、元数据、图像与合集变更通知；单集更新汇总为独立剧集通知。默认关闭。</value>
   </data>
   <data name="MetadataEnhanceOptions_ChineseTvdb_Try_to_get_Chinese_or_Japanese_metadata_from_Tvdb__Default_is_OFF_" xml:space="preserve">
     <value>优先获取中文或日文元数据。默认关闭。</value>

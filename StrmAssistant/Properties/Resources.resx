@@ -1001,7 +1001,7 @@
     <value>Enhanced Notifications</value>
   </data>
   <data name="ExperienceEnhanceOptions_EnhanceNotification_Show_episode_details_in_series_notification__Default_is_OFF_" xml:space="preserve">
-    <value>Provides deep delete, metadata, image, and box set change notifications. Series episode summaries depend on Emby notification interface support. Default is off.</value>
+    <value>Provides deep delete, metadata, image, and box set change notifications. Episode updates are grouped into an independent series summary. Default is off.</value>
   </data>
   <data name="MetadataEnhanceOptions_ChineseTvdb_Try_to_get_Chinese_or_Japanese_metadata_from_Tvdb__Default_is_OFF_" xml:space="preserve">
     <value>Prefer Chinese or Japanese metadata. Default is off.</value>

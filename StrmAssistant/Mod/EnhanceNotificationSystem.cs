@@ -103,7 +103,7 @@ namespace StrmAssistant.Mod
             else
             {
                 Plugin.Instance.Logger.Info(
-                    "EnhanceNotificationSystem - series summary injection skipped; native notifications and custom notifications remain available");
+                    "EnhanceNotificationSystem - private series summary injection skipped; independent summary notifications active");
             }
 
             if (_deleteItemsRequest != null)
@@ -136,55 +136,9 @@ namespace StrmAssistant.Mod
                 && request?.Item is Series series && GroupDetails.Value != null
                 && GroupDetails.Value.TryGetValue(series.InternalId, out var groupDetails))
             {
-                var groupedBySeason = groupDetails.Where(e => e.ParentIndexNumber.HasValue)
-                    .GroupBy(e => e.ParentIndexNumber)
-                    .OrderBy(g => g.Key)
-                    .ToList();
-
-                var descriptions = new List<string>();
-                foreach (var seasonGroup in groupedBySeason)
-                {
-                    var episodesBySeason = seasonGroup
-                        .Where(e => e.IndexNumber.HasValue)
-                        .OrderBy(e => e.IndexNumber.Value)
-                        .Select(e => e.IndexNumber.Value)
-                        .Distinct()
-                        .ToList();
-
-                    if (episodesBySeason.Count == 0) continue;
-
-                    var episodeRanges = new List<string>();
-                    var rangeStart = episodesBySeason[0];
-                    var lastEpisodeInRange = rangeStart;
-
-                    for (var i = 1; i < episodesBySeason.Count; i++)
-                    {
-                        var current = episodesBySeason[i];
-                        if (current != lastEpisodeInRange + 1)
-                        {
-                            episodeRanges.Add(rangeStart == lastEpisodeInRange
-                                ? $"E{rangeStart:D2}"
-                                : $"E{rangeStart:D2}-E{lastEpisodeInRange:D2}");
-                            rangeStart = current;
-                        }
-
-                        lastEpisodeInRange = current;
-                    }
-
-                    episodeRanges.Add(rangeStart == lastEpisodeInRange
-                        ? $"E{rangeStart:D2}"
-                        : $"E{rangeStart:D2}-E{lastEpisodeInRange:D2}");
-                    descriptions.Add($"S{seasonGroup.Key:D2} {string.Join(", ", episodeRanges)}");
-                }
-
-                var summary = string.Join(" / ", descriptions);
-                var tmdbId = series.GetProviderId(MetadataProviders.Tmdb);
-                if (!string.IsNullOrEmpty(tmdbId))
-                {
-                    summary += $"{Environment.NewLine}{Environment.NewLine}TmdbId: {tmdbId}";
-                }
-
-                Description.Value = summary;
+                Description.Value = NotificationApi.BuildEpisodeSummary(
+                    groupDetails.Select(e => (e.ParentIndexNumber, e.IndexNumber)),
+                    series.GetProviderId(MetadataProviders.Tmdb));
             }
         }
 

@@ -725,10 +725,18 @@ namespace StrmAssistant
                     var trackedFields = ExperienceEnhanceStore.GetOptions().Notification.MetadataUpdateTrackedFields;
                     if (MatchesTrackedFields(e, trackedFields))
                     {
-                        NotificationApi.MetadataUpdateSendNotification(e.Item,
-                            string.Format(Resources.Notification_MetadataUpdate_EventDescription.Replace("\\n",
-                                Environment.NewLine), e.Item.Name, e.Item.Path,
-                            DescribeUpdateReason(e.UpdateReason)));
+                        if (e.Item is Episode episode &&
+                            EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11)
+                        {
+                            NotificationApi.QueueEpisodeSummary(episode);
+                        }
+                        else
+                        {
+                            NotificationApi.MetadataUpdateSendNotification(e.Item,
+                                string.Format(Resources.Notification_MetadataUpdate_EventDescription.Replace("\\n",
+                                    Environment.NewLine), e.Item.Name, e.Item.Path,
+                                    DescribeUpdateReason(e.UpdateReason)));
+                        }
                     }
                 }
             }
@@ -881,6 +889,7 @@ namespace StrmAssistant
                 Logger.Warn($"Background task shutdown failed: {ex.Message}");
             }
 
+            NotificationApi?.Dispose();
             MemoryGuard.Stop();
             MemoryCleaner.DisposeInstance();
             PerformanceReporter.DisposeInstance();

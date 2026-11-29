@@ -22,7 +22,6 @@ namespace StrmAssistant.Options
         [DescriptionL("ExperienceEnhanceOptions_EnhanceNotification_Show_episode_details_in_series_notification__Default_is_OFF_", typeof(Resources))]
         [Required]
         [EnabledCondition(nameof(IsModSupported), SimpleCondition.IsTrue)]
-        [VisibleCondition(nameof(IsNotificationSummarySupported), SimpleCondition.IsTrue)]
         public bool EnhanceNotificationSystem { get; set; } = false;
 
         [DisplayNameL("ExperienceEnhanceOptions_MetadataUpdateTrackedFields_Metadata_Update_Tracked_Fields", typeof(Resources))]
@@ -31,12 +30,7 @@ namespace StrmAssistant.Options
         public string MetadataUpdateTrackedFields { get; set; } = string.Empty;
 
         [Browsable(false)]
-        public bool ShowMetadataUpdateTrackedFields =>
-            EnhanceNotificationSystem && IsNotificationSummarySupported;
-
-        [Browsable(false)]
-        public bool IsNotificationSummarySupported =>
-            EmbyVersionAdapter.Instance.ApiVersion < EmbyApiVersion.V4_11;
+        public bool ShowMetadataUpdateTrackedFields => EnhanceNotificationSystem;
 
         [Browsable(false)]
         public bool IsModSupported =>
