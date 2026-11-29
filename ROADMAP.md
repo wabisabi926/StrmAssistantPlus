@@ -4,14 +4,14 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
-## 🟡 4.0.1.4 准备发版（2026-11-29）
+## ✅ 4.0.1.4 已发布（2026-11-29）
 
-- 三语设置与提示完成精炼，恢复完整免责声明，移除选项搜索面板。
-- 修复 4.11 指纹任务隐藏接口、TMDb 空 `MetadataLanguage` 异常、版本删除原因提示与空体检报告状态。
-- 全量 **850/850** 测试通过，Release 构建 0 警告 0 错误。
-- 本地候选 `StrmAssistantPlus_v4.0.1.4.dll`（8,350,720 B，SHA-256 `01d8d895745b4dd932f3712647b0f7c1efcdcfc756ad8b3c08a6328fbc20b319`）。
+- 发布提交 `b683223`，tag `v4.0.1.4`；CI run [`46225661219`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46225661219) 成功。
+- Release [`StrmAssistantPlus v4.0.1.4`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.1.4) 已发布，资产 `StrmAssistantPlus_v4.0.1.4.dll`（8,351,232 B，SHA-256 `d4af4720f5f327aba2485d2db4537e332f3290070d281015568acbf0cf9800e5`）。
+- 三语设置与提示完成精炼，恢复完整免责声明，移除选项搜索面板；修复 4.11 指纹任务隐藏接口、TMDb 空 `MetadataLanguage` 异常、版本删除原因提示与空体检报告状态。
+- 全量 **850/850** 测试通过，Release 构建 0 警告 0 错误；本地候选 SHA-256 `01d8d895745b4dd932f3712647b0f7c1efcdcfc756ad8b3c08a6328fbc20b319`，与 CI 产物哈希不同但版本元数据均为 4.0.1.4。
 - 4.11 运行时验收基于同代码的 4.0.1.3 热修复构建：43 模块初始化、Healthy、Edge 设置页与计划任务检查通过，TMDb 空引用未复现。
-- 4.0.1.4 尚未部署到 NAS 或 4.10 实例；ARM64 完整功能一致性未验证。未打 tag、未发布 Release。
+- 4.0.1.4 尚未部署到 NAS 或 4.10 实例；ARM64 完整功能一致性未验证。
 
 ## ✅ 4.0.1.3 已发布（2026-11-28）
 
