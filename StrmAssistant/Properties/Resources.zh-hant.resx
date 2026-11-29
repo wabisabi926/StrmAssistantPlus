@@ -197,7 +197,7 @@
     <value>獨佔擷取</value>
   </data>
   <data name="ModOptions_ExclusiveExtract_Only_allow_this_plugin_to_extract_media_info__ffprobe__and_capture_image__ffmpeg___Default_is_OFF_" xml:space="preserve">
-    <value>優先由本外掛處理媒體資訊與截圖擷取；原生重新整理無法攔截時，僅對外掛發起的擷取生效。預設關閉。</value>
+    <value>優先由本外掛處理媒體資訊與截圖擷取，減少原生重新整理造成的重複探測。預設關閉。</value>
   </data>
   <data name="Repo_Link" xml:space="preserve">
     <value>專案連結</value>
@@ -1320,6 +1320,9 @@
   </data>
   <data name="ExclusiveControl_ExtractAlternative_ExtractAlternative" xml:space="preserve">
     <value>重新整理時擷取其他版本</value>
+  </data>
+  <data name="ExclusiveControl_StrictProbeBlock_StrictProbeBlock" xml:space="preserve">
+    <value>阻止原生探測（實驗）</value>
   </data>
   <data name="ExperienceEnhanceOptions_MergeMoviePreferences_Movie_Merge_Preference" xml:space="preserve">
     <value>電影合併偏好</value>

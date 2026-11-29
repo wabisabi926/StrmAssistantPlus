@@ -309,6 +309,12 @@ namespace StrmAssistant.Properties {
                 return ResourceManager.GetString("ExclusiveControl_ExtractAlternative_ExtractAlternative", resourceCulture);
             }
         }
+
+        public static string ExclusiveControl_StrictProbeBlock_StrictProbeBlock {
+            get {
+                return ResourceManager.GetString("ExclusiveControl_StrictProbeBlock_StrictProbeBlock", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Auto Extract on File Change.

@@ -197,7 +197,7 @@
     <value>独占提取</value>
   </data>
   <data name="ModOptions_ExclusiveExtract_Only_allow_this_plugin_to_extract_media_info__ffprobe__and_capture_image__ffmpeg___Default_is_OFF_" xml:space="preserve">
-    <value>优先由本插件处理媒体信息与截图提取；原生刷新不可拦截时，仅对插件发起的提取生效。默认关闭。</value>
+    <value>优先由本插件处理媒体信息与截图提取，减少原生刷新造成的重复探测。默认关闭。</value>
   </data>
   <data name="Repo_Link" xml:space="preserve">
     <value>项目链接</value>
@@ -1320,6 +1320,9 @@
   </data>
   <data name="ExclusiveControl_ExtractAlternative_ExtractAlternative" xml:space="preserve">
     <value>刷新时提取其他版本</value>
+  </data>
+  <data name="ExclusiveControl_StrictProbeBlock_StrictProbeBlock" xml:space="preserve">
+    <value>阻止原生探测（实验）</value>
   </data>
   <data name="ExperienceEnhanceOptions_MergeMoviePreferences_Movie_Merge_Preference" xml:space="preserve">
     <value>电影合并偏好</value>

@@ -77,7 +77,9 @@ namespace StrmAssistant.Options
             [DescriptionL("ExclusiveControl_NoNfoSaverOptimization_No_Nfo_Saver_Optimization", typeof(Resources))]
             NoNfoSaverOptimization,
             [DescriptionL("ExclusiveControl_ExtractAlternative_ExtractAlternative", typeof(Resources))]
-            ExtractAlternative
+            ExtractAlternative,
+            [DescriptionL("ExclusiveControl_StrictProbeBlock_StrictProbeBlock", typeof(Resources))]
+            StrictProbeBlock
         }
 
         public enum PersistMediaInfoOption

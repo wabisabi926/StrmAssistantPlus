@@ -275,7 +275,7 @@
     <value>Exclusive Extract</value>
   </data>
   <data name="ModOptions_ExclusiveExtract_Only_allow_this_plugin_to_extract_media_info__ffprobe__and_capture_image__ffmpeg___Default_is_OFF_" xml:space="preserve">
-    <value>Prefer plugin-managed media-info and image extraction; when native refresh cannot be intercepted, only plugin-initiated extraction is covered. Default is off.</value>
+    <value>Prefer plugin-managed media-info and image extraction to avoid repeated native probes. Default is off.</value>
   </data>
   <data name="Repo_Link" xml:space="preserve">
     <value>Repository Link</value>
@@ -1398,6 +1398,9 @@
   </data>
   <data name="ExclusiveControl_ExtractAlternative_ExtractAlternative" xml:space="preserve">
     <value>Extract Alternate Versions on Refresh</value>
+  </data>
+  <data name="ExclusiveControl_StrictProbeBlock_StrictProbeBlock" xml:space="preserve">
+    <value>Block Native Probes (Experimental)</value>
   </data>
   <data name="ExperienceEnhanceOptions_MergeMoviePreferences_Movie_Merge_Preference" xml:space="preserve">
     <value>Movie Merge Preference</value>

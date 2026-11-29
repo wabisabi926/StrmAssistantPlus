@@ -73,6 +73,9 @@ namespace StrmAssistant
 
         public static bool IsShuttingDown { get; private set; }
 
+        internal IMediaSourceManager MediaSourceManager { get; private set; }
+        internal IMediaProbeManager MediaProbeManager { get; private set; }
+
         private bool _eventsSubscribed;
 
         public static LibraryApi LibraryApi { get; private set; }
@@ -173,6 +176,8 @@ namespace StrmAssistant
             _taskManager = taskManager;
 
             LibraryManager = libraryManager;
+            MediaSourceManager = mediaSourceManager;
+            MediaProbeManager = mediaProbeManager;
             HttpClient = httpClient;
             JsonSerializer = jsonSerializer;
 
@@ -658,6 +663,7 @@ namespace StrmAssistant
         private void OnPlaybackStart(object sender, PlaybackProgressEventArgs e)
         {
             if (IsShuttingDown) return;
+            ExclusiveExtract.AllowPlaybackItem(e.Item, e.MediaSourceId);
             if (MetadataEnhanceStore.GetOptions().IsDoubanDataEnabled &&
                 (e.Item is Movie || e.Item is Episode || e.Item is Series || e.Item is Season))
             {
