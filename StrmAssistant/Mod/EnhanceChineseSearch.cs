@@ -20,6 +20,55 @@ using static StrmAssistant.Options.Utility;
 
 namespace StrmAssistant.Mod
 {
+    internal static class ProviderIdQueryRewriter
+    {
+        private static readonly Dictionary<string, Regex> Patterns = new Dictionary<string, Regex>
+        {
+            { "imdb", new Regex(@"^tt\d{7,8}$", RegexOptions.IgnoreCase | RegexOptions.Compiled) },
+            { "tmdb", new Regex(@"^tmdb(id)?=(\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled) },
+            { "tvdb", new Regex(@"^tvdb(id)?=(\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled) }
+        };
+
+        public static bool TryApply(InternalItemsQuery query, bool digitsAsTmdbId)
+        {
+            if (query == null || (query.PersonTypes?.Length ?? 0) > 0 ||
+                (query.AnyProviderIdEquals?.Count ?? 0) > 0)
+            {
+                return false;
+            }
+
+            var searchTerm = query.SearchTerm;
+            if (string.IsNullOrEmpty(searchTerm)) searchTerm = query.NameStartsWith;
+            if (string.IsNullOrEmpty(searchTerm)) return false;
+
+            var trimmed = searchTerm.Trim();
+            foreach (var provider in Patterns)
+            {
+                var match = provider.Value.Match(trimmed);
+                if (!match.Success) continue;
+
+                var idValue = provider.Key == "imdb" ? match.Value : match.Groups[2].Value;
+                query.AnyProviderIdEquals = new List<KeyValuePair<string, string>>
+                {
+                    new KeyValuePair<string, string>(provider.Key, idValue)
+                };
+                query.SearchTerm = null;
+                query.NameStartsWith = null;
+                return true;
+            }
+
+            if (!digitsAsTmdbId || trimmed.Length == 0 || !trimmed.All(char.IsDigit)) return false;
+
+            query.AnyProviderIdEquals = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>("tmdb", trimmed)
+            };
+            query.SearchTerm = null;
+            query.NameStartsWith = null;
+            return true;
+        }
+    }
+
     public class EnhanceChineseSearch : PatchBase<EnhanceChineseSearch>
     {
         private static readonly Version AppVer = Plugin.Instance.ApplicationHost.ApplicationVersion;
@@ -102,13 +151,6 @@ namespace StrmAssistant.Mod
         private static readonly string RebuildMarkerPath = Path.Combine(Plugin.Instance.ApplicationPaths.PluginConfigurationsPath, "strmassistant_chinese_search_rebuild.pending");
         private static readonly string NormV2MarkerPath = Path.Combine(Plugin.Instance.ApplicationPaths.PluginConfigurationsPath, "strmassistant_chinese_search_norm2.done");
         private static readonly string TokenizerMarkerPath = Path.Combine(Plugin.Instance.ApplicationPaths.PluginConfigurationsPath, "strmassistant_chinese_search_tokenizer.done");
-        private static readonly Dictionary<string, Regex> patterns = new Dictionary<string, Regex>
-        {
-            { "imdb", new Regex(@"^tt\d{7,8}$", RegexOptions.IgnoreCase | RegexOptions.Compiled) },
-            { "tmdb", new Regex(@"^tmdb(id)?=(\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled) },
-            { "tvdb", new Regex(@"^tvdb(id)?=(\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled) }
-        };
-
         /// <summary>
         /// 搜索索引是否与当前分词器同步。
         /// </summary>
@@ -1473,8 +1515,12 @@ namespace StrmAssistant.Mod
                     postfix: modernJoinPostfix);
 
                 var modernCachePatched = true;
-                if (EmbyVersionAdapter.Instance.ApiVersion < EmbyApiVersion.V4_11 &&
-                    !_cacheIdsFromTextParamsUsesPositional)
+                if (EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11)
+                {
+                    modernCachePatched = PatchUnpatch(Instance.PatchTracker, true,
+                        _cacheIdsFromTextParams, prefix: nameof(CacheIdsFromTextParamsPrefix411));
+                }
+                else if (!_cacheIdsFromTextParamsUsesPositional)
                 {
                     modernCachePatched = PatchUnpatch(Instance.PatchTracker, true,
                         _cacheIdsFromTextParams, prefix: nameof(CacheIdsFromTextParamsPrefix));
@@ -2028,7 +2074,15 @@ namespace StrmAssistant.Mod
         [HarmonyPrefix]
         private static bool CacheIdsFromTextParamsPrefix411(InternalItemsQuery __0, IDatabaseConnection __1)
         {
-            CacheIdsFromTextParamsCore(__0, __1);
+            try
+            {
+                ProviderIdQueryRewriter.TryApply(__0,
+                    Plugin.Instance.MainOptionsStore.GetOptions().ChineseSearch.DigitsAsTmdbId);
+            }
+            catch (Exception e)
+            {
+                Plugin.Instance.Logger.Warn("EnhanceChineseSearch - provider ID query rewrite failed: " + e.Message);
+            }
             return true;
         }
 
@@ -2049,42 +2103,11 @@ namespace StrmAssistant.Mod
                     query.IncludeItemTypes = GetSearchScope();
                 }
 
+                ProviderIdQueryRewriter.TryApply(query,
+                    Plugin.Instance.MainOptionsStore.GetOptions().ChineseSearch.DigitsAsTmdbId);
+                searchTerm = query.SearchTerm;
+
                 if (!string.IsNullOrEmpty(searchTerm))
-                {
-                    foreach (var provider in patterns)
-                    {
-                        var match = provider.Value.Match(searchTerm.Trim());
-                        if (match.Success)
-                        {
-                            var idValue = provider.Key == "imdb" ? match.Value : match.Groups[2].Value;
-
-                            query.AnyProviderIdEquals = new List<KeyValuePair<string, string>>
-                            {
-                                new KeyValuePair<string, string>(provider.Key, idValue)
-                            };
-                            query.SearchTerm = null;
-                            break;
-                        }
-                    }
-                }
-
-                // DigitsAsTmdbId：纯数字搜索词直接当作 TMDB ID 精确匹配。
-                // 仅当已开启该开关、且前面的 provider 前缀匹配未命中时生效；匹配后不再走分词查询。
-                if (!string.IsNullOrEmpty(query.SearchTerm) &&
-                    Plugin.Instance.MainOptionsStore.GetOptions().ChineseSearch.DigitsAsTmdbId)
-                {
-                    var digits = query.SearchTerm.Trim();
-                    if (digits.Length > 0 && digits.All(char.IsDigit))
-                    {
-                        query.AnyProviderIdEquals = new List<KeyValuePair<string, string>>
-                        {
-                            new KeyValuePair<string, string>("tmdb", digits)
-                        };
-                        query.SearchTerm = null;
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(query.SearchTerm))
                 {
                     var result = LoadTokenizerExtension(db);
                 }
