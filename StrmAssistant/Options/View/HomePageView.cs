@@ -83,7 +83,7 @@ namespace StrmAssistant.Options.View
             catch (Exception e)
             {
                 Plugin.Instance.Logger.Warn($"HomePage - 执行计划任务失败: {e.Message}");
-                Notify(e.Message);
+                Notify(Resources.ScheduledTask_StartFailed);
             }
         }
 
@@ -445,7 +445,8 @@ namespace StrmAssistant.Options.View
 
         private void HandleConfigTransferError(Exception exception)
         {
-            var message = string.Format(Resources.GeneralOptions_ConfigTransfer_Failed, exception.Message);
+            Plugin.Instance.Logger.Error("HomePage - 配置操作失败: " + exception.Message);
+            var message = Resources.Operation_Failed;
             Plugin.Instance.Logger.Error("HomePage - " + message);
             Plugin.NotificationApi?.SendMessageToAdmins(message, 12000);
         }

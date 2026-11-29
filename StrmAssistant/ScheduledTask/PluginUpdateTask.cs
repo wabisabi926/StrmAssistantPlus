@@ -87,7 +87,7 @@ namespace StrmAssistant.ScheduledTask
                 var latestVersion = PluginUpdateService.ParseVersion(release?.TagName);
                 if (latestVersion == null)
                 {
-                    throw new InvalidOperationException("GitHub Release 没有可识别的版本号");
+                    throw new InvalidOperationException(Resources.PluginUpdate_Error_NoVersion);
                 }
 
                 status.LatestVersion = latestVersion.ToString();
@@ -127,7 +127,7 @@ namespace StrmAssistant.ScheduledTask
 
                 if (asset == null)
                 {
-                    throw new InvalidOperationException($"Release {latestVersion} 中没有匹配的 DLL 资产");
+                    throw new InvalidOperationException(string.Format(Resources.PluginUpdate_Error_NoAsset, latestVersion));
                 }
 
                 // 页面回退无法提供 Digest；任何无有效 SHA-256 的资产都必须在下载前拒绝。
@@ -136,7 +136,7 @@ namespace StrmAssistant.ScheduledTask
                 var localDll = ResolveLocalDll();
                 if (string.IsNullOrEmpty(localDll))
                 {
-                    throw new InvalidOperationException("无法定位当前插件 DLL");
+                    throw new InvalidOperationException(Resources.PluginUpdate_Error_CurrentDllNotFound);
                 }
 
                 tempFile = Path.Combine(Path.GetDirectoryName(localDll) ?? string.Empty,
@@ -159,8 +159,7 @@ namespace StrmAssistant.ScheduledTask
                 catch (Exception e)
                 {
                     keepTempFile = true;
-                    throw new IOException(
-                        $"替换插件文件失败，新文件已保留在 {tempFile}，原文件备份在 {backup}", e);
+                    throw new IOException(Resources.PluginUpdate_Error_ReplaceFailed, e);
                 }
 
                 status.State = PluginUpdateState.Updated;
@@ -193,9 +192,12 @@ namespace StrmAssistant.ScheduledTask
             catch (Exception e)
             {
                 status.State = PluginUpdateState.Failed;
-                status.Message = e.Message;
+                var message = e is InvalidOperationException ||
+                              (e is IOException && e.Message == Resources.PluginUpdate_Error_ReplaceFailed)
+                    ? e.Message
+                    : Resources.PluginUpdate_Error_Unknown;
+                status.Message = message;
                 SaveStatus(status);
-                var message = string.Format(Resources.PluginUpdate_Notify_Failed, e.Message);
                 Notify(message);
                 LogActivity(Resources.PluginUpdate_Activity_Failed, message, LogSeverity.Error);
                 Plugin.Instance.Logger.Error("PluginUpdate - 检查/更新失败: " + e.Message);
@@ -368,7 +370,7 @@ namespace StrmAssistant.ScheduledTask
             if (root.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True ||
                 root.TryGetProperty("prerelease", out var prerelease) && prerelease.ValueKind == JsonValueKind.True)
             {
-                throw new InvalidOperationException("最新 Release 是草稿或预发布版本");
+                throw new InvalidOperationException(Resources.PluginUpdate_Error_Prerelease);
             }
 
             var release = new PluginReleaseInfo
@@ -432,25 +434,25 @@ namespace StrmAssistant.ScheduledTask
             if (asset.Size.HasValue && asset.Size.Value > 0 &&
                 new FileInfo(tempFile).Length != asset.Size.Value)
             {
-                throw new InvalidOperationException("下载文件大小与 Release 资产不一致");
+                throw new InvalidOperationException(Resources.PluginUpdate_Error_SizeMismatch);
             }
 
             var actual = PluginUpdateService.ComputeSha256(tempFile);
             if (!string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException("下载文件 SHA-256 校验失败");
+                throw new InvalidOperationException(Resources.PluginUpdate_Error_DigestMismatch);
             }
 
             var assemblyName = AssemblyName.GetAssemblyName(tempFile);
             var currentName = Assembly.GetExecutingAssembly().GetName().Name;
             if (!string.Equals(assemblyName.Name, currentName, StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException("下载文件不是当前插件程序集");
+                throw new InvalidOperationException(Resources.PluginUpdate_Error_AssemblyMismatch);
             }
 
             if (assemblyName.Version != latestVersion || !PluginUpdateService.IsNewer(currentVersion, latestVersion))
             {
-                throw new InvalidOperationException("下载文件版本与 Release 不一致");
+                throw new InvalidOperationException(Resources.PluginUpdate_Error_VersionMismatch);
             }
         }
 

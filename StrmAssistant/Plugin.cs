@@ -184,8 +184,7 @@ namespace StrmAssistant
                 var legacy = LegacyConfigGuard.Detect(ApplicationPaths.PluginConfigurationsPath);
                 if (!string.IsNullOrEmpty(legacy))
                 {
-                    var message = "检测到旧版配置（" + legacy +
-                                  "）。4.0 起不再内置旧配置迁移，请先安装 3.0.0.78 完成一次启动迁移，再升级 4.0。";
+                    var message = string.Format(Resources.LegacyConfigWarning, legacy);
                     Logger.Error(message);
                     throw new NotSupportedException(message);
                 }
@@ -1101,7 +1100,7 @@ namespace StrmAssistant
 
         public ImageFormat ThumbImageFormat => ImageFormat.Png;
 
-        public override string Description => "Extract MediaInfo and Enable IntroSkip";
+        public override string Description => Resources.Plugin_Description;
 
         public override Guid Id => _id;
 

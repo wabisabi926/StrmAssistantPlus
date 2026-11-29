@@ -23,7 +23,67 @@ namespace StrmAssistant.Properties {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class Resources {
-        
+
+        public static string LegacyConfigWarning {
+            get { return ResourceManager.GetString("LegacyConfigWarning", resourceCulture); }
+        }
+
+        public static string Plugin_Description {
+            get { return ResourceManager.GetString("Plugin_Description", resourceCulture); }
+        }
+
+        public static string Operation_Failed {
+            get { return ResourceManager.GetString("Operation_Failed", resourceCulture); }
+        }
+
+        public static string ScheduledTask_StartFailed {
+            get { return ResourceManager.GetString("ScheduledTask_StartFailed", resourceCulture); }
+        }
+
+        public static string MetadataCacheVerify_Failed {
+            get { return ResourceManager.GetString("MetadataCacheVerify_Failed", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_Unknown {
+            get { return ResourceManager.GetString("PluginUpdate_Error_Unknown", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_NoVersion {
+            get { return ResourceManager.GetString("PluginUpdate_Error_NoVersion", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_NoAsset {
+            get { return ResourceManager.GetString("PluginUpdate_Error_NoAsset", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_CurrentDllNotFound {
+            get { return ResourceManager.GetString("PluginUpdate_Error_CurrentDllNotFound", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_ReplaceFailed {
+            get { return ResourceManager.GetString("PluginUpdate_Error_ReplaceFailed", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_Prerelease {
+            get { return ResourceManager.GetString("PluginUpdate_Error_Prerelease", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_SizeMismatch {
+            get { return ResourceManager.GetString("PluginUpdate_Error_SizeMismatch", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_DigestMismatch {
+            get { return ResourceManager.GetString("PluginUpdate_Error_DigestMismatch", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_AssemblyMismatch {
+            get { return ResourceManager.GetString("PluginUpdate_Error_AssemblyMismatch", resourceCulture); }
+        }
+
+        public static string PluginUpdate_Error_VersionMismatch {
+            get { return ResourceManager.GetString("PluginUpdate_Error_VersionMismatch", resourceCulture); }
+        }
+
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;

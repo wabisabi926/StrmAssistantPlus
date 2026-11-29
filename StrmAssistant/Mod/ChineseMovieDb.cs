@@ -219,16 +219,18 @@ namespace StrmAssistant.Mod
 
         [HarmonyPostfix]
         private static void MetadataLanguagesPostfix(object __instance, ItemLookupInfo searchInfo, string[] providerLanguages, ref string[] __result) {
-            if (searchInfo.MetadataLanguage.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) {
-                var list = __result.ToList();
-                int idx = list.FindIndex(l => l.StartsWith("en", StringComparison.OrdinalIgnoreCase));
-                foreach (var fb in GetMovieDbFallbackLanguages()) {
-                    if (list.Contains(fb, StringComparer.OrdinalIgnoreCase)) continue;
-                    var m = MapLanguageToProviderLanguageStub(__instance, fb, null, false, providerLanguages);
-                    if (!string.IsNullOrEmpty(m)) { if (idx >= 0) list.Insert(idx++, m); else list.Add(m); }
-                }
-                __result = list.ToArray();
+            if (string.IsNullOrEmpty(searchInfo?.MetadataLanguage) ||
+                !searchInfo.MetadataLanguage.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ||
+                __result == null) return;
+
+            var list = __result.ToList();
+            int idx = list.FindIndex(l => l.StartsWith("en", StringComparison.OrdinalIgnoreCase));
+            foreach (var fb in GetMovieDbFallbackLanguages()) {
+                if (list.Contains(fb, StringComparer.OrdinalIgnoreCase)) continue;
+                var m = MapLanguageToProviderLanguageStub(__instance, fb, null, false, providerLanguages);
+                if (!string.IsNullOrEmpty(m)) { if (idx >= 0) list.Insert(idx++, m); else list.Add(m); }
             }
+            __result = list.ToArray();
         }
 
         [HarmonyPostfix]

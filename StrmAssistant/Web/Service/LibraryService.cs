@@ -36,14 +36,14 @@ namespace StrmAssistant.Web.Service
 
         public DeleteVersionResult Any(DeleteVersion request)
         {
-            if (!Plugin.IsPluginEnabled) return new DeleteVersionResult { Status = "NoAction" };
+            if (!Plugin.IsPluginEnabled) return new DeleteVersionResult { Status = "Disabled" };
 
             var item = _libraryManager.GetItemById(request.Id);
 
             if (!(item is Video video) || !(video is Movie || video is Episode) || !video.IsFileProtocol ||
                 video.GetAlternateVersionIds().Count == 0)
             {
-                return new DeleteVersionResult { Status = "NoAction" };
+                return new DeleteVersionResult { Status = "Unsupported" };
             }
             
             var user = GetUserForRequest(null);
@@ -194,6 +194,7 @@ namespace StrmAssistant.Web.Service
 
             if (!Plugin.IsPluginEnabled)
             {
+                result.Status = "Disabled";
                 result.Message = "Plugin is disabled";
                 return result;
             }
@@ -202,6 +203,7 @@ namespace StrmAssistant.Web.Service
             if (!(item is Video video) || !(video is Movie || video is Episode) || !video.IsFileProtocol ||
                 video.GetAlternateVersionIds().Count == 0)
             {
+                result.Status = "Unsupported";
                 result.Message = "Only movies and episodes with alternate versions are supported";
                 return result;
             }
@@ -219,6 +221,7 @@ namespace StrmAssistant.Web.Service
             var deletePlan = VersionDeletePlanner.Build(item, candidates, CanDeleteItem);
             if (deletePlan.IsDenied)
             {
+                result.Status = "Denied";
                 result.Message = "No delete permission";
                 return result;
             }
@@ -306,6 +309,7 @@ namespace StrmAssistant.Web.Service
     public class DeleteVersionPreviewResult
     {
         public string ItemId { get; set; }
+        public string Status { get; set; }
         public bool DeleteParent { get; set; }
         public string Message { get; set; }
         public List<DeleteVersionPreviewEntry> WillDelete { get; set; } = new List<DeleteVersionPreviewEntry>();

@@ -12,6 +12,25 @@ namespace StrmAssistant.Tests
     public class MetadataNullSafetyTests
     {
         [Fact]
+        public void ChineseMovieDbPostfix_AllowsMissingMetadataLanguage()
+        {
+            var lookup = new ItemLookupInfo();
+            var languages = new[] { "eng" };
+
+            Invoke(typeof(ChineseMovieDb), "MetadataLanguagesPostfix", null, lookup, languages, languages);
+
+            Assert.Equal(new[] { "eng" }, languages);
+        }
+
+        [Fact]
+        public void ChineseMovieDbPostfix_AllowsMissingLanguageResult()
+        {
+            var lookup = new ItemLookupInfo { MetadataLanguage = "zh-CN" };
+
+            Invoke(typeof(ChineseMovieDb), "MetadataLanguagesPostfix", null, lookup, null, null);
+        }
+
+        [Fact]
         public void ChineseTvdbPostfix_AllowsMissingMetadataLanguage()
         {
             var lookup = new ItemLookupInfo();

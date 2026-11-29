@@ -16,7 +16,7 @@ using static StrmAssistant.Options.MediaInfoExtractOptions;
 
 namespace StrmAssistant.ScheduledTask
 {
-    public class ExtractIntroFingerprintTask : IScheduledTask
+    public class ExtractIntroFingerprintTask : IScheduledTask, IConfigurableScheduledTask
     {
         private readonly ILogger _logger;
         private readonly IFileSystem _fileSystem;
@@ -359,6 +359,8 @@ namespace StrmAssistant.ScheduledTask
         }
 
         public bool IsHidden => EmbyVersionAdapter.GetCurrentApiVersion() >= EmbyApiVersion.V4_11;
+        public bool IsEnabled => true;
+        public bool IsLogged => true;
 
         public static bool IsRunning { get; private set; }
     }

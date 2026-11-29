@@ -153,17 +153,14 @@ namespace StrmAssistant.Web.Helper
 const strmAssistantCommandSource = {
     getCommands: function(options) {
         const locale = this.globalize.getCurrentLocale().toLowerCase();
-        const cjk = ['zh', 'ja', 'ko'].some(lang => locale.startsWith(lang));
-        const lockCommandName = ({
-            'zh-cn': '\u9501\u5B9A',
-            'zh-hk': '\u9396\u5B9A',
-            'zh-tw': '\u9396\u5B9A'
-        }[locale] || 'Lock') + (cjk ? this.globalize.translate('Metadata') : ' ' + this.globalize.translate('Metadata'));
-        const unlockCommandName = ({
-            'zh-cn': '\u89E3\u9501',
-            'zh-hk': '\u89E3\u9396',
-            'zh-tw': '\u89E3\u9396'
-        }[locale] || 'Unlock') + (cjk ? this.globalize.translate('Metadata') : ' ' + this.globalize.translate('Metadata'));
+        const lockCommandName = locale === 'zh-cn' ? '\u9501\u5B9A\u5143\u6570\u636E' :
+            (['zh-hk', 'zh-tw'].includes(locale) ? '\u9396\u5B9A\u5143\u8CC7\u6599' :
+                (locale.startsWith('ja') ? '\u30E1\u30BF\u30C7\u30FC\u30BF\u3092\u30ED\u30C3\u30AF' :
+                    (locale.startsWith('ko') ? '\uBA54\uD0C0\uB370\uC774\uD130 \uC7A0\uAE08' : 'Lock Metadata')));
+        const unlockCommandName = locale === 'zh-cn' ? '\u89E3\u9501\u5143\u6570\u636E' :
+            (['zh-hk', 'zh-tw'].includes(locale) ? '\u89E3\u9396\u5143\u8CC7\u6599' :
+                (locale.startsWith('ja') ? '\u30E1\u30BF\u30C7\u30FC\u30BF\u3092\u30A2\u30F3\u30ED\u30C3\u30AF' :
+                    (locale.startsWith('ko') ? '\uBA54\uD0C0\uB370\uC774\uD130 \uC7A0\uAE08 \uD574\uC81C' : 'Unlock Metadata')));
         const extractMediaInfoName = locale === 'zh-cn' ? '\u63D0\u53D6\u5A92\u4F53\u4FE1\u606F' :
             (['zh-hk', 'zh-tw'].includes(locale) ? '\u63D0\u53D6\u5A92\u9AD4\u8A0A\u606F' : 'Extract Media Info');
         const deleteMediaInfoName = locale === 'zh-cn' ? '\u5220\u9664\u5A92\u4F53\u4FE1\u606F' :

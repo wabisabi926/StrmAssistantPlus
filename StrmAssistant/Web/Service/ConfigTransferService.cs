@@ -177,7 +177,7 @@ namespace StrmAssistant.Web.Service
             }
             catch (Exception e)
             {
-                response.Error = "read failed: " + e.Message;
+                response.Error = string.Format(Resources.ConfigImport_Failed, e.Message);
                 return response;
             }
 

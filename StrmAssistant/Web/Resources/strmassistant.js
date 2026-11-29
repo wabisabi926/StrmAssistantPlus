@@ -141,8 +141,8 @@ define([
             }).then(() => {
                 loading.hide();
                 const locale = globalize.getCurrentLocale().toLowerCase();
-                const confirmMessage = (locale === 'zh-cn') ? '\u590d\u5236\u5a92\u4f53\u5e93\u6210\u529f' : 
-                    (['zh-hk', 'zh-tw'].includes(locale) ? '\u8907\u88fd\u5a92\u9ad4\u5eab\u6210\u529f' : 'Copy Library Success');
+                const confirmMessage = (locale === 'zh-cn') ? '\u5a92\u4f53\u5e93\u5df2\u590d\u5236\u3002' :
+                    (['zh-hk', 'zh-tw'].includes(locale) ? '\u5a92\u9ad4\u5eab\u5df2\u8907\u88fd\u3002' : 'Library copied successfully.');
                 toast(confirmMessage);
                 const itemsContainer = document.querySelector('.view-librarysetup-library .itemsContainer, .view-librarysetup-librarysetup .itemsContainer');
                 if (itemsContainer) {
@@ -175,8 +175,8 @@ define([
                 }).then(() => {
                     loading.hide();
                     const locale = globalize.getCurrentLocale().toLowerCase();
-                    const confirmMessage = (locale === 'zh-cn') ? '\u5220\u9664\u5a92\u4f53\u5e93\u6210\u529f' :
-                        (['zh-hk', 'zh-tw'].includes(locale) ? '\u522a\u9664\u5a92\u9ad4\u5eab\u6210\u529f' : 'Library deleted successfully.');
+                    const confirmMessage = (locale === 'zh-cn') ? '\u5a92\u4f53\u5e93\u5df2\u5220\u9664\u3002' :
+                        (['zh-hk', 'zh-tw'].includes(locale) ? '\u5a92\u9ad4\u5eab\u5df2\u522a\u9664\u3002' : 'Library deleted successfully.');
                     toast(confirmMessage);
                     const itemsContainer = document.querySelector('.view-librarysetup-library .itemsContainer, .view-librarysetup-librarysetup .itemsContainer');
                     if (itemsContainer) {
@@ -237,12 +237,13 @@ define([
                 });
             } else {
                 const locale = globalize.getCurrentLocale().toLowerCase();
-                const deleteEpisode = (locale.startsWith('zh') || locale.startsWith('ja') || locale.startsWith('ko'))
-                            ? globalize.translate('Delete') + globalize.translate('Episode')
-                            : globalize.translate('Delete') + ' ' + globalize.translate('Episode');
-                const deleteSeason = (locale.startsWith('zh') || locale.startsWith('ja') || locale.startsWith('ko'))
-                            ? globalize.translate('Delete') + globalize.translate('Season')
-                            : globalize.translate('Delete') + ' ' + globalize.translate('Season');
+                const labels = locale === 'zh-cn' ? ['删除此版本', '删除本季同版本'] :
+                    (['zh-hk', 'zh-tw'].includes(locale) ? ['刪除此版本', '刪除本季同版本'] :
+                        (locale.startsWith('ja') ? ['このバージョンを削除', '同じバージョンをシーズン内で削除'] :
+                            (locale.startsWith('ko') ? ['이 버전 삭제', '시즌 내 동일 버전 삭제'] :
+                                ['Delete This Version', 'Delete Same Version in Season'])));
+                const deleteEpisode = labels[0];
+                const deleteSeason = labels[1];
                 dialog({
                     text: globalize.translate('ConfirmDeleteItems') + "\n\n" +
                             itemName + "\n\n" +
@@ -266,6 +267,27 @@ define([
                     }
                 });
             }
+            function toastDeleteVersionStatus(status, locale) {
+                if (status === 'Disabled') {
+                    toast(locale === 'zh-cn' ? '插件已停用，未删除任何内容。' :
+                        (['zh-hk', 'zh-tw'].includes(locale) ? '外掛已停用，未刪除任何內容。' :
+                            'The plugin is disabled. Nothing was deleted.'));
+                    return true;
+                }
+                if (status === 'Unsupported') {
+                    toast(locale === 'zh-cn' ? '仅支持有多版本的电影或剧集。' :
+                        (['zh-hk', 'zh-tw'].includes(locale) ? '僅支援有多版本的電影或劇集。' :
+                            'Only movies or episodes with multiple versions are supported.'));
+                    return true;
+                }
+                if (status === 'Denied') {
+                    toast(locale === 'zh-cn' ? '无删除权限，未删除任何内容。' :
+                        (['zh-hk', 'zh-tw'].includes(locale) ? '無刪除權限，未刪除任何內容。' :
+                            'Not authorized. Nothing was deleted.'));
+                    return true;
+                }
+                return false;
+            }
             function deleteVersion(itemId, deleteParent = false) {
                 loading.show();
                 let apiClient = connectionManager.currentApiClient();
@@ -275,18 +297,21 @@ define([
                     url: previewApi
                 }).then(function(preview) {
                     loading.hide();
+                    const locale = globalize.getCurrentLocale().toLowerCase();
+                    if (toastDeleteVersionStatus(preview?.Status, locale)) return;
                     if (!preview || !preview.WillDelete || preview.WillDelete.length === 0) {
-                        toastOperationFailed();
+                        toast(locale === 'zh-cn' ? '没有可删除的版本。' :
+                            (['zh-hk', 'zh-tw'].includes(locale) ? '沒有可刪除的版本。' : 'No deletable version was found.'));
                         return;
                     }
 
-                    const locale = globalize.getCurrentLocale().toLowerCase();
                     const skipped = preview.SkippedCount || 0;
+                    const scope = deleteParent ? '本季同版本' : '所选版本';
                     const summary = locale === 'zh-cn'
-                        ? `将删除 ${preview.WillDelete.length} 个条目${skipped ? `，跳过 ${skipped} 个候选` : ''}。`
+                        ? `将删除${scope}的 ${preview.WillDelete.length} 个条目${skipped ? `，跳过 ${skipped} 个候选` : ''}。`
                         : (['zh-hk', 'zh-tw'].includes(locale)
-                            ? `將刪除 ${preview.WillDelete.length} 個項目${skipped ? `，略過 ${skipped} 個候選` : ''}。`
-                            : `Delete ${preview.WillDelete.length} item(s)${skipped ? `, skip ${skipped} candidate(s)` : ''}.`);
+                            ? `將刪除${deleteParent ? '本季同版本' : '所選版本'}的 ${preview.WillDelete.length} 個項目${skipped ? `，略過 ${skipped} 個候選` : ''}。`
+                            : `Delete ${preview.WillDelete.length} ${deleteParent ? 'same-version' : 'selected-version'} item(s)${skipped ? `, skipped ${skipped} candidate(s)` : ''}.`);
                     return confirm({
                         text: summary + "\n\n" + globalize.translate('AreYouSureToContinue'),
                         title: globalize.translate('HeaderDeleteItem'),
@@ -316,8 +341,8 @@ define([
                                 ? (locale === 'zh-cn' ? '删除完成，但暂存目录清理失败，请查看服务器日志。' :
                                     (['zh-hk', 'zh-tw'].includes(locale) ? '刪除完成，但暫存目錄清理失敗，請查看伺服器記錄。' :
                                         'Delete completed, but staging cleanup failed. Check server logs.'))
-                                : (locale === 'zh-cn' ? '\u5220\u9664\u7248\u672c\u6210\u529f' :
-                                    (['zh-hk', 'zh-tw'].includes(locale) ? '\u524a\u9664\u7248\u672c\u6210\u529f' : 'Delete Version Success'));
+                                : (locale === 'zh-cn' ? '\u7248\u672c\u5df2\u5220\u9664\u3002' :
+                                    (['zh-hk', 'zh-tw'].includes(locale) ? '\u7248\u672c\u5df2\u522a\u9664\u3002' : 'Version deleted successfully.'));
                             toast(message);
                             return;
                         }
@@ -327,12 +352,7 @@ define([
                                     'Dry run completed. Nothing was deleted.'));
                             return;
                         }
-                        if (status === 'Denied') {
-                            toast(locale === 'zh-cn' ? '无删除权限，未删除任何内容。' :
-                                (['zh-hk', 'zh-tw'].includes(locale) ? '無刪除權限，未刪除任何內容。' :
-                                    'Not authorized. Nothing was deleted.'));
-                            return;
-                        }
+                        if (toastDeleteVersionStatus(status, locale)) return;
                         if (status === 'RolledBack') {
                             toast(locale === 'zh-cn' ? '删除失败，文件已回滚，请查看服务器日志。' :
                                 (['zh-hk', 'zh-tw'].includes(locale) ? '刪除失敗，檔案已回滾，請查看伺服器記錄。' :
@@ -1141,9 +1161,9 @@ define([
         };
 
         if (isDelete) {
-            const text = isZh ? '删除媒体信息会清除 DB 中的媒体流、时长、容器和本地 JSON；季/剧会处理其下所有集，之后需要重新提取。' :
-                (isZhHant ? '刪除媒體訊息會清除 DB 中的媒體串流、時長、容器和本地 JSON；季/劇會處理其下所有集，之後需要重新提取。' :
-                    'Deleting media info clears DB media streams, runtime, container and local JSON; Season/Series selections process all episodes. Re-extraction is required afterwards.');
+            const text = isZh ? '清除数据库中的媒体流、时长、容器及本地 JSON；季/剧仅处理正片分集。' :
+                (isZhHant ? '清除資料庫中的媒體串流、時長、容器及本機 JSON；季/劇僅處理正片分集。' :
+                    'Clear database media streams, runtime, container, and local JSON; Season/Series process regular episodes only.');
             confirm({
                 text: text,
                 title: commandName,
@@ -1178,13 +1198,15 @@ define([
         .then(function() {
             loading.hide();
             const locale = globalize.getCurrentLocale().toLowerCase();
-            const confirmMessage = (locale === 'zh-cn') ? commandName + '\u6210\u529F' :
-                (['zh-hk', 'zh-tw'].includes(locale) ? commandName + '\u6210\u529F' : commandName + ' Success');
+            const confirmMessage = locale === 'zh-cn' ? '清除请求已处理。' :
+                (['zh-hk', 'zh-tw'].includes(locale) ? '清除請求已處理。' : 'Clear requests processed.');
             toast(confirmMessage);
         })
         .catch(function() {
             loading.hide();
-            toastOperationFailed();
+            const locale = globalize.getCurrentLocale().toLowerCase();
+            toast(locale === 'zh-cn' ? '部分请求失败，请查看服务器日志。' :
+                (['zh-hk', 'zh-tw'].includes(locale) ? '部分請求失敗，請查看伺服器日誌。' : 'Some requests failed. Review the server log.'));
         });
     }
 });

@@ -145,7 +145,7 @@ namespace StrmAssistant.Common
 
             if (report.Issues.Count == 0)
             {
-                sb.AppendLine("| - | - | - | " + Resources.Health_Status_Empty + " |");
+                sb.AppendLine("| - | - | - | " + Resources.Health_Status_Normal + " |");
             }
 
             if (report.Info > 0)

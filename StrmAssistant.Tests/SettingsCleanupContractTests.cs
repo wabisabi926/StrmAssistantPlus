@@ -69,7 +69,10 @@ namespace StrmAssistant.Tests
         {
             var source = ReadSource("StrmAssistant/ScheduledTask/ExtractIntroFingerprintTask.cs");
 
+            Assert.Contains("IScheduledTask, IConfigurableScheduledTask", source);
             Assert.Contains("public bool IsHidden => EmbyVersionAdapter.GetCurrentApiVersion() >= EmbyApiVersion.V4_11;", source);
+            Assert.Contains("public bool IsEnabled => true;", source);
+            Assert.Contains("public bool IsLogged => true;", source);
         }
 
         [Fact]

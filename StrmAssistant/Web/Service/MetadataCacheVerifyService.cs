@@ -110,9 +110,9 @@ namespace StrmAssistant.Web.Service
                 response.MissingMovieCache = missingMovieIds.Take(MaxSamples).ToList();
                 response.MissingSeriesCache = missingSeriesIds.Take(MaxSamples).ToList();
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                response.Error = e.Message;
+                response.Error = Resources.MetadataCacheVerify_Failed;
             }
 
             return response;
