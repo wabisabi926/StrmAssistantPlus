@@ -319,8 +319,9 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 - **Restored**: MovieDb Chinese metadata, people filtering and episode-name beautification, Chinese/pinyin/traditional search, single-title ISO extraction, image capture, marker snapshot/restore, local discovery, deep delete, multi-version merge/split, the plugin external-subtitle/audio scan task, and BoxSet auto-creation blocking.
 - **Alternative implementations**: batch DTO filtering uses model setters; intro detection uses native MarkerDetector; discovery overrides use serialization; image capture has a direct-extraction fallback.
+- **Compatible**: Emby 4.11 exclusive extraction restores metadata, image, and saver gates, with playback-boundary allowance and optional strict probe blocking; player-internal probing remains outside server control.
 - **Currently unavailable**: plugin fingerprint task, series notification summaries, and `-skip_frame` keyframe optimization.
-- **Limited**: ExclusiveExtract is off by default and retains limited mode only on 4.11; numeric/provider-ID search enhancements are disabled; no global `SaveChapters` protection hook; deep delete handles local targets only and keeps empty folders.
+- **Limited**: numeric/provider-ID search enhancements are disabled; no global `SaveChapters` protection hook; deep delete handles local targets only and keeps empty folders.
 - **Not yet validated**: the 4.0.1.4 ARM64 DLL hash and full feature parity.
 - **Accepted**: 4.0.1.2 ARM64 NAS basic deployment and self-checks, Edge credits overlay, real STRM intro/credits detection, real multi-m2ts ISO, the 300-segment safe fallback, and weak-network fallback.
 - **Scope**: Emby 4.9 retains a compatibility path but is no longer a regression target; BDMV is not supported.
