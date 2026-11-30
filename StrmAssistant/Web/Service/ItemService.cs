@@ -1,5 +1,6 @@
 using MediaBrowser.Controller.Api;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.Audio;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Persistence;
@@ -12,6 +13,7 @@ using StrmAssistant.Properties;
 using StrmAssistant.Web.Api;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -232,6 +234,32 @@ namespace StrmAssistant.Web.Service
                 else if (item is Video video && video.ExtraType == null)
                 {
                     if (seen.Add(video.InternalId)) results.Add(video);
+                }
+                else if (item is Audio audio && audio.ExtraType == null)
+                {
+                    if (seen.Add(audio.InternalId)) results.Add(audio);
+                }
+                else if (item is MusicAlbum || item is MusicArtist || item is MusicGenre)
+                {
+                    var query = new InternalItemsQuery
+                    {
+                        Recursive = true,
+                        HasPath = true,
+                        MediaTypes = new[] { MediaType.Audio },
+                        IncludeItemTypes = new[] { "Audio" }
+                    };
+                    if (item is MusicGenre)
+                        query.GenreIds = new[] { item.InternalId };
+                    else
+                        query.AncestorIds = new[] { item.InternalId };
+
+                    var audioItems = _libraryManager.GetItemList(query);
+
+                    foreach (var audioItem in audioItems.OfType<Audio>())
+                    {
+                        if (audioItem.ExtraType == null && seen.Add(audioItem.InternalId))
+                            results.Add(audioItem);
+                    }
                 }
             }
 

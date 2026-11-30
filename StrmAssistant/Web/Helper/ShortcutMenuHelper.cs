@@ -210,7 +210,7 @@ const strmAssistantCommandSource = {
                     (['zh-hk', 'zh-tw'].includes(locale) ? '\u6E05\u9664\u7AE0\u7BC0\u5716' : 'Clear Chapter Images');
                 result.push({ name: commandName, id: 'clear_chapter', icon: 'hide_image' });
             }
-            if (['Movie', 'Episode', 'Series', 'Season'].includes(options.items[0].Type) &&
+            if (['Movie', 'Episode', 'Series', 'Season', 'Audio', 'MusicAlbum', 'MusicArtist', 'MusicGenre'].includes(options.items[0].Type) &&
                 (options.user && options.user.Policy.IsAdministrator || false)) {
                 result.push({ name: extractMediaInfoName, id: 'extract_mediainfo', icon: 'manage_search' });
                 result.push({ name: deleteMediaInfoName, id: 'delete_mediainfo', icon: 'delete' });
@@ -223,7 +223,7 @@ const strmAssistantCommandSource = {
             const types = [...new Set(options.items.map(item => item.Type))];
             const allMovies = types.length === 1 && types[0] === 'Movie';
             const allIntroClearScope = types.every(t => ['Series', 'Season', 'Episode', 'Movie'].includes(t));
-            const allMediaScope = types.every(t => ['Movie', 'Episode', 'Series', 'Season'].includes(t));
+            const allMediaScope = types.every(t => ['Movie', 'Episode', 'Series', 'Season', 'Audio', 'MusicAlbum', 'MusicArtist', 'MusicGenre'].includes(t));
             const allClearScope = types.every(t => ['Movie', 'Episode', 'Series', 'Season'].includes(t));
 
             if (allMovies) {
