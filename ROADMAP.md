@@ -4,6 +4,16 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
+## 🟡 音乐 STRM 优化（未发布）
+
+- 音乐右键菜单支持 `Audio`、`MusicAlbum`、`MusicArtist`、`MusicGenre` 批量提取/删除媒体信息。
+- JSON 新增歌曲元数据快照，覆盖歌曲名、专辑、艺术家、流派、音轨号、碟号、年份、Provider ID 与主图恢复。
+- 新增默认关闭的“音乐元数据快照”开关；开启后缺失快照的音频进入提取/补漏候选，关闭时保持原影视逻辑。
+- 4.10/4.11 隔离音乐库验收通过：批量展开、JSON 生成、数据库清空后的字段/封面恢复、缺失快照补建均正常。
+- 4.11 原生未提供专辑封面 DTO 回退；为避免批量 DTO hook 卡死，本批不实现封面回退。
+- 全量 **881/881** 测试通过，Release 构建 0 警告 0 错误；候选 DLL SHA-256 `520984313f794b90f91f34791006ac0d50547baccdd4ed3f8856b5318581b814`，两套实例启动均 `Healthy`。
+- 隔离库、媒体样本与临时配置已清理，原始配置哈希全部恢复；本次仅提交推送，不打 tag 或发版。
+
 ## ✅ 4.0.1.5 已发布（2026-11-29）
 
 - 发布提交 `f224200`，tag `v4.0.1.5`；Build Plugin [`46254987416`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46254987416) 与 Test [`46254894531`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46254894531) 均成功。

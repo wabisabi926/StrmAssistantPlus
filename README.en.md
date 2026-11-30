@@ -28,7 +28,12 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
-## Latest Optimizations (v3.0.0.66 ~ v4.0.1.5)
+## Latest Optimizations (v3.0.0.66 ~ Unreleased)
+
+✅ **Music STRM improvements (unreleased)**
+- Adds batch media-info extraction and deletion for tracks, albums, artists, and genres
+- Persists song metadata and cover art in JSON, with optional audio catch-up
+- Album-cover fallback was evaluated against native 4.11 behavior; no DTO hook is introduced in this batch
 
 ✅ **Emby 4.11 capability completion (4.0.1.5)**
 - Restores exclusive-extraction refresh gates, playback-boundary allowance, and optional strict probe blocking
