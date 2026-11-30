@@ -4,16 +4,18 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
-## 🟡 4.0.1.6 发版准备（2026-11-30）
+## ✅ 4.0.1.6 已发布（2026-11-30）
 
+- 发布提交 `81d7196`，tag `v4.0.1.6`；Build Plugin [`46378641125`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46378641125) 与 Test [`46361914362`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46361914362) 均成功。
+- Release [`StrmAssistantPlus v4.0.1.6`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.1.6) 已发布，资产 `StrmAssistantPlus_v4.0.1.6.dll`（8,376,832 B，SHA-256 `61dc2f9a1a54b193a85c1b73d4c804e24b428702ee7b033631af84fee2e8e86f`），FileVersion 与 ProductVersion 均为 4.0.1.6。
 - 音乐右键菜单支持 `Audio`、`MusicAlbum`、`MusicArtist`、`MusicGenre` 批量提取/删除媒体信息。
 - JSON 新增歌曲元数据快照，覆盖歌曲名、专辑、艺术家、流派、音轨号、碟号、年份、Provider ID 与主图恢复。
 - 新增默认关闭的“音乐元数据快照”开关；开启后缺失快照的音频进入提取/补漏候选，关闭时保持原影视逻辑。
 - 4.10/4.11 隔离音乐库验收通过：批量展开、JSON 生成、数据库清空后的字段/封面恢复、缺失快照补建均正常。
 - 4.11 原生未提供专辑封面 DTO 回退；为避免批量 DTO hook 卡死，本批不实现封面回退。
 - 多声道音频兼容转码默认开启，可关闭 HLS/AAC 双声道限制；4.11 Universal Audio 目标按签名回退定位。
-- 全量 **892/892** 测试通过，Release 构建 0 警告 0 错误；4.0.1.6 候选 DLL `8,376,320 B`，SHA-256 `c817de2e9d8b80b82cb1213921a0a04a47cb9c4d194446db5d31ea198ac2068f`，版本元数据均为 4.0.1.6；4.10/4.11 启动均 `Healthy`。
-- 隔离库、媒体样本与临时配置已清理，原始配置哈希全部恢复；当前仅完成发版前准备，尚未打 tag 或创建 Release。
+- 全量 **892/892** 测试通过，Release 构建 0 警告 0 错误；本地候选 DLL `8,376,320 B`，SHA-256 `c817de2e9d8b80b82cb1213921a0a04a47cb9c4d194446db5d31ea198ac2068f`，与 CI 产物哈希不同但版本元数据均为 4.0.1.6；4.10/4.11 启动均 `Healthy`。
+- 隔离库、媒体样本与临时配置已清理，原始配置哈希全部恢复；ARM64 完整功能一致性未验证。
 
 ## ✅ 4.0.1.5 已发布（2026-11-29）
 
