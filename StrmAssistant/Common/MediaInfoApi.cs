@@ -53,8 +53,59 @@ namespace StrmAssistant.Common
             public List<ChapterInfo> Chapters { get; set; } = new List<ChapterInfo>();
             public bool? ZeroFingerprintConfidence { get; set; }
             public string EmbeddedImage { get; set; }
+            public AudioMetadataSnapshot AudioMetadata { get; set; }
             public string SourcePath { get; set; }
             public string SourceItemId { get; set; }
+        }
+
+        public sealed class AudioMetadataSnapshot
+        {
+            public string Name { get; set; }
+            public string Album { get; set; }
+            public string[] AlbumArtists { get; set; }
+            public string[] Artists { get; set; }
+            public string[] Genres { get; set; }
+            public int? IndexNumber { get; set; }
+            public int? ParentIndexNumber { get; set; }
+            public int? ProductionYear { get; set; }
+            public Dictionary<string, string> ProviderIds { get; set; } =
+                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            public static AudioMetadataSnapshot Capture(Audio audio)
+            {
+                if (audio == null) return null;
+
+                return new AudioMetadataSnapshot
+                {
+                    Name = audio.Name,
+                    Album = audio.Album,
+                    AlbumArtists = audio.AlbumArtists?.ToArray(),
+                    Artists = audio.Artists?.ToArray(),
+                    Genres = audio.Genres?.ToArray(),
+                    IndexNumber = audio.IndexNumber,
+                    ParentIndexNumber = audio.ParentIndexNumber,
+                    ProductionYear = audio.ProductionYear,
+                    ProviderIds = audio.ProviderIds == null
+                        ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                        : new Dictionary<string, string>(audio.ProviderIds, StringComparer.OrdinalIgnoreCase)
+                };
+            }
+
+            public static void Apply(Audio audio, AudioMetadataSnapshot snapshot)
+            {
+                if (audio == null || snapshot == null) return;
+
+                if (!string.IsNullOrWhiteSpace(snapshot.Name)) audio.Name = snapshot.Name;
+                if (snapshot.Album != null) audio.Album = snapshot.Album;
+                if (snapshot.AlbumArtists != null) audio.AlbumArtists = snapshot.AlbumArtists;
+                if (snapshot.Artists != null) audio.Artists = snapshot.Artists;
+                if (snapshot.Genres != null) audio.Genres = snapshot.Genres;
+                if (snapshot.IndexNumber.HasValue) audio.IndexNumber = snapshot.IndexNumber;
+                if (snapshot.ParentIndexNumber.HasValue) audio.ParentIndexNumber = snapshot.ParentIndexNumber;
+                if (snapshot.ProductionYear.HasValue) audio.ProductionYear = snapshot.ProductionYear;
+                if (snapshot.ProviderIds != null)
+                    audio.SetProviderIds(new ProviderIdDictionary(snapshot.ProviderIds));
+            }
         }
 
         public MediaInfoApi(ILibraryManager libraryManager, IFileSystem fileSystem, IProviderManager providerManager,
@@ -375,6 +426,13 @@ namespace StrmAssistant.Common
                    directoryService.GetFile(legacy)?.Exists == true ? legacy : path;
         }
 
+        public bool HasMediaInfoJson(BaseItem item)
+        {
+            if (item == null) return false;
+            var directoryService = new DirectoryService(_logger, _fileSystem);
+            return directoryService.GetFile(GetMediaInfoJsonReadPath(item, directoryService))?.Exists == true;
+        }
+
         private bool IsBackupForItem(MediaSourceWithChapters backup, BaseItem item, string path)
         {
             if (!string.IsNullOrEmpty(backup?.SourcePath))
@@ -438,8 +496,11 @@ namespace StrmAssistant.Common
                                 !string.IsNullOrEmpty(_itemRepository.GetIntroDetectionFailureResult(item.InternalId));
                         }
 
-                        if (item is Audio)
+                        if (item is Audio audio)
                         {
+                            if (ReferenceEquals(jsonItem, mediaSourcesWithChapters[0]))
+                                jsonItem.AudioMetadata = AudioMetadataSnapshot.Capture(audio);
+
                             var primaryImageInfo = item.GetImageInfo(ImageType.Primary, 0);
                             if (primaryImageInfo != null && _fileSystem.FileExists(primaryImageInfo.Path))
                             {
@@ -616,19 +677,36 @@ namespace StrmAssistant.Common
                                 }
                             }
 
-                            if (targetItem == workItem && workItem is Audio &&
-                                !string.IsNullOrEmpty(backup.EmbeddedImage))
+                            if (targetItem.InternalId == workItem.InternalId && workItem is Audio audio)
                             {
-                                var imageBytes = Convert.FromBase64String(backup.EmbeddedImage);
-                                var tempPath = Path.Combine(Plugin.Instance.ApplicationPaths.TempDirectory,
-                                    Guid.NewGuid() + ".jpg");
-                                await _fileSystem.WriteAllBytesAsync(tempPath, imageBytes, cancellationToken)
-                                    .ConfigureAwait(false);
+                                if (ReferenceEquals(backup, primary) && backup.AudioMetadata != null)
+                                {
+                                    AudioMetadataSnapshot.Apply(audio, backup.AudioMetadata);
+                                    audio.UpdateToRepository(ItemUpdateType.MetadataImport);
+                                    _logger.Info($"MediaInfoPersist - Audio metadata restored: {audio.Name}, track={audio.IndexNumber}, disc={audio.ParentIndexNumber}");
+                                }
 
-                                var libraryOptions = _libraryManager.GetLibraryOptions(workItem);
-                                await _providerManager.SaveImage(workItem, libraryOptions, tempPath, ImageType.Primary,
-                                        null, Array.Empty<long>(), directoryService, false, cancellationToken)
-                                    .ConfigureAwait(false);
+                                if (!audio.HasImage(ImageType.Primary) && !string.IsNullOrEmpty(backup.EmbeddedImage))
+                                {
+                                    var imageBytes = Convert.FromBase64String(backup.EmbeddedImage);
+                                    var tempPath = Path.Combine(Plugin.Instance.ApplicationPaths.TempDirectory,
+                                        Guid.NewGuid() + ".jpg");
+                                    try
+                                    {
+                                        await _fileSystem.WriteAllBytesAsync(tempPath, imageBytes, cancellationToken)
+                                            .ConfigureAwait(false);
+
+                                        var libraryOptions = _libraryManager.GetLibraryOptions(workItem);
+                                        await _providerManager.SaveImage(workItem, libraryOptions, tempPath,
+                                                ImageType.Primary, null, Array.Empty<long>(), directoryService, false,
+                                                cancellationToken)
+                                            .ConfigureAwait(false);
+                                    }
+                                    finally
+                                    {
+                                        if (File.Exists(tempPath)) File.Delete(tempPath);
+                                    }
+                                }
                             }
 
                             restored++;
