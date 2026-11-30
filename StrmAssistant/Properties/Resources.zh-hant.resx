@@ -439,6 +439,12 @@
   <data name="UIFunctionOptions_EnhanceMissingEpisodes_Add_MovieDb_support_for_the_missing_episodes_function__Default_is_OFF_" xml:space="preserve">
     <value>在缺集檢視中支援 TMDb 與劇集組。預設關閉。</value>
   </data>
+  <data name="MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Music_Metadata_Snapshot" xml:space="preserve">
+    <value>音樂元資料快照</value>
+  </data>
+  <data name="MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Save_and_restore_song_metadata_and_enable_audio_catchup__Default_is_OFF_" xml:space="preserve">
+    <value>儲存並還原歌曲名稱、專輯、演出者、類型、音軌編號、光碟編號、年份與 Provider ID；開啟後音訊納入自動補漏。預設為關閉。</value>
+  </data>
   <data name="MediaInfoExtractOptions_MediaInfoJsonRootFolder_MediaInfo_Json_Root_Folder" xml:space="preserve">
     <value>媒體資訊 JSON 目錄</value>
   </data>

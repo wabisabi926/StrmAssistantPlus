@@ -759,6 +759,13 @@ namespace StrmAssistant.Common
             if (!libraryIds.Any() || (libraryIds.Any(id => id != "-1") &&
                                        libraries.Any(l => l.Locations != null && l.Locations.Any(p => !string.IsNullOrWhiteSpace(p)))))
             {
+                var persistOptions = Plugin.Instance.MediaInfoExtractStore.GetOptions().MediaInfoPersist;
+                var audioMetadataSnapshot = persistOptions.EnableAudioMetadataSnapshot &&
+                    persistOptions.PersistMediaInfoMode != MediaInfoExtractOptions.PersistMediaInfoOption.None.ToString();
+                bool NeedsMediaInfo(BaseItem candidate) =>
+                    !candidate.GetMediaStreams().Any(stream => stream.Type == MediaStreamType.Audio) ||
+                    (audioMetadataSnapshot && candidate is Audio && !Plugin.MediaInfoApi.HasMediaInfoJson(candidate));
+
                 var candidateQuery = new InternalItemsQuery
                 {
                     HasPath = true,
@@ -774,7 +781,7 @@ namespace StrmAssistant.Common
                 }
 
                 var candidates = _libraryManager.GetItemList(candidateQuery);
-                var itemsMediaInfo = candidates.Where(i => !i.GetMediaStreams().Any(s => s.Type == MediaStreamType.Audio)).ToList();
+                var itemsMediaInfo = candidates.Where(NeedsMediaInfo).ToList();
                 var imageCaptureRoots = enableImageCapture && librariesWithImageCapture.Any()
                     ? librariesWithImageCapture.SelectMany(l => l.Locations).Where(p => !string.IsNullOrWhiteSpace(p)).ToArray()
                     : Array.Empty<string>();
@@ -798,8 +805,7 @@ namespace StrmAssistant.Common
                 {
                     candidateQuery.ExtraTypes = IncludeExtraTypes;
                     var extraCandidates = _libraryManager.GetItemList(candidateQuery);
-                    var extrasMediaInfo = extraCandidates
-                        .Where(i => !i.GetMediaStreams().Any(s => s.Type == MediaStreamType.Audio)).ToList();
+                    var extrasMediaInfo = extraCandidates.Where(NeedsMediaInfo).ToList();
 
                     if (enableImageCapture && imageCaptureRoots.Length > 0)
                     {
@@ -1036,6 +1042,13 @@ namespace StrmAssistant.Common
                 return true;
             }
 
+            if (item is Audio && miOptions.MediaInfoPersist.EnableAudioMetadataSnapshot &&
+                miOptions.MediaInfoPersist.PersistMediaInfoMode != PersistMediaInfoOption.None.ToString() &&
+                !Plugin.MediaInfoApi.HasMediaInfoJson(item))
+            {
+                return true;
+            }
+
             if (!enableImageCapture) return false;
 
             if (Plugin.Instance.MediaInfoExtractStore.GetOptions().MediaInfoPersist.PersistMediaInfoMode ==
@@ -1173,8 +1186,9 @@ namespace StrmAssistant.Common
         public async Task<bool?> OrchestrateMediaInfoProcessAsync(BaseItem taskItem, string source,
             CancellationToken cancellationToken, bool forceProbe = false, bool? persistOverride = null)
         {
-            var persistMediaInfoMode = Plugin.Instance.MediaInfoExtractStore.GetOptions().MediaInfoPersist.PersistMediaInfoMode;
-            var persistMediaInfo = taskItem is Video &&
+            var persistOptions = Plugin.Instance.MediaInfoExtractStore.GetOptions().MediaInfoPersist;
+            var persistMediaInfoMode = persistOptions.PersistMediaInfoMode;
+            var persistMediaInfo = (taskItem is Video || (persistOptions.EnableAudioMetadataSnapshot && taskItem is Audio)) &&
                 (persistOverride ?? (persistMediaInfoMode != PersistMediaInfoOption.None.ToString()));
             var mediaInfoRestoreMode = persistMediaInfoMode == PersistMediaInfoOption.Restore.ToString();
             var enableImageCapture = Plugin.Instance.MediaInfoExtractStore.GetOptions().ImageCapture.EnableImageCapture;
@@ -1257,6 +1271,10 @@ namespace StrmAssistant.Common
             }
             else
             {
+                var needsAudioSnapshot = taskItem is Audio && persistOptions.EnableAudioMetadataSnapshot &&
+                    persistOptions.PersistMediaInfoMode != PersistMediaInfoOption.None.ToString() &&
+                    !Plugin.MediaInfoApi.HasMediaInfoJson(taskItem);
+
                 if (!forceProbe && persistMediaInfo)
                 {
                     // 被「清除媒体信息」标记的条目不走捷径：DeserializeMediaInfo 开头有
@@ -1264,7 +1282,7 @@ namespace StrmAssistant.Common
                     //（实测 53ms 完成、json 不再生成）。
                     var forceReExtract = IsForceReExtract(taskItem.InternalId);
 
-                    var deserializeResult = !forceReExtract && await Plugin.MediaInfoApi
+                    var deserializeResult = !forceReExtract && !needsAudioSnapshot && await Plugin.MediaInfoApi
                         .DeserializeMediaInfo(taskItem, directoryService, source, mediaInfoRestoreMode)
                         .ConfigureAwait(false);
 

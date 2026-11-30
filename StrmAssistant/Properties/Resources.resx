@@ -517,6 +517,12 @@
   <data name="UIFunctionOptions_EnhanceMissingEpisodes_Add_MovieDb_support_for_the_missing_episodes_function__Default_is_OFF_" xml:space="preserve">
     <value>Add TMDb and Episode Group support to the missing episodes view. Default is off.</value>
   </data>
+  <data name="MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Music_Metadata_Snapshot" xml:space="preserve">
+    <value>Music Metadata Snapshot</value>
+  </data>
+  <data name="MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Save_and_restore_song_metadata_and_enable_audio_catchup__Default_is_OFF_" xml:space="preserve">
+    <value>Saves and restores track name, album, artists, genres, track and disc numbers, year, and provider IDs; enables audio catch-up when turned on. Default is off.</value>
+  </data>
   <data name="MediaInfoExtractOptions_MediaInfoJsonRootFolder_MediaInfo_Json_Root_Folder" xml:space="preserve">
     <value>MediaInfo JSON Folder</value>
   </data>

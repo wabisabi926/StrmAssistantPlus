@@ -33,6 +33,16 @@ namespace StrmAssistant.Options
         public string PersistMediaInfoMode { get; set; } =
             MediaInfoExtractOptions.PersistMediaInfoOption.None.ToString();
 
+        [DisplayNameL("MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Music_Metadata_Snapshot", typeof(Resources))]
+        [DescriptionL("MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Save_and_restore_song_metadata_and_enable_audio_catchup__Default_is_OFF_", typeof(Resources))]
+        [Required]
+        [EnabledCondition(nameof(CanUseAudioMetadataSnapshot), SimpleCondition.IsTrue)]
+        public bool EnableAudioMetadataSnapshot { get; set; } = false;
+
+        [Browsable(false)]
+        public bool CanUseAudioMetadataSnapshot =>
+            PersistMediaInfoMode != MediaInfoExtractOptions.PersistMediaInfoOption.None.ToString();
+
         [DisplayNameL("MediaInfoExtractOptions_MediaInfoJsonRootFolder_MediaInfo_Json_Root_Folder", typeof(Resources))]
         [DescriptionL("MediaInfoExtractOptions_MediaInfoJsonRootFolder_Store_or_load_media_info_JSON_files_under_this_root_folder__Default_is_EMPTY_", typeof(Resources))]
         [EditFolderPicker]

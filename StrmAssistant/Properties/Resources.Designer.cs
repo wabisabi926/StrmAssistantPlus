@@ -6213,5 +6213,23 @@ namespace StrmAssistant.Properties {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Music_Metadata_Snapshot {
+            get {
+                return ResourceManager.GetString("MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Music_Metadata_Snapshot", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Save_and_restore_song_metadata_and_enable_audio_catchup__Default_is_OFF_ {
+            get {
+                return ResourceManager.GetString("MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Save_and_restore_song_metadata_and_enable_audio_catchup__Default_is_OFF_", resourceCulture);
+            }
+        }
+
     }
 }
