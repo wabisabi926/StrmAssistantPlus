@@ -33,6 +33,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 ✅ **Music STRM improvements (4.0.1.6)**
 - Adds batch media-info extraction and deletion for tracks, albums, artists, and genres
 - Persists song metadata and cover art in JSON, with optional audio catch-up
+- Adds an opt-out for multichannel audio compatibility transcoding
 - Album-cover fallback was evaluated against native 4.11 behavior; no DTO hook is introduced in this batch
 
 ✅ **Emby 4.11 capability completion (4.0.1.5)**
