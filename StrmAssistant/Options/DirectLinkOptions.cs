@@ -33,6 +33,12 @@ namespace StrmAssistant.Options
         [VisibleCondition(nameof(EnableStrmDirectRedirect), SimpleCondition.IsTrue)]
         public bool StrmDirectRedirectFollow302 { get; set; } = false;
 
+        [DisplayNameL("DirectLinkOptions_EnableMultichannelAudioCompatibility_Multichannel_Audio_Compatibility", typeof(Resources))]
+        [DescriptionL("DirectLinkOptions_EnableMultichannelAudioCompatibility_Limit_multichannel_STRM_audio_to_two_channels_for_HLS_AAC_requests__Turn_off_to_let_Emby_and_the_client_negotiate_playback__Default_is_ON_", typeof(Resources))]
+        [Required]
+        [VisibleCondition(nameof(EnableStrmDirectRedirect), SimpleCondition.IsTrue)]
+        public bool EnableMultichannelAudioCompatibility { get; set; } = true;
+
         [DisplayNameL("ModOptions_StrmVideoDirectRedirectClientBlacklist_Video_Direct_Link_Client_Blacklist", typeof(Resources))]
         [DescriptionL("ModOptions_StrmVideoDirectRedirectClientBlacklist_Client_name_keyword_match__matched_clients_are_blocked_from_video_strm_direct_link__Separated_by_comma__semicolon_or_newline", typeof(Resources))]
         [VisibleCondition(nameof(EnableStrmDirectRedirect), SimpleCondition.IsTrue)]

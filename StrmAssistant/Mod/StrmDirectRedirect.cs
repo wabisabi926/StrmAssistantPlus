@@ -40,6 +40,7 @@ namespace StrmAssistant.Mod
 
         private static bool _isEnabled;
         private static bool _follow302;
+        private static bool _multichannelAudioCompatibility;
         private static string[] _videoClientBlacklist = Array.Empty<string>();
         private static string[] _audioClientBlacklist = Array.Empty<string>();
         private static readonly ConcurrentDictionary<string, (DateTime Expiry, string Url)> RedirectCache =
@@ -101,7 +102,10 @@ namespace StrmAssistant.Mod
                 if (universalAudioType != null && _universalAudioRequestType != null)
                 {
                     _universalAudioGetStreamMethod = universalAudioType.GetMethod("GetUniversalStream", flags, null,
-                        new[] { _universalAudioRequestType, typeof(bool), typeof(CancellationToken) }, null);
+                        new[] { _universalAudioRequestType, typeof(bool), typeof(CancellationToken) }, null) ??
+                        universalAudioType.GetMethods(flags).FirstOrDefault(method => !method.IsStatic &&
+                            HasParameterSignature(method,
+                                new[] { _universalAudioRequestType, typeof(bool), typeof(CancellationToken) }));
                 }
 
                 if (progressiveType != null && streamRequestType != null)
@@ -176,6 +180,7 @@ namespace StrmAssistant.Mod
 
             _isEnabled = options.EnableStrmDirectRedirect;
             _follow302 = options.StrmDirectRedirectFollow302;
+            _multichannelAudioCompatibility = options.EnableMultichannelAudioCompatibility;
             _videoClientBlacklist = ParseClientBlacklist(options.StrmVideoDirectRedirectClientBlacklist);
             _audioClientBlacklist = ParseClientBlacklist(options.StrmAudioDirectRedirectClientBlacklist);
         }
@@ -276,8 +281,8 @@ namespace StrmAssistant.Mod
         /// <summary>
         /// 音乐请求在 UniversalAudioService 里会先按请求参数生成 DeviceProfile：
         /// Container 为空时 DirectPlayProfiles 不限容器/编码，EAC3 5.1 会被判为可直出。
-        /// 客户端明确要 AAC/HLS 时，给多声道 strm 音频补上 MaxAudioChannels=2，
-        /// 让 CodecProfile 拒绝 6 声道直出，从而走 ts/aac 转码。
+        /// 客户端明确要 AAC/HLS 且开启兼容转码时，给多声道 strm 音频补上 MaxAudioChannels=2，
+        /// 让 CodecProfile 拒绝 6 声道直出，从而走 ts/aac 转码；关闭后由 Emby 自行协商。
         /// </summary>
         [HarmonyPrefix]
         private static void UniversalAudioPrefix(object __0)
@@ -292,20 +297,9 @@ namespace StrmAssistant.Mod
                 var protocol = GetPropertyValue<string>(__0, "TranscodingProtocol");
                 var audioCodec = GetPropertyValue<string>(__0, "AudioCodec");
 
-                if (string.IsNullOrWhiteSpace(protocol) ||
-                    protocol.IndexOf("hls", StringComparison.OrdinalIgnoreCase) < 0)
-                {
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(audioCodec) ||
-                    audioCodec.IndexOf("aac", StringComparison.OrdinalIgnoreCase) < 0)
-                {
-                    return;
-                }
-
                 var maxChannels = GetPropertyValue<int?>(__0, "MaxAudioChannels");
-                if (maxChannels.HasValue && maxChannels.Value <= 2) return;
+                if (!ShouldForceStereo(_isEnabled, _multichannelAudioCompatibility, protocol, audioCodec, maxChannels))
+                    return;
 
                 var item = Plugin.LibraryManager?.GetItemById(itemId);
                 if (!(item is Audio audio) || !LibraryApi.IsFileShortcut(audio.Path)) return;
@@ -325,6 +319,21 @@ namespace StrmAssistant.Mod
             {
                 Plugin.Instance.Logger.Debug("StrmDirectRedirect: UniversalAudio prefix failed: " + e.Message);
             }
+        }
+
+        internal static bool ShouldForceStereo(bool directLinkEnabled, bool compatibilityEnabled,
+            string transcodingProtocol, string audioCodec, int? maxAudioChannels)
+        {
+            if (!directLinkEnabled || !compatibilityEnabled ||
+                string.IsNullOrWhiteSpace(transcodingProtocol) ||
+                transcodingProtocol.IndexOf("hls", StringComparison.OrdinalIgnoreCase) < 0 ||
+                string.IsNullOrWhiteSpace(audioCodec) ||
+                audioCodec.IndexOf("aac", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                return false;
+            }
+
+            return !maxAudioChannels.HasValue || maxAudioChannels.Value > 2;
         }
 
         private static Type FindType(string fullName)

@@ -6231,5 +6231,23 @@ namespace StrmAssistant.Properties {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string DirectLinkOptions_EnableMultichannelAudioCompatibility_Limit_multichannel_STRM_audio_to_two_channels_for_HLS_AAC_requests__Turn_off_to_let_Emby_and_the_client_negotiate_playback__Default_is_ON_ {
+            get {
+                return ResourceManager.GetString("DirectLinkOptions_EnableMultichannelAudioCompatibility_Limit_multichannel_STRM_audio_to_two_channels_for_HLS_AAC_requests__Turn_off_to_let_Emby_and_the_client_negotiate_playback__Default_is_ON_", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string DirectLinkOptions_EnableMultichannelAudioCompatibility_Multichannel_Audio_Compatibility {
+            get {
+                return ResourceManager.GetString("DirectLinkOptions_EnableMultichannelAudioCompatibility_Multichannel_Audio_Compatibility", resourceCulture);
+            }
+        }
+
     }
 }

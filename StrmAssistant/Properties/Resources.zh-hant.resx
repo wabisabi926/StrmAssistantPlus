@@ -310,6 +310,12 @@
   <data name="ModOptions_StrmDirectRedirectFollow302_Auto_resolve_the_real_302_url_of_cloud_drives__OFF_uses_the_original_url_in_the_strm_file__Default_is_OFF_" xml:space="preserve">
     <value>自動跟隨網盤 302 真實直接連結；關閉時使用 STRM 檔案內的原始位址。預設關閉。</value>
   </data>
+  <data name="DirectLinkOptions_EnableMultichannelAudioCompatibility_Multichannel_Audio_Compatibility" xml:space="preserve">
+    <value>多聲道音訊相容轉碼</value>
+  </data>
+  <data name="DirectLinkOptions_EnableMultichannelAudioCompatibility_Limit_multichannel_STRM_audio_to_two_channels_for_HLS_AAC_requests__Turn_off_to_let_Emby_and_the_client_negotiate_playback__Default_is_ON_" xml:space="preserve">
+    <value>用戶端請求 HLS/AAC 時，將多聲道 STRM 音訊限制為雙聲道；關閉後由 Emby 與用戶端自行協商。預設為開啟。</value>
+  </data>
   <data name="ModOptions_StrmVideoDirectRedirectClientBlacklist_Video_Direct_Link_Client_Blacklist" xml:space="preserve">
     <value>影片直接連結使用者端黑名單</value>
   </data>

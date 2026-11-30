@@ -388,6 +388,12 @@
   <data name="ModOptions_StrmDirectRedirectFollow302_Auto_resolve_the_real_302_url_of_cloud_drives__OFF_uses_the_original_url_in_the_strm_file__Default_is_OFF_" xml:space="preserve">
     <value>Automatically follow real 302 direct links from cloud drives; when off, use the original URL in the STRM file. Default is off.</value>
   </data>
+  <data name="DirectLinkOptions_EnableMultichannelAudioCompatibility_Multichannel_Audio_Compatibility" xml:space="preserve">
+    <value>Multichannel Audio Compatibility</value>
+  </data>
+  <data name="DirectLinkOptions_EnableMultichannelAudioCompatibility_Limit_multichannel_STRM_audio_to_two_channels_for_HLS_AAC_requests__Turn_off_to_let_Emby_and_the_client_negotiate_playback__Default_is_ON_" xml:space="preserve">
+    <value>Limit multichannel STRM audio to two channels for HLS/AAC requests. Turn off to let Emby and the client negotiate playback. Default is on.</value>
+  </data>
   <data name="ModOptions_StrmVideoDirectRedirectClientBlacklist_Video_Direct_Link_Client_Blacklist" xml:space="preserve">
     <value>Video Direct Link Client Blacklist</value>
   </data>
