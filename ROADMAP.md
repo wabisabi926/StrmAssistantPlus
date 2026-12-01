@@ -4,20 +4,15 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
-## 📦 4.0.1.7 发版准备（2026-12-01，已就绪，暂未发版）
+## ✅ 4.0.1.7 已发布（2026-12-01）
 
-按用户要求先完成全部准备工作，**不升 tag、不发 Release**。
-
-- [x] 版本元数据：`StrmAssistant.csproj` 四处版本号、`MIGRATIONS.md` 配置结构适用版本 → 4.0.1.7（提交 `3ece5da`）
-- [x] 代码基线（均已推送 `main`）：
-  - `ffc5659` 按标记类型保存章节 + 4.11 指纹队列短路
-  - `8915d0a` 音乐专辑封面物化（4.11 无 `AlbumPrimaryImageTag` 回退）
-  - `5d7539b` 远程 ISO 弱网采样预算自适应
-- [x] 对外声明：`Plugin.AdvertisedEmbyVersion` = `4.11.0.21`；4.11.0.21 实机 34 patches / Healthy / `Failed=0` / 搜索与标记保护通过
-- [x] 文案：`CHANGELOG.md` 新段、`README.md` / `README.en.md` 版本表与最新优化、`ROADMAP.md` 本段
-- [x] 构建与测试：全量 **902/902** 通过，Release 构建 0 警告 0 错误；候选 DLL 落 `artifacts/` 并记录 SHA-256
-- [ ] 待用户确认后执行：升 tag `v4.0.1.7` → CI 打包 →核对 Release 资产 SHA-256 → 发布
-- [ ] 发版后仍需用户配合：ARM64 NAS DLL 哈希核对、真实 NAS 源片尾复验
+- 用户确认后打 tag `v4.0.1.7`，Build Plugin [`46576446436`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46576446436) 成功（Test [`46573500026`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46573500026) 亦成功）。
+- Release [`StrmAssistantPlus v4.0.1.7`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.1.7) 已发布，资产 `StrmAssistantPlus_v4.0.1.7.dll`（8,381,952 B，SHA-256 `774d848e4515421e3f7ccc24ab67c54004c4024bf74d250c78dd3b0e8e315c37`），FileVersion 与 ProductVersion 均为 4.0.1.7。
+- 本地候选 DLL 同尺寸但哈希 `47b72f91…2bc`（CI 构建环境差异，与 4.0.1.6 情况一致）；两端版本元数据均为 4.0.1.7。
+- 对外声明 Emby 4.11.0.21；4.11.0.21 实机 34 patches / Healthy / `Failed=0` / 搜索与标记保护通过。
+- 代码提交：`ffc5659`（按标记类型保存章节 + 4.11 指纹队列短路）、`8915d0a`（音乐专辑封面物化）、`5d7539b`（远程 ISO 弱网采样预算自适应）；版本 `3ece5da`、文档 `a7806d1`。
+- 全量 **902/902** 测试通过，Release 构建 0 警告 0 错误。
+- 待用户配合：ARM64 NAS 实机 DLL 哈希核对、真实 NAS 源片尾复验。
 
 详细论证（反编译行号、冒烟表、回滚步骤）在本地 `docs/architecture/emby-4.11.0.21-and-backlog-plan.md`。
 
