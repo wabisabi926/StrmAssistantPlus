@@ -66,6 +66,26 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
+        public void Capture_WithAlbumPath_StoresIt()
+        {
+            var audio = new Audio { Name = "Track One" };
+
+            var snapshot = MediaInfoApi.AudioMetadataSnapshot.Capture(audio, @"D:\Music\Test Album");
+
+            Assert.Equal(@"D:\Music\Test Album", snapshot.AlbumPath);
+        }
+
+        [Fact]
+        public void Capture_WithoutAlbumPath_LeavesAlbumPathNull()
+        {
+            var audio = new Audio { Name = "Track One" };
+
+            var snapshot = MediaInfoApi.AudioMetadataSnapshot.Capture(audio);
+
+            Assert.Null(snapshot.AlbumPath);
+        }
+
+        [Fact]
         public void Persistence_WritesOneSnapshotAndRestoresCoverOnlyWhenMissing()
         {
             var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
@@ -73,12 +93,15 @@ namespace StrmAssistant.Tests
             var source = File.ReadAllText(Path.Combine(root, "StrmAssistant/Common/MediaInfoApi.cs"));
 
             Assert.Contains("ReferenceEquals(jsonItem, mediaSourcesWithChapters[0])", source);
-            Assert.Contains("jsonItem.AudioMetadata = AudioMetadataSnapshot.Capture(audio)", source);
+            Assert.Contains("jsonItem.AudioMetadata = AudioMetadataSnapshot.Capture(audio", source);
             Assert.Contains("ReferenceEquals(backup, primary)", source);
             Assert.Contains("targetItem.InternalId == workItem.InternalId", source);
             Assert.Contains("!audio.HasImage(ImageType.Primary)", source);
             Assert.Contains("AudioMetadataSnapshot.Apply(audio, backup.AudioMetadata)", source);
             Assert.Contains("audio.UpdateToRepository(ItemUpdateType.MetadataImport)", source);
+            // 4.11 的 Audio DTO 无 AlbumPrimaryImageTag 回退：必须保留专辑路径记录与封面物化。
+            Assert.Contains("AlbumPath", source);
+            Assert.Contains("MaterializeAlbumCoverAsync", source);
         }
     }
 }

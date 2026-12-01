@@ -68,10 +68,18 @@ namespace StrmAssistant.Common
             public int? IndexNumber { get; set; }
             public int? ParentIndexNumber { get; set; }
             public int? ProductionYear { get; set; }
+
+            /// <summary>
+            /// 专辑条目的路径。音乐库里封面通常挂在专辑上，歌曲本身没有 PrimaryImage；
+            /// Emby 4.11 的 Audio DTO 不再返回 AlbumPrimaryImageTag，歌曲就显示不出封面。
+            /// 记录专辑路径后，恢复时可从专辑取图并物化到歌曲条目。
+            /// </summary>
+            public string AlbumPath { get; set; }
+
             public Dictionary<string, string> ProviderIds { get; set; } =
                 new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-            public static AudioMetadataSnapshot Capture(Audio audio)
+            public static AudioMetadataSnapshot Capture(Audio audio, string albumPath = null)
             {
                 if (audio == null) return null;
 
@@ -85,6 +93,7 @@ namespace StrmAssistant.Common
                     IndexNumber = audio.IndexNumber,
                     ParentIndexNumber = audio.ParentIndexNumber,
                     ProductionYear = audio.ProductionYear,
+                    AlbumPath = albumPath,
                     ProviderIds = audio.ProviderIds == null
                         ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
                         : new Dictionary<string, string>(audio.ProviderIds, StringComparer.OrdinalIgnoreCase)
@@ -499,7 +508,7 @@ namespace StrmAssistant.Common
                         if (item is Audio audio)
                         {
                             if (ReferenceEquals(jsonItem, mediaSourcesWithChapters[0]))
-                                jsonItem.AudioMetadata = AudioMetadataSnapshot.Capture(audio);
+                                jsonItem.AudioMetadata = AudioMetadataSnapshot.Capture(audio, ResolveAlbumPath(audio));
 
                             var primaryImageInfo = item.GetImageInfo(ImageType.Primary, 0);
                             if (primaryImageInfo != null && _fileSystem.FileExists(primaryImageInfo.Path))
@@ -686,25 +695,38 @@ namespace StrmAssistant.Common
                                     _logger.Info($"MediaInfoPersist - Audio metadata restored: {audio.Name}, track={audio.IndexNumber}, disc={audio.ParentIndexNumber}");
                                 }
 
-                                if (!audio.HasImage(ImageType.Primary) && !string.IsNullOrEmpty(backup.EmbeddedImage))
+                                if (!audio.HasImage(ImageType.Primary))
                                 {
-                                    var imageBytes = Convert.FromBase64String(backup.EmbeddedImage);
-                                    var tempPath = Path.Combine(Plugin.Instance.ApplicationPaths.TempDirectory,
-                                        Guid.NewGuid() + ".jpg");
-                                    try
+                                    if (!string.IsNullOrEmpty(backup.EmbeddedImage))
                                     {
-                                        await _fileSystem.WriteAllBytesAsync(tempPath, imageBytes, cancellationToken)
-                                            .ConfigureAwait(false);
+                                        var imageBytes = Convert.FromBase64String(backup.EmbeddedImage);
+                                        var tempPath = Path.Combine(Plugin.Instance.ApplicationPaths.TempDirectory,
+                                            Guid.NewGuid() + ".jpg");
+                                        try
+                                        {
+                                            await _fileSystem.WriteAllBytesAsync(tempPath, imageBytes, cancellationToken)
+                                                .ConfigureAwait(false);
 
-                                        var libraryOptions = _libraryManager.GetLibraryOptions(workItem);
-                                        await _providerManager.SaveImage(workItem, libraryOptions, tempPath,
-                                                ImageType.Primary, null, Array.Empty<long>(), directoryService, false,
-                                                cancellationToken)
-                                            .ConfigureAwait(false);
+                                            var libraryOptions = _libraryManager.GetLibraryOptions(workItem);
+                                            await _providerManager.SaveImage(workItem, libraryOptions, tempPath,
+                                                    ImageType.Primary, null, Array.Empty<long>(), directoryService,
+                                                    false,
+                                                    cancellationToken)
+                                                .ConfigureAwait(false);
+                                        }
+                                        finally
+                                        {
+                                            if (File.Exists(tempPath)) File.Delete(tempPath);
+                                        }
                                     }
-                                    finally
+                                    else
                                     {
-                                        if (File.Exists(tempPath)) File.Delete(tempPath);
+                                        // 音乐库封面通常挂在专辑上，歌曲本身没有主图；
+                                        // 4.11 的 Audio DTO 不再返回 AlbumPrimaryImageTag，
+                                        // 因此需要从专辑取图物化到歌曲，否则客户端显示不出封面。
+                                        await MaterializeAlbumCoverAsync(audio, backup.AudioMetadata, workItem,
+                                                directoryService, cancellationToken)
+                                            .ConfigureAwait(false);
                                     }
                                 }
                             }
@@ -754,6 +776,78 @@ namespace StrmAssistant.Common
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// 解析歌曲所属专辑条目的路径。
+        ///
+        /// <see cref="BaseItem.Parent"/> 的 getter 走全局 <c>LibraryManager</c> 的缓存，
+        /// 跨实例或重建后可能拿不到；因此先试 Parent，再按 <see cref="BaseItem.ParentId"/> 查库。
+        /// 都拿不到就返回 null，不影响提取本身。
+        /// </summary>
+        private string ResolveAlbumPath(Audio audio)
+        {
+            if (audio == null) return null;
+
+            try
+            {
+                var album = audio.Parent as MusicAlbum;
+                if (album == null && audio.ParentId > 0)
+                {
+                    album = _libraryManager.GetItemById(audio.ParentId) as MusicAlbum;
+                }
+
+                return album?.Path;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 歌曲没有自己的主图时，从快照记录的专辑条目取封面并物化到歌曲条目。
+        ///
+        /// 音乐库的封面通常只挂在专辑上，歌曲通过 <c>AlbumPrimaryImageTag</c> 继承显示；
+        /// Emby 4.11 的 Audio DTO 不再返回该字段，歌曲就显示不出封面。物化后歌曲自己有
+        /// <see cref="ImageType.Primary"/>，不再依赖 DTO 回退。
+        ///
+        /// 只在歌曲缺失主图时执行，不覆盖用户手动设置的封面；失败只记 Warn，不影响恢复流程。
+        /// </summary>
+        private async Task<bool> MaterializeAlbumCoverAsync(Audio audio, AudioMetadataSnapshot snapshot,
+            BaseItem workItem, IDirectoryService directoryService, CancellationToken cancellationToken)
+        {
+            if (audio == null || snapshot == null || string.IsNullOrEmpty(snapshot.AlbumPath)) return false;
+
+            try
+            {
+                var album = _libraryManager.FindByPath(snapshot.AlbumPath, false) as MusicAlbum;
+                var imageInfo = album?.GetImageInfo(ImageType.Primary, 0);
+                if (imageInfo == null || string.IsNullOrEmpty(imageInfo.Path) ||
+                    !_fileSystem.FileExists(imageInfo.Path))
+                {
+                    return false;
+                }
+
+                var libraryOptions = _libraryManager.GetLibraryOptions(workItem);
+                await _providerManager.SaveImage(audio, libraryOptions, imageInfo.Path,
+                        ImageType.Primary, null, Array.Empty<long>(), directoryService, false, cancellationToken)
+                    .ConfigureAwait(false);
+
+                _logger.Info(
+                    $"MediaInfoPersist - Album cover materialized: {audio.Name} (album={album.Name})");
+                return true;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                _logger.Warn(
+                    $"MediaInfoPersist - Album cover materialize failed for {audio.Name}: {e.Message}");
+                return false;
+            }
         }
 
         public void ClearMediaInfoJson(BaseItem item, string source)
