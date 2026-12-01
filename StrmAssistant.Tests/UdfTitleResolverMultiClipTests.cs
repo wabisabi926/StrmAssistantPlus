@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using StrmAssistant.Common;
@@ -240,6 +241,36 @@ namespace StrmAssistant.Tests
             Assert.Equal(paths[0], sampled[0]);
             Assert.Equal(paths[^1], sampled[^1]);
             Assert.Equal(256, sampled.Distinct().Count());
+        }
+
+        [Fact]
+        public void SampleSelection_DegradedBudgetUses128Clips()
+        {
+            var paths = Enumerable.Range(1, 300).Select(i => "clip" + i).ToList();
+
+            var sampled = UdfTitleResolver.SelectSamplePaths(paths, 128);
+
+            Assert.Equal(128, sampled.Count);
+            Assert.Equal(paths[0], sampled[0]);
+            Assert.Equal(paths[^1], sampled[^1]);
+            Assert.Equal(128, sampled.Distinct().Count());
+        }
+
+        [Fact]
+        public void RemoteProbeBudget_UsesDegradedParameters()
+        {
+            var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
+                "..", "..", "..", ".."));
+            var mounter = File.ReadAllText(Path.Combine(root, "StrmAssistant/Common/IsoMounter.cs"));
+            var resolver = File.ReadAllText(Path.Combine(root, "StrmAssistant/Common/UdfTitleResolver.cs"));
+
+            // 失败后同一 URL 降到 32MB / 128 段；成功后清标记恢复完整预算。
+            Assert.Contains("RemoteProbeDegraded", mounter);
+            Assert.Contains("32L * 1024 * 1024", mounter);
+            Assert.Contains("var probeClips = degraded ? 128 : 256", mounter);
+            Assert.Contains("RemoteProbeDegraded.TryRemove(isoUrl, out _)", mounter);
+            Assert.Contains("int maxClips = MetadataSampleMaxClips", resolver);
+            Assert.Contains("SelectSamplePaths(paths, Math.Max(1, maxClips))", resolver);
         }
     }
 }

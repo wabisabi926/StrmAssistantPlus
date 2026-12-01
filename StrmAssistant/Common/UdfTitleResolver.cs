@@ -217,12 +217,12 @@ namespace StrmAssistant.Common
         private static readonly SemaphoreSlim ProbeGate = new SemaphoreSlim(2, 2);
 
         internal static TitleInfo WriteProbeSample(Stream image, string destination, long maxBytes,
-            long statsBudget = 8L * 1024 * 1024)
+            long statsBudget = 8L * 1024 * 1024, int maxClips = MetadataSampleMaxClips)
         {
             ProbeGate.Wait();
             try
             {
-                return WriteProbeSampleCore(image, destination, maxBytes, statsBudget);
+                return WriteProbeSampleCore(image, destination, maxBytes, statsBudget, maxClips);
             }
             finally
             {
@@ -231,7 +231,7 @@ namespace StrmAssistant.Common
         }
 
         private static TitleInfo WriteProbeSampleCore(Stream image, string destination, long maxBytes,
-            long statsBudget)
+            long statsBudget, int maxClips)
         {
             using var disc = OpenDisc(image);
             var title = Resolve(new UdfDiscFs(disc), true);
@@ -264,7 +264,7 @@ namespace StrmAssistant.Common
             // 采样最多 256 段：超过时按等步长**均匀抽**（而非只取首尾），
             // 避免「某路流只存在于中间片段」被漏掉。PMT/码流参数在每个 m2ts 开头都有，
             // 每段取头部即可让 ffprobe 识别全部视频/音频流。
-            var samplePaths = SelectSamplePaths(paths, MetadataSampleMaxClips);
+            var samplePaths = SelectSamplePaths(paths, Math.Max(1, maxClips));
 
             // Reserve a tail segment as well, so MPEG streams without a playlist duration can
             // expose their final timestamps. Bound aggregate I/O regardless of playlist length.

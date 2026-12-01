@@ -102,6 +102,14 @@ namespace StrmAssistant.Common
         private static readonly ConcurrentDictionary<string, RemoteEntry> RemoteIsos =
             new ConcurrentDictionary<string, RemoteEntry>(StringComparer.Ordinal);
 
+        /// <summary>
+        /// 远程采样曾因预算耗尽 / Range 请求超时失败的 URL。
+        /// 下次对同一 ISO 改用低预算（32MB / 128 段）以便弱网也能拿到章节与码率；
+        /// 成功后清除标记，恢复完整采样（64MB / 256 段）。
+        /// </summary>
+        private static readonly ConcurrentDictionary<string, byte> RemoteProbeDegraded =
+            new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
+
         private static readonly ConcurrentDictionary<string, LocalSampleEntry> LocalSamples =
             new ConcurrentDictionary<string, LocalSampleEntry>(StringComparer.Ordinal);
 
@@ -472,7 +480,14 @@ namespace StrmAssistant.Common
                     var tempDir = SampleDirectory;
                     Directory.CreateDirectory(tempDir);
                     tempFile = Path.Combine(tempDir, "title_" + Guid.NewGuid().ToString("N") + ".ts");
-                    var title = UdfTitleResolver.WriteProbeSample(image, tempFile, 64L * 1024 * 1024);
+
+                    // 弱网自适应：同一 URL 上次因采样预算耗尽失败时，降到 32MB / 128 段；
+                    // 成功后清掉标记，下次恢复完整预算。失败仍由外层 catch 安全回退。
+                    var degraded = RemoteProbeDegraded.ContainsKey(isoUrl);
+                    var probeBudget = degraded ? 32L * 1024 * 1024 : 64L * 1024 * 1024;
+                    var probeClips = degraded ? 128 : 256;
+                    var title = UdfTitleResolver.WriteProbeSample(image, tempFile, probeBudget,
+                        maxClips: probeClips);
                     var hint = new TitleHint
                     {
                         Chapters = title.Chapters ?? new List<double>(),
@@ -495,15 +510,23 @@ namespace StrmAssistant.Common
                     // returning one clip as a complete mounted playback title.
                     RemoteHints[isoUrl] = new RemoteHintEntry { Hint = hint, LastUsedUtc = DateTime.UtcNow };
                     RemoteIsos[isoUrl] = new RemoteEntry { TempFile = tempFile, LastUsedUtc = DateTime.UtcNow };
+                    RemoteProbeDegraded.TryRemove(isoUrl, out _);
                     TrimSampleCaches();
-                    Plugin.Instance?.Logger?.Info($"IsoExtraction - remote title sample saved: {new FileInfo(tempFile).Length} bytes, playlist={title.SourceName}, duration={title.DurationSeconds:F1}s");
+                    Plugin.Instance?.Logger?.Info(
+                        $"IsoExtraction - remote title sample saved: {new FileInfo(tempFile).Length} bytes, " +
+                        $"playlist={title.SourceName}, duration={title.DurationSeconds:F1}s, " +
+                        $"budget={probeBudget / (1024 * 1024)}MB, clips={probeClips}" +
+                        (degraded ? " (degraded retry)" : string.Empty));
                     return tempFile;
                 }
             }
             catch (Exception e)
             {
+                // 预算耗尽 / Range 超时：标记该 URL，下次用低预算重试；本次仍安全回退。
+                RemoteProbeDegraded[isoUrl] = 1;
                 TryDelete(tempFile);
-                Plugin.Instance?.Logger?.Warn("IsoExtraction - remote title sample failed: " + e.Message);
+                Plugin.Instance?.Logger?.Warn(
+                    $"IsoExtraction - remote title sample failed: {e.Message} (next attempt will use 32MB/128 clips)");
                 return null;
             }
         }
