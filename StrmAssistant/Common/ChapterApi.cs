@@ -115,7 +115,8 @@ namespace StrmAssistant.Common
 
                 chapters.Sort((c1, c2) => c1.StartPositionTicks.CompareTo(c2.StartPositionTicks));
 
-                _itemRepository.SaveChapters(episode.InternalId, chapters);
+                ChapterSaveCompat.Save(_itemRepository, episode.InternalId, chapters,
+                    MarkerType.IntroStart, MarkerType.IntroEnd);
                 IntroMarkerNotifier.Notify(episode);
             }
 
@@ -151,7 +152,8 @@ namespace StrmAssistant.Common
 
                         chapters.Sort((c1, c2) => c1.StartPositionTicks.CompareTo(c2.StartPositionTicks));
 
-                        _itemRepository.SaveChapters(episode.InternalId, chapters);
+                        ChapterSaveCompat.Save(_itemRepository, episode.InternalId, chapters,
+                            MarkerType.CreditsStart);
                         IntroMarkerNotifier.Notify(episode);
                     }
                 }
@@ -282,6 +284,7 @@ namespace StrmAssistant.Common
             List<IntroDbApi.IntroDbSegment> credits)
         {
             var changed = false;
+            var updatedMarkers = new List<MarkerType>();
             var chapters = _itemRepository.GetChapters(item);
             var runtime = item.RunTimeTicks;
 
@@ -290,12 +293,14 @@ namespace StrmAssistant.Common
             if (RemoveInvalidDbIntroMarkers(chapters, runtime))
             {
                 changed = true;
+                updatedMarkers.Add(MarkerType.IntroStart);
                 _logger.Info($"IntroDbScrape - Removed invalid existing intro marker for {item.Name}");
             }
 
             if (RemoveInvalidDbCreditsMarker(chapters, runtime))
             {
                 changed = true;
+                updatedMarkers.Add(MarkerType.CreditsStart);
                 _logger.Info($"IntroDbScrape - Removed invalid existing credits marker for {item.Name}");
             }
 
@@ -331,6 +336,7 @@ namespace StrmAssistant.Common
                         });
 
                         changed = true;
+                        updatedMarkers.Add(MarkerType.IntroStart);
                         _logger.Info("IntroDbScrape - Intro marker {0}-{1} for {2}",
                             new TimeSpan(introStartTicks).ToString(@"hh\:mm\:ss"),
                             new TimeSpan(introEndTicks).ToString(@"hh\:mm\:ss"), item.Name);
@@ -363,6 +369,7 @@ namespace StrmAssistant.Common
                     });
 
                     changed = true;
+                    updatedMarkers.Add(MarkerType.CreditsStart);
                     _logger.Info("IntroDbScrape - Credits marker {0} for {1}",
                         new TimeSpan(creditsStartTicks).ToString(@"hh\:mm\:ss"), item.Name);
                 }
@@ -379,7 +386,7 @@ namespace StrmAssistant.Common
                 IntroMarkerProtector.BypassInstance(item);
                 try
                 {
-                    _itemRepository.SaveChapters(item.InternalId, chapters);
+                    ChapterSaveCompat.Save(_itemRepository, item.InternalId, chapters, updatedMarkers.ToArray());
                 }
                 finally
                 {
@@ -862,7 +869,8 @@ namespace StrmAssistant.Common
                             chapters.Add(introStart);
                             chapters.Add(introEnd);
                             chapters.Sort((c1, c2) => c1.StartPositionTicks.CompareTo(c2.StartPositionTicks));
-                            _itemRepository.SaveChapters(episode.InternalId, chapters);
+                            ChapterSaveCompat.Save(_itemRepository, episode.InternalId, chapters,
+                                MarkerType.IntroStart, MarkerType.IntroEnd);
                             IntroMarkerNotifier.Notify(episode);
                             _logger.Info("Intro marker updated for " + episode.Path);
                         }
@@ -896,7 +904,8 @@ namespace StrmAssistant.Common
                                         };
                                         chapters.Add(creditsStart);
                                         chapters.Sort((c1, c2) => c1.StartPositionTicks.CompareTo(c2.StartPositionTicks));
-                                        _itemRepository.SaveChapters(episode.InternalId, chapters);
+                                        ChapterSaveCompat.Save(_itemRepository, episode.InternalId, chapters,
+                                            MarkerType.CreditsStart);
                                         IntroMarkerNotifier.Notify(episode);
                                         _logger.Info("Credits marker updated for " + episode.Path);
                                     }

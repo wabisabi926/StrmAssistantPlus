@@ -438,6 +438,16 @@ namespace StrmAssistant.Common
         {
             Logger.Info("Fingerprint - ProcessItemQueueAsync Started");
 
+            // 4.11 起原生 MarkerDetector 接管片头/片尾检测，插件指纹管线不可用。
+            // 若不短路，CreateTitleFingerprint 委托为 null，每集都会抛 NRE 并刷日志。
+            if (!Plugin.FingerprintApi.IsRuntimeSupported)
+            {
+                Logger.Info(
+                    "Fingerprint - skipped: plugin fingerprint pipeline unavailable on this Emby version " +
+                    "(native MarkerDetector in use)");
+                return;
+            }
+
             FingerprintTokenSource = new CancellationTokenSource();
             var cancellationToken = FingerprintTokenSource.Token;
 

@@ -159,6 +159,34 @@ CHANGELOG / README 已按最终行为更新；**不要移动或重打该 tag**�
 
 ## 待办
 
+### 0. Emby 4.11.0.21 冒烟与 4.0.1.7 排期（2026-12-01 制定）
+
+4.11.0.21-beta（2026-11-30）只有 4 条变更，**不需要重新适配**，但必须冒烟：
+
+- 命中面 1：`identify` 重置元数据 → 5 个模块挂在 `ProviderManager.RefreshSingleItem`
+  （`ExclusiveExtract`、`IntroMarkerProtector`、`MergeMultiVersion`、`MovieDbEpisodeGroup`、
+  `ChapterChangeTracker`），重点是标记不被清。
+- 命中面 2：色调映射强制转码 → 与 4.0.1.6 的 `MaxAudioChannels` 多声道补丁同一条 HLS/AAC 路径。
+- 命中面 3：文件名解析 Imvdb ID → `ProviderIds` 新增键，确认不干扰 `tmdb=`/`tt` 精确搜索。
+
+冒烟 7 步（隔离优先）：启动 `34 patches` + `Healthy` → Health/HookSelfTest 无错 →
+identify 后 `restored N marker(s)` → 单集刷新标记保留 → 多声道开关开/关各播一次 →
+`tmdb=`/`tt`/中文搜索 → 失败回滚 `system` 备份。
+
+随后：
+
+1. 版本元数据对齐：`Plugin.AdvertisedEmbyVersion` → `4.11.0.21`，文档矩阵同步。
+2. `ChapterSaveCompat`：4.11 的 `SaveChapters` 新增 4 参重载
+   `(long, bool, List<ChapterInfo>, MarkerType[] updatedMarkerTypes)`，它决定清理哪类检测记录。
+   插件写 `CreditsStart` 现在走 2 参（内部硬编码 `[IntroStart, IntroEnd]`），会误清片头失败记录、
+   漏清片尾失败记录。编译 SDK 4.9.1.90 无此重载，需反射 + 4.10 回退。
+3. 指纹队列短路：4.11 下 `FingerprintApi` 已 `MarkUnsupported`，但 `QueueManager` 仍无 null
+   保护调用 `CreateTitleFingerprint`，老配置残留时会每集抛 NRE 记日志。
+4. 音乐专辑封面物化（4.11 原生 Audio DTO 无 `AlbumPrimaryImageTag` 回退）。
+5. ARM64 NAS：4.0.1.6 实机 DLL 哈希核对 + 健康检查 + 三项抽查。
+
+详细论证（反编译行号、接口签名、冒烟表）在本地 `docs/architecture/emby-4.11.0.21-and-backlog-plan.md`。
+
 ### 1. 修复 `test-linux` CI 构建（阻塞 4.0.1.0 发版）
 
 **背景**：2026-11-17 给 `test.yml` 加了 ubuntu-latest job（与 Windows 跑同一套 509 项单测），
@@ -286,3 +314,18 @@ title sample` / `probe summary: 256/300 clips, probe=2V/2A/0S` / `corrected bitr
 
 - `no_intro` / `no_outro` 标记未参与决策：实测存在反例（TheIntroDB 有片头而 IntroDb 标记无片头），信任它会漏标
 - 混源拼接（两源各缺一半时）无法避免，已记录 `mixed` 计数与同字段差值，超过 30s 打 Warn
+
+### Emby 4.11 能力边界（2026-12-01 按 4.11.0.20 反编译复核）
+
+- **批量 DTO**：原生 `GetBaseItemDtos` 与单条 `GetBaseItemDto` 共用同一个私有构建方法，
+  批量不经过公开单条入口。插件改用 `BaseItemDto.People` / `Name` / `Path` 的 setter 覆盖，
+  单条与批量同时生效；不再 patch 批量入口（会卡死 Items/首页）。
+- **`SaveChapters`**：4.11 实现是「`delete from Chapters3 where ItemId=?` + 整表重写 + 事务」，
+  章节行与 `MarkerType[]` 参数无关，后者只决定清理哪张检测 extradata 表。因此不 patch，
+  改为按标记类型选择 4 参重载（见待办 0.2）。
+- **通知**：4.11 私有 Webhook 负载注入不可靠，已改用公共 `INotificationManager.SendNotification`
+  发送独立剧集汇总（4.0.1.5 起），效果等价。
+- **插件指纹**：`Emby.Providers.Markers.AudioFingerprintManager` 在 4.11 已不存在，
+  由原生 `MarkerDetector` / `CreditsScheduledTask` 承担；插件指纹明确禁用。
+- **`-skip_frame`**：4.11 抽取器没有 4.10 的 `GetExtraInputArguments` 注入槽位，
+  且唯一场景（本地 BDMV 挂载）已移出适配范围，不再实现。

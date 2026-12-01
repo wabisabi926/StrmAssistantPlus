@@ -48,6 +48,14 @@ namespace StrmAssistant.Common
 
         public bool IsSupported => PatchTracker.FallbackPatchApproach != PatchApproach.None;
 
+        /// <summary>
+        /// 运行时是否具备可用的插件指纹管线。
+        /// Emby 4.11 起由原生 <c>MarkerDetector</c> 接管片头/片尾检测，
+        /// <c>AudioFingerprintManager</c> 已不存在，此处恒为 false。
+        /// 队列处理据此短路，避免调用空委托产生每集一条 NRE 日志。
+        /// </summary>
+        public bool IsRuntimeSupported => _createTitleFingerprint != null;
+
         public FingerprintApi(ILibraryManager libraryManager, IFileSystem fileSystem,
             IApplicationPaths applicationPaths, IFfmpegManager ffmpegManager, IMediaEncoder mediaEncoder,
             IMediaMountManager mediaMountManager, IJsonSerializer jsonSerializer, IItemRepository itemRepository,

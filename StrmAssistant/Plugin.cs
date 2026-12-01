@@ -286,6 +286,11 @@ namespace StrmAssistant
                 Logger.Info("Harmony Mod is not supported in this environment. Using reflection-based approach.");
             }
             
+            // 章节保存重载能力：4.11 起支持按标记类型限定清理，避免写片尾时误清片头检测记录。
+            Logger.Info(StrmAssistant.Common.ChapterSaveCompat.IsMarkerTypeScopedSaveAvailable
+                ? "ChapterSaveCompat - marker-type scoped SaveChapters available"
+                : "ChapterSaveCompat - fallback to 3-arg SaveChapters");
+
             // 执行启动健康检查
             try
             {
@@ -1127,7 +1132,7 @@ namespace StrmAssistant
         /// <summary>
         /// 品牌区「Emby Server_vx.x.x.x +」对外展示的基准版本（与准入检查解耦）。
         /// </summary>
-        public const string AdvertisedEmbyVersion = "4.11.0.19";
+        public const string AdvertisedEmbyVersion = "4.11.0.21";
 
         public sealed override string Name => "StrmAssistantPlus";
 

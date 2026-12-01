@@ -7,10 +7,13 @@ namespace StrmAssistant.Tests
 {
     public class BrandOptionsTests
     {
+        // 基线版本直接引用常量，升级 Emby 适配版本时只需改 Plugin.AdvertisedEmbyVersion。
+        private const string Baseline = StrmAssistant.Plugin.AdvertisedEmbyVersion;
+
         [Theory]
-        [InlineData("zh-CN", "插件版本：v{0}；Emby 适配基线：4.11.0.19")]
-        [InlineData("zh-Hant", "外掛版本：v{0}；Emby 適配基準：4.11.0.19")]
-        [InlineData("en-US", "Plugin: v{0}; Emby compatibility baseline: 4.11.0.19")]
+        [InlineData("zh-CN", "插件版本：v{0}；Emby 适配基线：" + Baseline)]
+        [InlineData("zh-Hant", "外掛版本：v{0}；Emby 適配基準：" + Baseline)]
+        [InlineData("en-US", "Plugin: v{0}; Emby compatibility baseline: " + Baseline)]
         public void BrandLine_UsesLocalizedProfessionalFormat(string cultureName, string template)
         {
             var original = CultureInfo.CurrentUICulture;
