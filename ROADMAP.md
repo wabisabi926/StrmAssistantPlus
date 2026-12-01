@@ -161,6 +161,10 @@ CHANGELOG / README 已按最终行为更新；**不要移动或重打该 tag**�
 
 ### 0. Emby 4.11.0.21 冒烟与 4.0.1.7 排期（2026-12-01 制定）
 
+> **状态（2026-12-01 11:10）**：冒烟通过；第 1–3 项已提交 `ffc5659` 并在 4.11.0.21 实机验证
+> （`ChapterSaveCompat - marker-type scoped SaveChapters available`、34 patches、Healthy、
+> `Failed=0`、898/898 测试、Release 0 警告）。剩余：第 4 项音乐封面、第 5 项 ARM64。
+
 4.11.0.21-beta（2026-11-30）只有 4 条变更，**不需要重新适配**，但必须冒烟：
 
 - 命中面 1：`identify` 重置元数据 → 5 个模块挂在 `ProviderManager.RefreshSingleItem`
