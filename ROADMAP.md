@@ -4,6 +4,23 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
+## 📦 4.0.1.7 发版准备（2026-12-01，已就绪，暂未发版）
+
+按用户要求先完成全部准备工作，**不升 tag、不发 Release**。
+
+- [x] 版本元数据：`StrmAssistant.csproj` 四处版本号、`MIGRATIONS.md` 配置结构适用版本 → 4.0.1.7（提交 `3ece5da`）
+- [x] 代码基线（均已推送 `main`）：
+  - `ffc5659` 按标记类型保存章节 + 4.11 指纹队列短路
+  - `8915d0a` 音乐专辑封面物化（4.11 无 `AlbumPrimaryImageTag` 回退）
+  - `5d7539b` 远程 ISO 弱网采样预算自适应
+- [x] 对外声明：`Plugin.AdvertisedEmbyVersion` = `4.11.0.21`；4.11.0.21 实机 34 patches / Healthy / `Failed=0` / 搜索与标记保护通过
+- [x] 文案：`CHANGELOG.md` 新段、`README.md` / `README.en.md` 版本表与最新优化、`ROADMAP.md` 本段
+- [x] 构建与测试：全量 **902/902** 通过，Release 构建 0 警告 0 错误；候选 DLL 落 `artifacts/` 并记录 SHA-256
+- [ ] 待用户确认后执行：升 tag `v4.0.1.7` → CI 打包 →核对 Release 资产 SHA-256 → 发布
+- [ ] 发版后仍需用户配合：ARM64 NAS DLL 哈希核对、真实 NAS 源片尾复验
+
+详细论证（反编译行号、冒烟表、回滚步骤）在本地 `docs/architecture/emby-4.11.0.21-and-backlog-plan.md`。
+
 ## ✅ 4.0.1.6 已发布（2026-11-30）
 
 - 发布提交 `81d7196`，tag `v4.0.1.6`；Build Plugin [`46378641125`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46378641125) 与 Test [`46361914362`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46361914362) 均成功。
@@ -161,11 +178,10 @@ CHANGELOG / README 已按最终行为更新；**不要移动或重打该 tag**�
 
 ### 0. Emby 4.11.0.21 冒烟与 4.0.1.7 排期（2026-12-01 制定）
 
-> **状态（2026-12-01 11:50）**：冒烟通过；第 1–3 项已提交 `ffc5659` 并在 4.11.0.21 实机验证
-> （`ChapterSaveCompat - marker-type scoped SaveChapters available`、34 patches、Healthy、
-> `Failed=0`、898/898 测试、Release 0 警告）。
-> 第 4 项音乐封面已提交 `8915d0a`（900/900 测试、部署启动 Healthy）。
-> 剩余：ISO 远程采样预算自适应、ARM64 哈希核对、真实 NAS 片尾复验。
+> **状态（2026-12-01 12:05）**：全部代码项已完成并推送（提交 `ffc5659` / `8915d0a` / `5d7539b`），
+> 冒烟通过（`ChapterSaveCompat - marker-type scoped SaveChapters available`、34 patches、Healthy、
+> `Failed=0`），全量 902/902 测试、Release 0 警告。
+> 剩余：ARM64 哈希核对、真实 NAS 片尾复验——均为发版后需用户配合项，见文首 4.0.1.7 发版准备。
 
 4.11.0.21-beta（2026-11-30）只有 4 条变更，**不需要重新适配**，但必须冒烟：
 
