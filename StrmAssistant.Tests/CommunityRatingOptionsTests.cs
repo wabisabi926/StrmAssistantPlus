@@ -74,6 +74,58 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
+        public void MdbListProviderRatings_DefaultOff_WithImdbMetacriticTrakt()
+        {
+            var options = new CommunityRatingOptions();
+
+            Assert.False(options.EnableMdbListProviderRatings);
+            Assert.False(options.IsMdbListProviderRatingEnabled);
+            Assert.Equal(new[]
+            {
+                MdbListProviderRatingSourceOption.Imdb,
+                MdbListProviderRatingSourceOption.Metacritic,
+                MdbListProviderRatingSourceOption.Trakt
+            }, options.ParsedProviderRatingSources);
+        }
+
+        [Theory]
+        [InlineData("Imdb,Metacritic,Trakt", 3)]
+        [InlineData("imdb, metacritic , trakt", 3)]
+        [InlineData("Imdb,Imdb,Metacritic", 2)]
+        [InlineData("garbage,Metacritic", 1)]
+        [InlineData("", 0)]
+        public void ParsedProviderRatingSources_IsCaseInsensitiveAndSafe(string raw, int expected)
+        {
+            var options = new CommunityRatingOptions
+            {
+                MdbListApiKey = "test-key",
+                EnableMdbListProviderRatings = true,
+                MdbListProviderRatingSources = raw
+            };
+
+            Assert.Equal(expected, options.ParsedProviderRatingSources.Count);
+            Assert.Equal(expected > 0, options.IsMdbListProviderRatingEnabled);
+        }
+
+        [Fact]
+        public void MdbListProviderRatings_RequireApiKey()
+        {
+            var options = new CommunityRatingOptions
+            {
+                EnableMdbListProviderRatings = true,
+                MdbListProviderRatingSources = "Imdb,Metacritic,Trakt"
+            };
+
+            Assert.False(options.HasMdbListApiKey);
+            Assert.False(options.IsMdbListProviderRatingEnabled);
+
+            options.MdbListApiKey = "test-key";
+
+            Assert.True(options.HasMdbListApiKey);
+            Assert.True(options.IsMdbListProviderRatingEnabled);
+        }
+
+        [Fact]
         public void MdbListKey_LivesOnCommunityRatingAndDoesNotActivateDoubanLayer()
         {
             var options = new MetadataEnhanceOptions
@@ -110,6 +162,19 @@ namespace StrmAssistant.Tests
                 "MetadataEnhanceOptions_CommunityRatingClearWhenMissing_Description",
                 "MetadataEnhanceOptions_UnifyCommunityRatingButton_Unify_Now",
                 "MetadataEnhanceOptions_UnifyCommunityRatingButton_Description",
+                "MetadataEnhanceOptions_EnableMdbListProviderRatings_Write_MdbList_Ratings_to_ProviderIds",
+                "MetadataEnhanceOptions_EnableMdbListProviderRatings_Description",
+                "MetadataEnhanceOptions_MdbListProviderRatingSources_Sources",
+                "MetadataEnhanceOptions_MdbListProviderRatingSources_Description",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_Imdb_IMDb",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_Metacritic_Metacritic",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_MetacriticUser_Metacritic_User",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_Tomatoes_Rotten_Tomatoes",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_Popcorn_Rotten_Tomatoes_Audience",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_Trakt_Trakt",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_Letterboxd_Letterboxd",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_RogerEbert_RogerEbert",
+                "MetadataEnhanceOptions_MdbListProviderRatingSource_MyAnimeList_MyAnimeList",
                 "UnifyCommunityRatingTask_Name_Unify_Community_Rating",
                 "UnifyCommunityRatingTask_Description_Unify_CommunityRating_to_the_configured_source"
             };

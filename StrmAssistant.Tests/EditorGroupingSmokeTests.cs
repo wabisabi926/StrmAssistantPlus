@@ -133,8 +133,14 @@ namespace StrmAssistant.Tests
 
             var community = groups.First(g => NameOrId(g, "CommunityRating"));
             Assert.Contains(community.EditorItems, i => NameOrId(i, "EnableMdbListCriticRating"));
+            Assert.Contains(community.EditorItems, i => NameOrId(i, "EnableMdbListProviderRatings"));
+            Assert.Contains(community.EditorItems, i => NameOrId(i, "MdbListProviderRatingSources"));
             var communityItems = community.EditorItems.ToList();
             Assert.True(communityItems.FindIndex(i => NameOrId(i, "EnableMdbListCriticRating")) <
+                        communityItems.FindIndex(i => NameOrId(i, "EnableMdbListProviderRatings")));
+            Assert.True(communityItems.FindIndex(i => NameOrId(i, "EnableMdbListProviderRatings")) <
+                        communityItems.FindIndex(i => NameOrId(i, "MdbListProviderRatingSources")));
+            Assert.True(communityItems.FindIndex(i => NameOrId(i, "MdbListProviderRatingSources")) <
                         communityItems.FindIndex(i => NameOrId(i, "CommunityRatingMinVotes")));
 
             // 豆瓣合回单组：评分 → 刷新参数 → 元数据 → 连接
