@@ -10,7 +10,7 @@
 
 - **更新日志**：[CHANGELOG.md](CHANGELOG.md)
 - **贡献指南**：[CONTRIBUTING.md](CONTRIBUTING.md)
-- **对外接口（豆瓣评分 / Kodi 集成）**：[API.md](API.md)
+- **对外接口（评分 / ProviderIds）**：[API.md](API.md)
 - **安装与使用说明**：[Wiki](https://github.com/sjtuross/StrmAssistant/wiki)
 
 ## 版本信息
@@ -106,7 +106,7 @@
 - 播放停止时 `PlaySessionId` 为空不再抛异常
 
 ✅ **豆瓣评分整合（4.0.0.4）**
-- Web 详情页豆瓣评分默认开启；写入 Kodi 仍默认关闭
+- Web 详情页豆瓣评分默认开启；写入 ProviderIds 仍默认关闭
 - 手动统一社区评分与全库同步不再受回看期限制，老片首次写入不受限
 - 豆瓣评分服务拆分，MdbList 影评人评分归入社区评分服务
 - 「豆瓣增强」保持单组，字段按评分 → 刷新 → 元数据 → 连接排序，三语文案同步
@@ -149,7 +149,7 @@
 
 ✅ **社区评分同步（3.0.0.74）**
 - 「社区评分来源」单选：不干预 / TMDb / IMDb / 豆瓣，互斥生效；选豆瓣即直接接管社区评分，旧豆瓣覆盖开关自动迁移
-- 豆瓣能力拆成独立勾选：抓取豆瓣评分（徽章）、同步到 Kodi、简介/类型/地区、演员中文名、海报兜底、MdbList 影评人评分；勾哪个做哪个
+- 豆瓣能力拆成独立勾选：抓取豆瓣评分（徽章）、写入 ProviderIds、简介/类型/地区、演员中文名、海报兜底、MdbList 影评人评分；勾哪个做哪个
 - 豆瓣数据层自动判断：来源=豆瓣或任一豆瓣勾选时启用；全部关闭时详情页不请求豆瓣
 - 新增计划任务「统一社区评分」与设置页一键按钮；TMDb/IMDb 支持演练模式，最低票数门槛仅适用于 TMDb（默认 5）
 - Web 详情页评分行按当前来源显示图标（豆瓣 / TMDb / IMDb）
@@ -269,13 +269,43 @@
 ### 元数据增强
 
 - **中文元数据**：自定义 TMDb / TVDB 备选语言与回退顺序
-- **豆瓣增强**：社区评分可由豆瓣接管；徽章评分、Kodi 第三评分、简介、演员、海报与影评人评分独立勾选；季级匹配带标题校验与映射缓存
+- **豆瓣增强**：社区评分可由豆瓣接管；徽章评分、ProviderIds 评分输出、简介、演员、海报与影评人评分独立勾选；季级匹配带标题校验与映射缓存
+- **ProviderIds 多评分输出**：豆瓣、MdbList 的 IMDb / Metacritic / Trakt / 烂番茄 / Letterboxd 等评分写入 `ProviderIds`，供 Kodi 皮肤、皮肤助手或第三方工具读取；不修改社区评分。未填写 MdbList API Key 时相关开关保持可见但不可用。详见 [API.md](API.md) 与下方「ProviderIds 多评分输出与读取」
 - **剧集组刮削**：支持 TMDb 剧集组、本地剧集组 JSON
 - **人物增强**：提取演员别名、导入季演职人员、合并剧集演职人员
 - **海报与排序**：原语言海报优先、拼音首字母排序、NFO 增强、清除标语
 - **本地元数据缓存**：`override/` + `cache/` 双层结构，可离线重建媒体库
 - **刮削优化**：按季获取单集元数据、跳过逐集兜底与集图片请求
-- **同步任务**：新入库条目随刮削自动更新；「统一社区评分」「同步豆瓣数据」默认无触发器，可在 Emby「计划任务」中按需添加每周或每月触发器
+- **同步任务**：新入库条目随刮削自动更新；「统一社区评分」「同步评分数据」默认无触发器，可在 Emby「计划任务」中按需添加每周或每月触发器
+
+#### ProviderIds 多评分输出与读取
+
+`ProviderIds` 是 Emby 条目上的通用键值对，不是 Kodi 专用字段。插件把评分写入这里后，Kodi 皮肤、皮肤助手、第三方工具或自定义脚本都可以通过 Emby API 读取。默认写入 **IMDb、Metacritic、Trakt**，其余来源可在设置里勾选。
+
+| 来源 | ProviderIds | Kodi 类型 | 说明 |
+|---|---|---|---|
+| 豆瓣 | `DoubanRating` | `douban` | 已有 |
+| IMDb | `ImdbRating` | `imdb` | 与社区评分快照共用 |
+| Metacritic | `MetacriticRating` | `metacritic` | 0–100 → /10 |
+| Metacritic 用户 | `MetacriticUserRating` | `metacriticuser` | 0–100 → /10 |
+| 烂番茄影评人 | `TomatoesRating` | `tomatometerallcritics` | 与 `CriticRating` 同源 |
+| 烂番茄观众 | `PopcornRating` | `tomatometerallaudience` | 0–100 → /10 |
+| Trakt | `TraktRating` | `trakt` | 0–100 → /10 |
+| Letterboxd | `LetterboxdRating` | `letterboxd` | 用 `score/10` |
+| RogerEbert | `RogerEbertRating` | `rogerebert` | `score` 为空时跳过 |
+| MyAnimeList | `MyAnimeListRating` | `myanimelist` | 无分跳过 |
+
+读取方式：
+
+- **Kodi + E4K fork**：`core/common.py:get_Ratings()` 把 ProviderIds 映射成 Kodi `rating` 表；皮肤用 `ListItem.Rating(metacritic)` 等读取。官方 E4K 只认 `default` 与 `tomatometerallcritics`，不认这些辅助键。
+- **Kodi + 皮肤助手**：助手调 `GET /StrmAssistant/Ratings?Ids=...`（或 `Keys=tt...`）或 Emby 的 `Fields=ProviderIds`，写 `Window.Property(...)`，详情页显示。
+- **其他软件/脚本**：直接读 `GET /Users/{uid}/Items/{id}?Fields=ProviderIds`，或用聚合接口 `/StrmAssistant/Ratings`。
+
+Kodi 限制：
+
+- Kodi 22 的库列表 / 卡片只带默认评分，非默认 `Rating(douban)` / `Rating(metacritic)` 等恒空；详情页也只在它是默认评分时可读。Kodi 23 起才在列表 / 小组件填充类型评分。
+- Kodi 会丢弃 0 和 >10 的评分，因此 RT / Metacritic 的百分比必须先除以 10。
+- E4K 不写票数，`ListItem.Votes(...)` 为空。
 
 ### 搜索与网络
 
@@ -307,7 +337,7 @@
 | 检测片头指纹 | 提取声纹并检测片头，写入片头标记（仅片头） |
 | 刮削片头片尾标记 | 在所选媒体库范围内补齐缺失标记，不覆盖其他来源；默认不含电影 |
 | 合并多版本 | 扫描并合并同片多版本 |
-| 同步豆瓣数据 | 全库同步豆瓣 ID、缓存、徽章/Kodi 评分、简介、演员、海报、影评人评分 |
+| 同步评分数据 | 全库同步豆瓣 ID、缓存、徽章/ProviderIds 评分、简介、演员、海报、影评人评分 |
 | 扫库后填充豆瓣 ID | 增量补齐缺失的豆瓣 ID（带重试队列） |
 | 刷新单集元数据 | 按范围与回溯天数刷新单集 |
 | 刷新人物信息 | 刷新人物元数据与图片 |

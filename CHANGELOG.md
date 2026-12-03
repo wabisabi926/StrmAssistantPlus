@@ -1,5 +1,20 @@
 # 更新日志 / Changelog
 
+## 未发布
+
+✨ 新增
+
+- ProviderIds 多评分输出：新增「写入 MdbList 评分到 ProviderIds」与来源多选，支持 IMDb、Metacritic、Metacritic 用户、烂番茄影评人/观众、Trakt、Letterboxd、RogerEbert、MyAnimeList；值统一 0–10，供 Kodi 皮肤、皮肤助手或第三方工具读取
+- 聚合评分接口：新增 `GET /StrmAssistant/Ratings?Ids=...`，一次返回条目 ProviderIds 中的多来源评分，不触发外部请求
+- 任务更名：「同步豆瓣数据」改为「同步评分数据」，任务 Key 不变，已有计划任务继续有效；只开 MdbList 输出时也会走全库同步
+- MdbList API Key 未填写时，相关开关保持可见但置灰，来源多选隐藏；不再出现「能打开但运行时空转」
+- MdbList 请求复用：社区评分、影评人评分与 ProviderIds 输出共用同一次 MdbList 响应与 7 天缓存
+
+📝 说明
+
+- 文案统一为「写入 ProviderIds」，不再绑定 Kodi；豆瓣开关同步改名
+- Kodi 22 列表/卡片仍只显示默认评分，非默认类型需 Kodi 23 或皮肤助手详情页兜底
+
 ## StrmAssistantPlus v4.0.1.7（2026-12-01）
 
 🐛 修复

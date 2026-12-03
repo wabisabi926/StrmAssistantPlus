@@ -1,6 +1,6 @@
 # 对外接口（豆瓣评分）
 
-本文件只说明面向外部集成的 3 个豆瓣评分接口，主要用于 Kodi 皮肤/助手和自定义脚本。
+本文件说明面向外部集成的 4 个评分接口，主要用于 Kodi 皮肤/助手、第三方工具和自定义脚本。
 其余接口属于插件内部（设置页、Web UI、诊断），可能随版本调整，不在此承诺兼容性。
 
 ## 认证
@@ -94,6 +94,65 @@ POST /Douban/RefreshRating?Id=27820
 
 `Scheduled=false` 表示没有排入刷新：冷却未到、缺少豆瓣 ID、豆瓣请求熔断中或条目不可见。
 
+## 4. 聚合评分（ProviderIds）
+
+```http
+GET /StrmAssistant/Ratings?Ids=27820,27821
+GET /StrmAssistant/Ratings?Keys=tt0111161,tmdb:550
+```
+
+- `Ids`：逗号分隔的 Emby 内部 ItemId，最多 **80** 个。
+- `Keys`：逗号分隔的外部键，支持 `tt...`（IMDb）、`tmdb:123`、`douban:123`；最多 **80** 个。
+- `Ids` 与 `Keys` 至少提供一个；同时提供时结果去重。
+- 只读接口，不触发任何网络请求；返回 `ProviderIds` 中已有的评分。
+- 适合 Kodi 皮肤助手、第三方工具或脚本一次读取多来源评分，不必逐个解析 `ProviderIds`。
+
+响应：
+
+```json
+{
+  "Enabled": true,
+  "Ratings": [
+    {
+      "ItemId": "27820",
+      "Name": "示例电影",
+      "Imdb": "tt0111161",
+      "Tmdb": "278",
+      "Douban": "1292052",
+      "CommunityRating": 9.3,
+      "CommunityRatingSource": "imdb",
+      "Ratings": {
+        "imdb": 9.3,
+        "douban": 9.7,
+        "metacritic": 8.2,
+        "trakt": 9.1
+      }
+    }
+  ]
+}
+```
+
+字段说明：
+
+| 字段 | 说明 |
+|---|---|
+| `Enabled` | 插件是否启用；`false` 时 `Ratings` 为空 |
+| `ItemId` | Emby 内部条目 ID |
+| `Imdb` / `Tmdb` / `Douban` | 条目自身的 ProviderIds，不是评分 |
+| `CommunityRating` | Emby 社区评分 |
+| `CommunityRatingSource` | 社区评分来源：`tmdb` / `imdb` / `douban`，空表示无标记 |
+| `Ratings` | 多来源评分字典，值统一为 **0–10**；缺失的来源不会出现 |
+
+支持的 `Ratings` 键：
+
+`imdb`、`tmdb`、`douban`、`metacritic`、`metacriticuser`、`tomatoes`、`popcorn`、`trakt`、`letterboxd`、`rogerebert`、`myanimelist`。
+
+说明：
+
+- `tomatoes` 优先读 `ProviderIds.TomatoesRating`；没有时回退 `CriticRating / 10`。
+- 评分写入由「写入豆瓣评分到 ProviderIds」「写入 MdbList 评分到 ProviderIds」控制。
+- 该接口只返回已有数据，不会因为请求而触发豆瓣或 MdbList 抓取。
+
 ## 字段说明
 
 | 字段 | 说明 |
@@ -115,7 +174,7 @@ POST /Douban/RefreshRating?Id=27820
 - `/Douban/RatingsByImdb` 只要求「豆瓣数据」开启；`Ids` 支持 IMDb / TMDb / 豆瓣键，接口内部按条目 ProviderIds 取豆瓣快照。
 - 查询键只用于定位 Emby 条目；条目没有豆瓣 ID 时，仍会尝试 IMDb key 下的兜底评分快照。
 - 社区评分来源非豆瓣且未开启「抓取豆瓣评分」时，`/Douban/Ratings` 不返回评分（`Rating`/`Votes` 为 `null`，`Applied=false`）；ID 映射仍返回。
-- `/Douban/RatingsByImdb` 还需同时关闭「同步豆瓣评分到 Kodi」才置空评分；开启 Kodi 同步时仍返回分数。
+- `/Douban/RatingsByImdb` 还需同时关闭「写入豆瓣评分到 ProviderIds」才置空评分；开启 ProviderIds 输出时仍返回分数。
 
 ## 示例
 
@@ -141,5 +200,5 @@ with urllib.request.urlopen(req, timeout=5) as resp:
 
 ## 稳定性
 
-- 这 3 个接口会尽量保持路径与字段名不变；字段只增不减。
+- 这 4 个接口会尽量保持路径与字段名不变；字段只增不减。
 - 路径带 `IsHidden` 的其余接口不保证兼容性，请勿依赖。

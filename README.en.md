@@ -10,7 +10,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 - **Changelog**: [CHANGELOG.md](CHANGELOG.md)
 - **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Public API (Douban ratings / Kodi integrations)**: [API.md](API.md)
+- **Public API (ratings / ProviderIds)**: [API.md](API.md)
 - **Install & usage**: [Wiki](https://github.com/sjtuross/StrmAssistant/wiki)
 
 ## Version Info
@@ -262,13 +262,43 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 ### Metadata Enhancement
 
 - **Chinese metadata**: custom TMDb / TVDB fallback languages and priority order
-- **Douban enhancements**: Community rating can let Douban take over the community rating; badge rating, Kodi third rating, overview, cast, poster and critic rating are independent options; season matching with title validation and mapping cache
+- **Douban enhancements**: Community rating can let Douban take over the community rating; badge rating, ProviderIds rating output, overview, cast, poster and critic rating are independent options; season matching with title validation and mapping cache
+- **ProviderIds multi-rating output**: Writes Douban and MdbList ratings (IMDb / Metacritic / Trakt / Rotten Tomatoes / Letterboxd, etc.) to `ProviderIds` for Kodi skins, skin helpers or third-party tools, without touching the community rating. MdbList switches stay visible but disabled when the API key is empty. See [API.md](API.md)
 - **Episode group scraping**: TMDb episode groups and local episode group JSON
 - **Person enhancement**: cast aliases, season cast import, series cast merging
 - **Poster & sorting**: original-language poster priority, Pinyin initial sorting, NFO enhancement, tagline clearing
 - **Local metadata cache**: two-layer `override/` + `cache/` structure, enables offline library rebuild
 - **Scraping optimization**: season-level episode metadata fetch, optional skip of per-episode fallback and episode images
-- **Sync tasks**: new items update automatically after scraping; "Unify Community Rating" and "Sync Douban Data" ship without triggers — add a weekly or monthly trigger in Emby's Scheduled Tasks if needed
+- **Sync tasks**: new items update automatically after scraping; "Unify Community Rating" and "Sync Rating Data" ship without triggers — add a weekly or monthly trigger in Emby's Scheduled Tasks if needed
+
+#### ProviderIds multi-rating output
+
+`ProviderIds` is a generic Emby key-value store, not a Kodi-only field. Once written, Kodi skins, skin helpers, third-party tools and scripts can read it through the Emby API. The default selection is **IMDb, Metacritic and Trakt**; other sources can be enabled in settings.
+
+| Source | ProviderIds | Kodi type | Notes |
+|---|---|---|---|
+| Douban | `DoubanRating` | `douban` | existing |
+| IMDb | `ImdbRating` | `imdb` | shared with the community-rating snapshot |
+| Metacritic | `MetacriticRating` | `metacritic` | 0–100 → /10 |
+| Metacritic User | `MetacriticUserRating` | `metacriticuser` | 0–100 → /10 |
+| Rotten Tomatoes | `TomatoesRating` | `tomatometerallcritics` | same source as `CriticRating` |
+| RT Audience | `PopcornRating` | `tomatometerallaudience` | 0–100 → /10 |
+| Trakt | `TraktRating` | `trakt` | 0–100 → /10 |
+| Letterboxd | `LetterboxdRating` | `letterboxd` | uses `score/10` |
+| RogerEbert | `RogerEbertRating` | `rogerebert` | skipped when `score` is empty |
+| MyAnimeList | `MyAnimeListRating` | `myanimelist` | skipped without a score |
+
+Reading paths:
+
+- **Kodi + E4K fork**: `core/common.py:get_Ratings()` maps ProviderIds into Kodi's `rating` table; skins read `ListItem.Rating(metacritic)`, etc. Official E4K only knows `default` and `tomatometerallcritics`.
+- **Kodi + skin helper**: query `GET /StrmAssistant/Ratings?Ids=...` (or `Keys=tt...`) or Emby `Fields=ProviderIds`, then write a window property for the detail page.
+- **Other tools/scripts**: read `GET /Users/{uid}/Items/{id}?Fields=ProviderIds`, or use `/StrmAssistant/Ratings`.
+
+Kodi limits:
+
+- Kodi 22 list/card items only carry the default rating; non-default `Rating(douban)` / `Rating(metacritic)` are empty. Kodi 23+ fills typed ratings in lists/widgets.
+- Kodi drops ratings of 0 and >10, so percentages must be divided by 10 first.
+- E4K does not write votes; `ListItem.Votes(...)` is empty.
 
 ### Search & Network
 
@@ -300,7 +330,7 @@ The plugin settings are organized into 6 tabs, with a **master switch** at the t
 | Detect Intro Fingerprints | Extract fingerprints, detect intros and write intro markers (intro only) |
 | Scrape Intro & Credits Markers | Fill missing markers within the selected library scope without overwriting other sources; movies are excluded by default |
 | Merge Multiple Versions | Scan and merge multiple versions of the same title |
-| Sync Douban Data | Sync Douban IDs, cache, badge/Kodi ratings, overview, cast, poster and critic ratings for the whole library |
+| Sync Rating Data | Sync Douban IDs, cache, badge/ProviderIds ratings, overview, cast, poster and critic ratings for the whole library |
 | Populate Douban IDs | Incrementally fill missing Douban IDs (with retry queue) |
 | Refresh Episode Metadata | Refresh episode metadata by scope and lookback days |
 | Refresh People | Refresh people metadata and images |
