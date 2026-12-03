@@ -1334,10 +1334,49 @@
     <value>Update Critic Ratings</value>
   </data>
   <data name="MetadataEnhanceOptions_EnableMdbListCriticRating_Description" xml:space="preserve">
-    <value>Writes the Rotten Tomatoes score to the critic rating (CriticRating) without touching the community rating. Requires an MdbList API key. Default is off.</value>
+    <value>Writes the Rotten Tomatoes score to the critic rating (CriticRating) without touching the community rating. Requires an MdbList API key; does nothing when the key is empty. Default is off.</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanRatingToKodi_Description" xml:space="preserve">
-    <value>Writes the Douban rating to ProviderIds for Kodi skins without touching the community rating. Default is off.</value>
+    <value>Writes the Douban rating to ProviderIds (DoubanRating) for Kodi skins, skin helpers, or other tools that read Emby metadata, without touching the community rating. Default is off.</value>
+  </data>
+  <data name="MetadataEnhanceOptions_EnableMdbListProviderRatings_Write_MdbList_Ratings_to_ProviderIds" xml:space="preserve">
+    <value>Write MdbList Ratings to ProviderIds</value>
+  </data>
+  <data name="MetadataEnhanceOptions_EnableMdbListProviderRatings_Description" xml:space="preserve">
+    <value>Writes the selected MdbList ratings to ProviderIds for Kodi skins, skin helpers, or other tools that read Emby metadata, without touching the community rating. Requires an MdbList API key. Default is off.</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSources_Sources" xml:space="preserve">
+    <value>MdbList rating sources</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSources_Description" xml:space="preserve">
+    <value>Select the MdbList ratings to write to ProviderIds. Unselected sources are not written.</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Imdb_IMDb" xml:space="preserve">
+    <value>IMDb</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Metacritic_Metacritic" xml:space="preserve">
+    <value>Metacritic</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_MetacriticUser_Metacritic_User" xml:space="preserve">
+    <value>Metacritic User</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Tomatoes_Rotten_Tomatoes" xml:space="preserve">
+    <value>Rotten Tomatoes</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Popcorn_Rotten_Tomatoes_Audience" xml:space="preserve">
+    <value>Rotten Tomatoes Audience</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Trakt_Trakt" xml:space="preserve">
+    <value>Trakt</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Letterboxd_Letterboxd" xml:space="preserve">
+    <value>Letterboxd</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_RogerEbert_RogerEbert" xml:space="preserve">
+    <value>RogerEbert</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_MyAnimeList_MyAnimeList" xml:space="preserve">
+    <value>MyAnimeList</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanCastChinese_Description" xml:space="preserve">
     <value>Replaces English-only cast names with Douban Chinese names. Chinese items only. Default is off.</value>
@@ -1358,7 +1397,7 @@
     <value>Douban open-platform V2 token. The official API is preferred when set and covers overview, rating, genres, regions, and languages. Cast and posters still come from web pages / search suggestions, so a Cookie may still be needed. Default is empty.</value>
   </data>
   <data name="MetadataEnhanceOptions_MdbListApiKey_Description" xml:space="preserve">
-    <value>Fetches ratings by IMDb ID: the IMDb score for the community rating and the Rotten Tomatoes score for the critic rating. Required when the source is IMDb or critic ratings are enabled; optional for TMDb/Douban when critic ratings are off.</value>
+    <value>Fetches ratings by IMDb ID: IMDb for the community rating, Rotten Tomatoes for the critic rating, and selected sources for ProviderIds output. Required when the source is IMDb, critic ratings are enabled, or ProviderIds output is enabled; when empty, the MdbList switches stay visible but are disabled.</value>
   </data>
   <data name="MetadataEnhanceOptions_ClearSeasonMapButton_Description" xml:space="preserve">
     <value>Clears cached season mappings so season items are matched again.</value>
@@ -1370,7 +1409,7 @@
     <value>Douban Access Token</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanRatingToKodi_Sync_Douban_Rating_to_Kodi" xml:space="preserve">
-    <value>Write Douban Rating for Kodi</value>
+    <value>Write Douban Rating to ProviderIds</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanRefreshIntervalDays_On_Demand_Refresh_Interval_Days" xml:space="preserve">
     <value>On-Demand Refresh Interval (Days)</value>
@@ -1613,10 +1652,10 @@
     <value>Merge Multiple Versions</value>
   </data>
   <data name="BuildDoubanCacheTask_Name_Build_Douban_Cache" xml:space="preserve">
-    <value>Sync Douban Data</value>
+    <value>Sync Rating Data</value>
   </data>
   <data name="BuildDoubanCacheTask_Description_Pre_fetches_Douban_subject_data_for_movies_and_series_into_the_local_cache__Cached_items_are_skipped" xml:space="preserve">
-    <value>Sync Douban IDs, subject data, and ratings for movies, series, and seasons. Apply configured metadata updates; update the community rating when Douban is its source.</value>
+    <value>Sync Douban IDs, subject data, and ratings for movies, series, and seasons; write selected ProviderIds ratings (MdbList) and configured metadata. Update the community rating when Douban is its source.</value>
   </data>
   <data name="RefreshEpisodeTask_Name_Refresh_Episode" xml:space="preserve">
     <value>Refresh Episode Metadata</value>

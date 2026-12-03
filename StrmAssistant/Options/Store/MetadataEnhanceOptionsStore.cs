@@ -262,10 +262,12 @@ namespace StrmAssistant.Options.Store
                         .Where(d => d != null) ?? Enumerable.Empty<string>());
                 _logger.Info("EpisodeRefreshScope is set to {0}", episodeRefreshScope);
                 _logger.Info("EpisodeRefreshLookbackDays is set to {0}", options.MetadataRefresh.EpisodeRefreshLookbackDays);
-                _logger.Info("Douban capabilities: fetchRating={0}, toKodi={1}, overview={2}, cast={3}, poster={4}, mdbList={5}",
+                _logger.Info(
+                    "Douban capabilities: fetchRating={0}, providerIds={1}, overview={2}, cast={3}, poster={4}, mdbListCritic={5}, mdbListProviderRatings={6}",
                     options.DoubanAssist.DoubanFetchRating, options.DoubanAssist.DoubanRatingToKodi,
                     options.DoubanAssist.DoubanFillOverview, options.DoubanAssist.DoubanCastChinese,
-                    options.DoubanAssist.DoubanPosterFallback, options.DoubanAssist.EnableMdbListCriticRating);
+                    options.DoubanAssist.DoubanPosterFallback, options.DoubanAssist.EnableMdbListCriticRating,
+                    options.CommunityRating?.IsMdbListProviderRatingEnabled);
                 _logger.Info("DoubanCookie is set to {0}",
                     !string.IsNullOrEmpty(options.DoubanAssist.DoubanCookie) ? "CONFIGURED" : "EMPTY");
                 _logger.Info("DoubanAccessToken is set to {0}",

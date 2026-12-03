@@ -6249,5 +6249,122 @@ namespace StrmAssistant.Properties {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_EnableMdbListProviderRatings_Description {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_EnableMdbListProviderRatings_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_EnableMdbListProviderRatings_Write_MdbList_Ratings_to_ProviderIds {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_EnableMdbListProviderRatings_Write_MdbList_Ratings_to_ProviderIds", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_Letterboxd_Letterboxd {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_Letterboxd_Letterboxd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_MetacriticUser_Metacritic_User {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_MetacriticUser_Metacritic_User", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_Metacritic_Metacritic {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_Metacritic_Metacritic", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_MyAnimeList_MyAnimeList {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_MyAnimeList_MyAnimeList", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_Popcorn_Rotten_Tomatoes_Audience {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_Popcorn_Rotten_Tomatoes_Audience", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_RogerEbert_RogerEbert {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_RogerEbert_RogerEbert", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_Tomatoes_Rotten_Tomatoes {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_Tomatoes_Rotten_Tomatoes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_Trakt_Trakt {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_Trakt_Trakt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSources_Description {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSources_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSources_Sources {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSources_Sources", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_MdbListProviderRatingSource_Imdb_IMDb {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_MdbListProviderRatingSource_Imdb_IMDb", resourceCulture);
+            }
+        }
+
     }
 }

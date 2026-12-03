@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 namespace StrmAssistant.ScheduledTask
 {
     /// <summary>
-    /// 同步豆瓣数据：遍历电影/剧集/季，匹配并写入豆瓣关联 ID，缓存 subject 数据与评分快照，
-    /// 并按勾选应用徽章评分 / Kodi 第三评分 / 简介 / 演员 / 海报 / MdbList。
+    /// 同步评分数据：遍历电影/剧集/季，匹配并写入豆瓣关联 ID，缓存 subject 数据与评分快照，
+    /// 并按勾选应用徽章评分 / ProviderIds 评分输出 / 简介 / 演员 / 海报 / MdbList。
     /// 来源=豆瓣时同时写社区评分；来源不是豆瓣时不动社区评分。
     /// </summary>
     public class BuildDoubanCacheTask : IScheduledTask
@@ -21,12 +21,12 @@ namespace StrmAssistant.ScheduledTask
         {
             if (!Plugin.IsPluginEnabled) return;
 
-            _logger.Info("DoubanSync - Scheduled Task Execute");
+            _logger.Info("RatingSync - Scheduled Task Execute");
 
             var report = await Plugin.DoubanAssist.SyncAllDoubanDataAsync(progress, cancellationToken)
                 .ConfigureAwait(false);
 
-            _logger.Info("DoubanSync - Scheduled Task Complete: " + report.BuildSummary());
+            _logger.Info("RatingSync - Scheduled Task Complete: " + report.BuildSummary());
         }
 
         public string Category =>

@@ -25,7 +25,7 @@ namespace StrmAssistant.Provider.Douban
     /// <summary>
     /// 豆瓣数据层：按 IMDb（Wikidata P4529 解析）或标题匹配豆瓣条目，负责
     /// ① 建立 ProviderIds["Douban"] 关联；② 预取/缓存 subject 数据；③ 按「社区评分来源」
-    /// 写入社区评分；④ 按开关写 Kodi 第三评分；⑤ 可选补全简介/演员/海报。
+    /// 写入社区评分；④ 按开关写 ProviderIds 评分；⑤ 可选补全简介/演员/海报。
     /// 带 7 天文件缓存、2 秒频控与风控熔断。
     /// </summary>
     public class DoubanAssist
@@ -581,8 +581,8 @@ namespace StrmAssistant.Provider.Douban
         }
 
         /// <summary>
-        /// 全库同步豆瓣数据：逐条匹配豆瓣条目、写关联 ID、缓存 subject，
-        /// 并按勾选应用徽章评分 / Kodi 第三评分 / 简介 / 演员 / 海报 / MdbList。
+        /// 全库同步评分数据：逐条匹配豆瓣条目、写关联 ID、缓存 subject，
+        /// 并按勾选应用徽章评分 / ProviderIds 评分输出 / 简介 / 演员 / 海报 / MdbList。
         /// 来源=豆瓣时 ApplyAsync 会同时写社区评分；来源不是豆瓣时不动社区评分。
         /// 全程复用 2 秒频控、6 小时熔断、缓存命中跳过。
         /// </summary>
@@ -593,20 +593,21 @@ namespace StrmAssistant.Provider.Douban
             var options = Plugin.Instance.MetadataEnhanceStore.GetOptions();
 
             var doubanEnabled = options.IsDoubanDataEnabled;
-            var mdbListOnly = !doubanEnabled &&
-                              options.DoubanAssist.EnableMdbListCriticRating &&
+            var mdbListEnabled = options.DoubanAssist.EnableMdbListCriticRating ||
+                                 options.CommunityRating?.IsMdbListProviderRatingEnabled == true;
+            var mdbListOnly = !doubanEnabled && mdbListEnabled &&
                               !string.IsNullOrWhiteSpace(options.CommunityRating?.MdbListApiKey);
 
             if (!doubanEnabled && !mdbListOnly)
             {
-                _logger.Warn("DoubanSync - skipped: no Douban capability or MdbList critic rating is enabled");
+                _logger.Warn("RatingSync - skipped: no Douban capability or MdbList rating output is enabled");
                 progress?.Report(100);
                 return report;
             }
 
             if (Plugin.LibraryManager == null)
             {
-                _logger.Warn("DoubanSync - skipped: library manager not ready");
+                _logger.Warn("RatingSync - skipped: library manager not ready");
                 progress?.Report(100);
                 return report;
             }
@@ -617,7 +618,7 @@ namespace StrmAssistant.Provider.Douban
             });
 
             report.Total = items.Length;
-            _logger.Info($"DoubanSync - items={items.Length} mode={(doubanEnabled ? "douban" : "mdblist")}");
+            _logger.Info($"RatingSync - items={items.Length} mode={(doubanEnabled ? "douban" : "mdblist")}");
 
             var index = 0;
 
@@ -637,7 +638,7 @@ namespace StrmAssistant.Provider.Douban
                     else
                     {
                         await Plugin.RatingUnifier
-                            .UpdateMdbListCriticRatingAsync(item, options.CommunityRating?.MdbListApiKey,
+                            .UpdateMdbListProviderRatingsAsync(item, options.CommunityRating?.MdbListApiKey,
                                 cancellationToken)
                             .ConfigureAwait(false);
                     }
@@ -657,7 +658,7 @@ namespace StrmAssistant.Provider.Douban
                 }
                 catch (OperationCanceledException)
                 {
-                    _logger.Info("DoubanSync - cancelled");
+                    _logger.Info("RatingSync - cancelled");
                     throw;
                 }
                 catch (Exception e)
@@ -665,7 +666,7 @@ namespace StrmAssistant.Provider.Douban
                     report.Failed++;
                     if (report.Failed <= 10)
                     {
-                        _logger.Warn($"DoubanSync - {item.Name}: {e.Message}");
+                        _logger.Warn($"RatingSync - {item.Name}: {e.Message}");
                     }
                 }
                 finally
@@ -767,7 +768,7 @@ namespace StrmAssistant.Provider.Douban
                     changed = true;
                 }
 
-                // 评分（社区评分 / Web 徽章 / Kodi 第三评分）由评分服务统一处理。
+                // 评分（社区评分 / Web 徽章 / ProviderIds 输出）由评分服务统一处理。
                 var ratingResult = await _ratingService.ApplyToItemAsync(item, subject, ignoreRatingLookback,
                     cancellationToken).ConfigureAwait(false);
                 changed = ratingResult.Changed || changed;
@@ -817,16 +818,21 @@ namespace StrmAssistant.Provider.Douban
                     }
                 }
 
-                // 影评人评分独立于豆瓣社区评分，但与豆瓣数据层共用同一次刷新；
+                // 影评人评分与 ProviderIds 辅助评分独立于豆瓣社区评分，但与豆瓣数据层共用同一次刷新；
                 // 数据层未启用时由 Plugin 的独立 MdbList 钩子处理。
-                if (options.DoubanAssist.EnableMdbListCriticRating &&
+                var mdbListRatingsEnabled = options.DoubanAssist.EnableMdbListCriticRating ||
+                                            options.CommunityRating?.IsMdbListProviderRatingEnabled == true;
+
+                if (mdbListRatingsEnabled &&
                     !string.IsNullOrWhiteSpace(options.CommunityRating?.MdbListApiKey) &&
-                    (options.DoubanAssist.RatingUpdateLookbackDays <= 0 || !item.PremiereDate.HasValue ||
+                    (ignoreRatingLookback || options.DoubanAssist.RatingUpdateLookbackDays <= 0 ||
+                     !item.PremiereDate.HasValue ||
                      item.PremiereDate.Value >= DateTime.UtcNow.AddDays(
                          -options.DoubanAssist.RatingUpdateLookbackDays)))
                 {
                     await Plugin.RatingUnifier
-                        .UpdateMdbListCriticRatingAsync(item, options.CommunityRating?.MdbListApiKey, cancellationToken)
+                        .UpdateMdbListProviderRatingsAsync(item, options.CommunityRating?.MdbListApiKey,
+                            cancellationToken)
                         .ConfigureAwait(false);
                 }
 
@@ -1718,7 +1724,7 @@ namespace StrmAssistant.Provider.Douban
 
         public string BuildSummary()
         {
-            return string.Format("DoubanSync - total={0} matched={1} skipped={2} failed={3}",
+            return string.Format("RatingSync - total={0} matched={1} skipped={2} failed={3}",
                 Total, Matched, Skipped, Failed);
         }
     }

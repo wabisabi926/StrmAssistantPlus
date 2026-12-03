@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 namespace StrmAssistant.Provider.Douban
 {
     /// <summary>
-    /// 豆瓣评分服务：评分快照、按条目/IMDb 查询、统一社区评分、Kodi 第三评分与本地修复。
+    /// 豆瓣评分服务：评分快照、按条目/IMDb 查询、统一社区评分、ProviderIds 评分输出与本地修复。
     /// 元数据匹配与简介/演员/海报仍由 <see cref="DoubanAssist"/> 负责；
     /// 本服务通过委托获取 subject 并回调整条刷新，避免与元数据服务循环依赖。
     /// </summary>
@@ -374,7 +374,7 @@ namespace StrmAssistant.Provider.Douban
         }
 
         /// <summary>
-        /// 对单条应用评分：Kodi 第三评分、社区评分与来源标记；返回统计所需的结果。
+        /// 对单条应用评分：ProviderIds 评分输出、社区评分与来源标记；返回统计所需的结果。
         /// 元数据写入仍由调用方负责。
         /// </summary>
         public async Task<DoubanRatingApplyResult> ApplyToItemAsync(BaseItem item, DoubanSubject subject,

@@ -68,7 +68,7 @@ namespace StrmAssistant.Options
 
         /// <summary>
         /// 是否需要豆瓣数据层（关联 ID / subject 抓取 / 缓存）：
-        /// 来源=豆瓣，或任意豆瓣能力（徽章评分 / Kodi 第三评分 / 简介 / 演员 / 海报）开启。
+        /// 来源=豆瓣，或任意豆瓣能力（徽章评分 / ProviderIds 评分输出 / 简介 / 演员 / 海报）开启。
         /// 全部关闭时不会产生任何豆瓣请求。
         /// </summary>
         [Browsable(false)]
@@ -166,7 +166,11 @@ namespace StrmAssistant.Options
                 EditorGroupHelper.MoveItems(editContainer, "DoubanAssist", "CommunityRating",
                     "EnableMdbListCriticRating");
                 EditorGroupHelper.MoveItemBefore(editContainer, "CommunityRating",
-                    "EnableMdbListCriticRating", "CommunityRatingMinVotes");
+                    "EnableMdbListProviderRatings", "CommunityRatingMinVotes");
+                EditorGroupHelper.MoveItemBefore(editContainer, "CommunityRating",
+                    "MdbListProviderRatingSources", "CommunityRatingMinVotes");
+                EditorGroupHelper.MoveItemBefore(editContainer, "CommunityRating",
+                    "EnableMdbListCriticRating", "EnableMdbListProviderRatings");
 
                 EditorGroupHelper.MoveItems(editContainer, "PosterPerson", "ChineseMetadata",
                     nameof(PosterSortOptions.PinyinSortName));

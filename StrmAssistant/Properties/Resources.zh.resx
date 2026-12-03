@@ -1256,10 +1256,49 @@
     <value>更新影评人评分</value>
   </data>
   <data name="MetadataEnhanceOptions_EnableMdbListCriticRating_Description" xml:space="preserve">
-    <value>将烂番茄评分写入影评人评分（CriticRating），不修改社区评分。需填写 MdbList API Key。默认关闭。</value>
+    <value>将烂番茄评分写入影评人评分（CriticRating），不修改社区评分。需填写 MdbList API Key；留空时此开关不生效。默认关闭。</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanRatingToKodi_Description" xml:space="preserve">
-    <value>将豆瓣评分写入 ProviderIds 供 Kodi 皮肤读取，不修改社区评分。默认关闭。</value>
+    <value>将豆瓣评分写入 ProviderIds（DoubanRating），供 Kodi 皮肤、皮肤助手或其它读取 Emby 元数据的工具使用；不修改社区评分。默认关闭。</value>
+  </data>
+  <data name="MetadataEnhanceOptions_EnableMdbListProviderRatings_Write_MdbList_Ratings_to_ProviderIds" xml:space="preserve">
+    <value>写入 MdbList 评分到 ProviderIds</value>
+  </data>
+  <data name="MetadataEnhanceOptions_EnableMdbListProviderRatings_Description" xml:space="preserve">
+    <value>将所选 MdbList 评分写入 ProviderIds，供 Kodi 皮肤、皮肤助手或其它读取 Emby 元数据的工具使用；不修改社区评分。需填写 MdbList API Key。默认关闭。</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSources_Sources" xml:space="preserve">
+    <value>MdbList 评分来源</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSources_Description" xml:space="preserve">
+    <value>选择要写入 ProviderIds 的 MdbList 评分；未勾选的来源不会写入。</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Imdb_IMDb" xml:space="preserve">
+    <value>IMDb</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Metacritic_Metacritic" xml:space="preserve">
+    <value>Metacritic</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_MetacriticUser_Metacritic_User" xml:space="preserve">
+    <value>Metacritic 用户</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Tomatoes_Rotten_Tomatoes" xml:space="preserve">
+    <value>烂番茄</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Popcorn_Rotten_Tomatoes_Audience" xml:space="preserve">
+    <value>烂番茄观众</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Trakt_Trakt" xml:space="preserve">
+    <value>Trakt</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_Letterboxd_Letterboxd" xml:space="preserve">
+    <value>Letterboxd</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_RogerEbert_RogerEbert" xml:space="preserve">
+    <value>RogerEbert</value>
+  </data>
+  <data name="MetadataEnhanceOptions_MdbListProviderRatingSource_MyAnimeList_MyAnimeList" xml:space="preserve">
+    <value>MyAnimeList</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanCastChinese_Description" xml:space="preserve">
     <value>将纯英文演员名替换为豆瓣中文名。仅对中文条目生效。默认关闭。</value>
@@ -1280,7 +1319,7 @@
     <value>豆瓣开放平台 V2 Token。配置后优先使用官方接口，覆盖简介、评分、类型、地区、语言；演员表仍通过网页获取，海报取自搜索建议，Cookie 仍可能需要。默认留空。</value>
   </data>
   <data name="MetadataEnhanceOptions_MdbListApiKey_Description" xml:space="preserve">
-    <value>按 IMDb ID 取分：来源为 IMDb 时写入社区评分，启用影评人评分时写入烂番茄分。来源为 IMDb 或开启影评人评分时必填；来源为 TMDb/豆瓣且未开启影评人评分时可留空。</value>
+    <value>按 IMDb ID 取分：来源为 IMDb 时写入社区评分，启用影评人评分时写入烂番茄分，启用 ProviderIds 输出时写入所选评分。来源为 IMDb、开启影评人评分或 ProviderIds 输出时必填；留空时 MdbList 相关开关保持可见但不可用。</value>
   </data>
   <data name="MetadataEnhanceOptions_ClearSeasonMapButton_Description" xml:space="preserve">
     <value>清除已缓存的季映射，让季条目重新匹配。</value>
@@ -1292,7 +1331,7 @@
     <value>豆瓣 Access Token</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanRatingToKodi_Sync_Douban_Rating_to_Kodi" xml:space="preserve">
-    <value>写入 Kodi 豆瓣评分</value>
+    <value>写入豆瓣评分到 ProviderIds</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanRefreshIntervalDays_On_Demand_Refresh_Interval_Days" xml:space="preserve">
     <value>按需刷新间隔（天）</value>
@@ -1535,10 +1574,10 @@
     <value>合并多版本</value>
   </data>
   <data name="BuildDoubanCacheTask_Name_Build_Douban_Cache" xml:space="preserve">
-    <value>同步豆瓣数据</value>
+    <value>同步评分数据</value>
   </data>
   <data name="BuildDoubanCacheTask_Description_Pre_fetches_Douban_subject_data_for_movies_and_series_into_the_local_cache__Cached_items_are_skipped" xml:space="preserve">
-    <value>同步电影、剧集和季的豆瓣 ID、条目数据与评分；按设置更新元数据。社区评分来源为豆瓣时同步更新。</value>
+    <value>同步电影、剧集和季的豆瓣 ID、条目数据与评分；按设置写入 ProviderIds 评分（MdbList）与元数据。社区评分来源为豆瓣时同步更新。</value>
   </data>
   <data name="RefreshEpisodeTask_Name_Refresh_Episode" xml:space="preserve">
     <value>刷新单集元数据</value>

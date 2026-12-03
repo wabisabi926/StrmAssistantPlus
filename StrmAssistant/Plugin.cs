@@ -481,10 +481,13 @@ namespace StrmAssistant
                 }
             }
 
-            // 影评人评分独立于豆瓣：只依赖 IMDb ID 与 MdbList Key。
-            // 豆瓣数据层已启用时由 ApplyAsync 顺带处理，这里只兜底「只要影评人评分」的配置。
+            // 影评人评分与 ProviderIds 辅助评分独立于豆瓣：只依赖 IMDb ID 与 MdbList Key。
+            // 豆瓣数据层已启用时由 ApplyAsync 顺带处理，这里只兜底「只要 MdbList 评分」的配置。
+            var mdbListRatingsEnabled = metadataOptions.DoubanAssist.EnableMdbListCriticRating ||
+                                        metadataOptions.CommunityRating?.IsMdbListProviderRatingEnabled == true;
+
             if (!metadataOptions.IsDoubanDataEnabled &&
-                metadataOptions.DoubanAssist.EnableMdbListCriticRating &&
+                mdbListRatingsEnabled &&
                 !string.IsNullOrWhiteSpace(metadataOptions.CommunityRating?.MdbListApiKey) &&
                 (e.Argument.Item is Movie || e.Argument.Item is Series))
             {
@@ -496,9 +499,19 @@ namespace StrmAssistant
                 if (inLookback)
                 {
                     var mdbKey = metadataOptions.CommunityRating.MdbListApiKey;
-                    _ = BackgroundTaskRunner.Run("MdbList.CriticRating",
-                        () => RatingUnifier.UpdateMdbListCriticRatingAsync(mdbItem, mdbKey, CancellationToken.None));
+                    _ = BackgroundTaskRunner.Run("MdbList.ProviderRatings",
+                        () => RatingUnifier.UpdateMdbListProviderRatingsAsync(mdbItem, mdbKey,
+                            CancellationToken.None));
                 }
+            }
+            else if (!metadataOptions.IsDoubanDataEnabled &&
+                     metadataOptions.CommunityRating?.IsMdbListProviderRatingEnabled != true &&
+                     (e.Argument.Item is Movie || e.Argument.Item is Series))
+            {
+                // 关闭 ProviderIds 输出后，条目刷新时顺手清掉本功能写入的旧键。
+                var staleItem = e.Argument.Item;
+                _ = BackgroundTaskRunner.Run("MdbList.ClearProviderRatings",
+                    () => RatingUnifier.ClearMdbListProviderRatings(staleItem));
             }
 
             // 社区评分统一：单条刷新完成后按配置来源回写。扫库期间 OnRefreshCompleted 已提前返回，

@@ -26,7 +26,7 @@ namespace StrmAssistant.Common
     /// 谁最后写谁生效，且 Emby 不记录来源（官方文档明确说明无法识别）。本服务是唯一写入口：
     /// 按配置的来源取分、写入，并在 ProviderIds 留下来源标记，供前端与 Kodi 判断。
     ///
-    /// 与豆瓣评分互斥：来源选 TMDB / IMDb 时，豆瓣评分只写 <c>DoubanRating</c>（若开启同步到 Kodi），
+    /// 与豆瓣评分互斥：来源选 TMDB / IMDb 时，豆瓣评分只写 <c>DoubanRating</c>（若开启 ProviderIds 输出），
     /// 不再修改 <c>CommunityRating</c>；来源选豆瓣时由 <c>DoubanAssist</c> 接管社区评分。
     /// </summary>
     public class CommunityRatingService
@@ -39,6 +39,24 @@ namespace StrmAssistant.Common
 
         public const string ImdbRatingProviderId = "ImdbRating";
 
+        /// <summary>MdbList 辅助评分写入 ProviderIds 的键；与社区评分互不影响。</summary>
+        public const string MetacriticRatingProviderId = "MetacriticRating";
+
+        public const string MetacriticUserRatingProviderId = "MetacriticUserRating";
+        public const string TomatoesRatingProviderId = "TomatoesRating";
+        public const string PopcornRatingProviderId = "PopcornRating";
+        public const string TraktRatingProviderId = "TraktRating";
+        public const string LetterboxdRatingProviderId = "LetterboxdRating";
+        public const string RogerEbertRatingProviderId = "RogerEbertRating";
+        public const string MyAnimeListRatingProviderId = "MyAnimeListRating";
+
+        private static readonly string[] MdbListProviderRatingKeys =
+        {
+            MetacriticRatingProviderId, MetacriticUserRatingProviderId, TomatoesRatingProviderId,
+            PopcornRatingProviderId, TraktRatingProviderId, LetterboxdRatingProviderId,
+            RogerEbertRatingProviderId, MyAnimeListRatingProviderId
+        };
+
         private const string MdbListBaseUrl = "https://api.mdblist.com";
         private const int TmdbRequestIntervalMs = 120;
         private const int MdbListRequestIntervalMs = 1100;
@@ -47,6 +65,9 @@ namespace StrmAssistant.Common
         private static readonly TimeSpan FailureCacheDuration = TimeSpan.FromHours(1);
         private static readonly ConcurrentDictionary<string, RatingCacheEntry> Cache =
             new ConcurrentDictionary<string, RatingCacheEntry>(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly ConcurrentDictionary<string, MdbListCacheEntry> MdbListCache =
+            new ConcurrentDictionary<string, MdbListCacheEntry>(StringComparer.OrdinalIgnoreCase);
         private static readonly SemaphoreSlim TmdbThrottle = new SemaphoreSlim(1, 1);
         private static readonly SemaphoreSlim MdbListThrottle = new SemaphoreSlim(1, 1);
         private static DateTimeOffset _lastTmdbRequest = DateTimeOffset.MinValue;
@@ -68,15 +89,17 @@ namespace StrmAssistant.Common
             public int? vote_count { get; set; }
         }
 
-        private sealed class MdbListResponse
+        private sealed class MdbListCacheEntry
         {
-            public List<MdbListRating> ratings { get; set; }
+            public MdbListRatingPayload Payload { get; set; }
+            public DateTimeOffset Expiry { get; set; }
         }
 
-        private sealed class MdbListRating
+        private sealed class MdbListLookup
         {
-            public string source { get; set; }
-            public double? value { get; set; }
+            public LookupStatus Status { get; set; }
+            public MdbListRatingPayload Payload { get; set; }
+            public string Detail { get; set; }
         }
 
         private enum LookupStatus
@@ -399,21 +422,64 @@ namespace StrmAssistant.Common
         private async Task<RatingLookup> LookupImdbAsync(BaseItem item, string apiKey,
             CancellationToken cancellationToken)
         {
+            var lookup = await GetMdbListPayloadAsync(item, apiKey, cancellationToken).ConfigureAwait(false);
+
+            if (lookup.Status != LookupStatus.Ok)
+            {
+                return new RatingLookup { Status = lookup.Status, Detail = lookup.Detail };
+            }
+
+            var ratings = MdbListRatingParser.Index(lookup.Payload.ratings);
+            if (!ratings.TryGetValue("imdb", out var imdbRating))
+            {
+                return new RatingLookup { Status = LookupStatus.NoRating, Detail = "MdbList no IMDb rating" };
+            }
+
+            var imdb = MdbListRatingParser.Normalize(imdbRating);
+            if (!imdb.HasValue)
+            {
+                return new RatingLookup { Status = LookupStatus.NoRating, Detail = "MdbList no IMDb rating" };
+            }
+
+            return new RatingLookup
+            {
+                Status = LookupStatus.Ok,
+                Value = imdb.Value,
+                Detail = "imdb via MdbList"
+            };
+        }
+
+        /// <summary>
+        /// 按 IMDb ID 拉取一次 MdbList 响应，供社区评分、影评人评分和 ProviderIds
+        /// 辅助评分共用；成功结果缓存 7 天。
+        /// </summary>
+        private async Task<MdbListLookup> GetMdbListPayloadAsync(BaseItem item, string apiKey,
+            CancellationToken cancellationToken)
+        {
             var imdbId = item.GetProviderId(MetadataProviders.Imdb);
             if (string.IsNullOrWhiteSpace(imdbId))
             {
-                return new RatingLookup { Status = LookupStatus.NoId, Detail = "missing Imdb id" };
+                return new MdbListLookup { Status = LookupStatus.NoId, Detail = "missing Imdb id" };
             }
 
             if (string.IsNullOrWhiteSpace(apiKey))
             {
-                return new RatingLookup { Status = LookupStatus.Failed, Detail = "missing MdbList api key" };
+                return new MdbListLookup { Status = LookupStatus.Failed, Detail = "missing MdbList api key" };
             }
 
             // MdbList 要求显式媒体类型：/imdb/movie/{id} 或 /imdb/show/{id}，缺类型会返回 405。
             var mediaType = item is Movie ? "movie" : "show";
             var cacheKey = $"imdb:{mediaType}:{imdbId.Trim()}";
-            if (TryGetCache(cacheKey, out var cached)) return cached;
+
+            if (MdbListCache.TryGetValue(cacheKey, out var cached) && cached.Expiry > DateTimeOffset.UtcNow)
+            {
+                return new MdbListLookup
+                {
+                    Status = LookupStatus.Ok,
+                    Payload = cached.Payload,
+                    Detail = "cached"
+                };
+            }
 
             var url =
                 $"{MdbListBaseUrl}/imdb/{mediaType}/{Uri.EscapeDataString(imdbId.Trim())}?apikey={Uri.EscapeDataString(apiKey.Trim())}&format=json";
@@ -427,7 +493,7 @@ namespace StrmAssistant.Common
                 UserAgent = Plugin.Instance?.UserAgent
             };
 
-            MdbListResponse payload;
+            MdbListRatingPayload payload;
 
             try
             {
@@ -438,16 +504,20 @@ namespace StrmAssistant.Common
 
                 if (response.StatusCode == HttpStatusCode.NotFound)
                 {
-                    return StoreFailure(cacheKey, LookupStatus.NotFound, "MdbList 404");
+                    return new MdbListLookup { Status = LookupStatus.NotFound, Detail = "MdbList 404" };
                 }
 
                 if (response.StatusCode != HttpStatusCode.OK)
                 {
-                    return StoreFailure(cacheKey, LookupStatus.Failed, $"MdbList HTTP {(int)response.StatusCode}");
+                    return new MdbListLookup
+                    {
+                        Status = LookupStatus.Failed,
+                        Detail = $"MdbList HTTP {(int)response.StatusCode}"
+                    };
                 }
 
                 await using var stream = response.Content;
-                payload = Plugin.JsonSerializer.DeserializeFromStream<MdbListResponse>(stream);
+                payload = Plugin.JsonSerializer.DeserializeFromStream<MdbListRatingPayload>(stream);
             }
             catch (OperationCanceledException)
             {
@@ -455,127 +525,192 @@ namespace StrmAssistant.Common
             }
             catch (Exception e)
             {
-                return StoreFailure(cacheKey, LookupStatus.Failed, "MdbList request failed: " + e.Message);
+                return new MdbListLookup
+                {
+                    Status = LookupStatus.Failed,
+                    Detail = "MdbList request failed: " + e.Message
+                };
             }
 
-            var imdb = payload?.ratings?
-                .FirstOrDefault(r => r.value.HasValue &&
-                                     (r.source ?? string.Empty).IndexOf("imdb", StringComparison.OrdinalIgnoreCase) >= 0)
-                ?.value;
-
-            if (!imdb.HasValue)
+            if (payload?.ratings == null || payload.ratings.Count == 0)
             {
-                return StoreFailure(cacheKey, LookupStatus.NoRating, "MdbList no IMDb rating");
+                return new MdbListLookup { Status = LookupStatus.NoRating, Detail = "MdbList no ratings" };
             }
 
-            var lookup = new RatingLookup
+            MdbListCache[cacheKey] = new MdbListCacheEntry
             {
-                Status = LookupStatus.Ok,
-                Value = Math.Round(imdb.Value, 1),
-                Detail = "imdb via MdbList"
-            };
-
-            Cache[cacheKey] = new RatingCacheEntry
-            {
-                Status = lookup.Status,
-                Value = lookup.Value,
+                Payload = payload,
                 Expiry = DateTimeOffset.UtcNow.Add(CacheDuration)
             };
 
-            return lookup;
+            return new MdbListLookup
+            {
+                Status = LookupStatus.Ok,
+                Payload = payload,
+                Detail = "MdbList"
+            };
         }
 
         /// <summary>
-        /// 按 IMDb ID 拉取 MdbList 评分并写入影评人评分（烂番茄 %）。
-        /// 与社区评分共用 MdbList 限流；豆瓣数据层启用时由单条刷新顺带调用。
+        /// 按 MdbList 响应写入影评人评分和 ProviderIds 辅助评分。
+        /// 一次请求同时服务两者，不额外增加 MdbList 调用。
         /// </summary>
-        public async Task<bool> UpdateMdbListCriticRatingAsync(BaseItem item, string apiKey,
+        public async Task<bool> UpdateMdbListProviderRatingsAsync(BaseItem item, string apiKey,
             CancellationToken cancellationToken)
         {
-            var imdbId = item.GetProviderId(MetadataProviders.Imdb);
-            if (string.IsNullOrWhiteSpace(imdbId) || string.IsNullOrWhiteSpace(apiKey)) return false;
+            var root = GetRootOptions();
+            var options = root?.CommunityRating;
+            var criticEnabled = root?.DoubanAssist?.EnableMdbListCriticRating == true;
+            var providerEnabled = options?.IsMdbListProviderRatingEnabled == true;
 
-            try
+            if (item == null || (!criticEnabled && !providerEnabled)) return false;
+            if (string.IsNullOrWhiteSpace(apiKey)) return false;
+
+            var lookup = await GetMdbListPayloadAsync(item, apiKey, cancellationToken).ConfigureAwait(false);
+            if (lookup.Status != LookupStatus.Ok) return false;
+
+            var ratings = MdbListRatingParser.Index(lookup.Payload.ratings);
+            var changed = false;
+            var summaryParts = new List<string>();
+
+            if (criticEnabled && ratings.TryGetValue("tomatoes", out var tomatoes))
             {
-                // MdbList 要求显式媒体类型：/imdb/movie/{id} 或 /imdb/show/{id}，缺类型会返回 405。
-                var mediaType = item is Movie ? "movie" : "show";
-                var url =
-                    $"{MdbListBaseUrl}/imdb/{mediaType}/{Uri.EscapeDataString(imdbId.Trim())}?apikey={Uri.EscapeDataString(apiKey.Trim())}&format=json";
+                var raw = tomatoes.value ??
+                          (tomatoes.score.HasValue ? tomatoes.score.Value : (double?)null);
 
-                var requestOptions = new HttpRequestOptions
+                if (raw.HasValue)
                 {
-                    Url = url,
-                    CancellationToken = cancellationToken,
-                    AcceptHeader = "application/json",
-                    BufferContent = true,
-                    UserAgent = Plugin.Instance?.UserAgent
-                };
+                    var newCriticRating = (float)Math.Round(raw.Value, 0);
+                    if (Math.Abs((item.CriticRating ?? 0) - newCriticRating) > 0.01)
+                    {
+                        item.CriticRating = newCriticRating;
+                        changed = true;
+                    }
 
-                await ThrottleAsync(MdbListThrottle, () => _lastMdbListRequest, value => _lastMdbListRequest = value,
-                    MdbListRequestIntervalMs, cancellationToken).ConfigureAwait(false);
-
-                using var response = await Plugin.HttpClient.SendAsync(requestOptions, "GET").ConfigureAwait(false);
-                if (response.StatusCode != HttpStatusCode.OK)
-                {
-                    Logger?.Debug("MdbList - Unexpected status {0} for {1}", response.StatusCode, imdbId);
-                    return false;
+                    summaryParts.Add($"Rotten Tomatoes: {newCriticRating:0}%");
                 }
-
-                await using var contentStream = response.Content;
-                var payload = Plugin.JsonSerializer.DeserializeFromStream<MdbListResponse>(contentStream);
-                var ratings = payload?.ratings;
-                if (ratings == null || ratings.Count == 0) return false;
-
-                double? tomatoes = null;
-                double? imdb = null;
-                double? metacritic = null;
-
-                foreach (var rating in ratings)
-                {
-                    if (rating.value == null) continue;
-
-                    var source = rating.source ?? string.Empty;
-                    if (source.IndexOf("tomato", StringComparison.OrdinalIgnoreCase) >= 0)
-                        tomatoes = rating.value;
-                    else if (source.IndexOf("imdb", StringComparison.OrdinalIgnoreCase) >= 0)
-                        imdb = rating.value;
-                    else if (source.IndexOf("metacritic", StringComparison.OrdinalIgnoreCase) >= 0)
-                        metacritic = rating.value;
-                }
-
-                if (!tomatoes.HasValue) return false;
-
-                var changed = false;
-
-                var newCriticRating = (float)Math.Round(tomatoes.Value, 0);
-                if (Math.Abs((item.CriticRating ?? 0) - newCriticRating) > 0.01)
-                {
-                    item.CriticRating = newCriticRating;
-                    changed = true;
-                }
-
-                var summaryParts = new List<string>();
-                if (imdb.HasValue) summaryParts.Add($"IMDb: {imdb.Value:0.0}");
-                if (metacritic.HasValue) summaryParts.Add($"Metacritic: {metacritic.Value:0}");
-                summaryParts.Add($"Rotten Tomatoes: {tomatoes.Value:0}%");
-
-                if (changed)
-                {
-                    item.UpdateToRepository(ItemUpdateType.MetadataEdit);
-                    Logger?.Info("MdbList - Ratings updated for {0}: {1}", item.Name,
-                        string.Join(" · ", summaryParts));
-                }
-
-                return changed;
             }
-            catch (OperationCanceledException)
+
+            if (providerEnabled)
             {
-                throw;
+                foreach (var source in options.ParsedProviderRatingSources)
+                {
+                    var providerId = GetProviderRatingId(source);
+                    var sourceName = GetProviderRatingSource(source);
+                    if (string.IsNullOrEmpty(providerId) || string.IsNullOrEmpty(sourceName)) continue;
+
+                    if (ratings.TryGetValue(sourceName, out var rating))
+                    {
+                        var normalized = MdbListRatingParser.Normalize(rating);
+                        if (normalized.HasValue)
+                        {
+                            var text = normalized.Value.ToString("0.#", CultureInfo.InvariantCulture);
+                            if (!string.Equals(item.GetProviderId(providerId), text, StringComparison.Ordinal))
+                            {
+                                item.ProviderIds[providerId] = text;
+                                changed = true;
+                            }
+
+                            summaryParts.Add($"{sourceName}: {text}");
+                            continue;
+                        }
+                    }
+
+                    // 请求成功但该来源没有分数：清掉旧值，避免 Kodi/其它工具读到过期分数。
+                    // ImdbRating 同时是社区评分快照；来源为 IMDb 时由社区评分流程维护，不能在这里删。
+                    if (providerId == ImdbRatingProviderId &&
+                        options.ParsedSource == CommunityRatingSourceOption.Imdb)
+                    {
+                        continue;
+                    }
+
+                    if (item.ProviderIds.Remove(providerId)) changed = true;
+                }
             }
-            catch (Exception ex)
+
+            if (!changed) return false;
+
+            item.UpdateToRepository(ItemUpdateType.MetadataEdit);
+            Logger?.Info("MdbList - Ratings updated for {0}: {1}", item.Name,
+                string.Join(" · ", summaryParts));
+            return true;
+        }
+
+        /// <summary>关闭 ProviderIds 输出时清理本功能写入的键，不碰社区评分与豆瓣分。</summary>
+        public bool ClearMdbListProviderRatings(BaseItem item)
+        {
+            if (item == null) return false;
+
+            var changed = false;
+            foreach (var key in MdbListProviderRatingKeys)
             {
-                Logger?.Debug("MdbList - Request failed for {0}: {1}", imdbId, ex.Message);
-                return false;
+                if (item.ProviderIds.Remove(key)) changed = true;
+            }
+
+            // ImdbRating 与社区评分快照共用：来源不是 IMDb 时，关闭输出可以安全清掉。
+            if (GetOptions()?.ParsedSource != CommunityRatingSourceOption.Imdb &&
+                item.ProviderIds.Remove(ImdbRatingProviderId))
+            {
+                changed = true;
+            }
+
+            if (!changed) return false;
+
+            item.UpdateToRepository(ItemUpdateType.MetadataEdit);
+            return true;
+        }
+
+        private static string GetProviderRatingId(MdbListProviderRatingSourceOption source)
+        {
+            switch (source)
+            {
+                case MdbListProviderRatingSourceOption.Imdb:
+                    return ImdbRatingProviderId;
+                case MdbListProviderRatingSourceOption.Metacritic:
+                    return MetacriticRatingProviderId;
+                case MdbListProviderRatingSourceOption.MetacriticUser:
+                    return MetacriticUserRatingProviderId;
+                case MdbListProviderRatingSourceOption.Tomatoes:
+                    return TomatoesRatingProviderId;
+                case MdbListProviderRatingSourceOption.Popcorn:
+                    return PopcornRatingProviderId;
+                case MdbListProviderRatingSourceOption.Trakt:
+                    return TraktRatingProviderId;
+                case MdbListProviderRatingSourceOption.Letterboxd:
+                    return LetterboxdRatingProviderId;
+                case MdbListProviderRatingSourceOption.RogerEbert:
+                    return RogerEbertRatingProviderId;
+                case MdbListProviderRatingSourceOption.MyAnimeList:
+                    return MyAnimeListRatingProviderId;
+                default:
+                    return null;
+            }
+        }
+
+        private static string GetProviderRatingSource(MdbListProviderRatingSourceOption source)
+        {
+            switch (source)
+            {
+                case MdbListProviderRatingSourceOption.Imdb:
+                    return "imdb";
+                case MdbListProviderRatingSourceOption.Metacritic:
+                    return "metacritic";
+                case MdbListProviderRatingSourceOption.MetacriticUser:
+                    return "metacriticuser";
+                case MdbListProviderRatingSourceOption.Tomatoes:
+                    return "tomatoes";
+                case MdbListProviderRatingSourceOption.Popcorn:
+                    return "popcorn";
+                case MdbListProviderRatingSourceOption.Trakt:
+                    return "trakt";
+                case MdbListProviderRatingSourceOption.Letterboxd:
+                    return "letterboxd";
+                case MdbListProviderRatingSourceOption.RogerEbert:
+                    return "rogerebert";
+                case MdbListProviderRatingSourceOption.MyAnimeList:
+                    return "myanimelist";
+                default:
+                    return null;
             }
         }
 
@@ -612,7 +747,13 @@ namespace StrmAssistant.Common
             var staleKey = source == CommunityRatingSourceOption.Tmdb
                 ? ImdbRatingProviderId
                 : TmdbRatingProviderId;
-            if (item.ProviderIds.Remove(staleKey)) changed = true;
+
+            // ImdbRating 也可能由「MdbList 评分写入 ProviderIds」维护；此时不能当旧快照删掉。
+            if (staleKey != ImdbRatingProviderId ||
+                !IsProviderRatingSelected(MdbListProviderRatingSourceOption.Imdb))
+            {
+                if (item.ProviderIds.Remove(staleKey)) changed = true;
+            }
 
             if (!changed) return CommunityRatingUnifyOutcome.Same;
 
@@ -634,9 +775,15 @@ namespace StrmAssistant.Common
             }
 
             // 只清社区评分及其来源快照；DoubanRating 是独立的第三评分载体，
-            // 由「同步豆瓣评分到 Kodi」开关管理，不随社区评分清空。
+            // 由「写入豆瓣评分到 ProviderIds」开关管理，不随社区评分清空。
             foreach (var key in new[] { SourceProviderId, TmdbRatingProviderId, ImdbRatingProviderId })
             {
+                if (key == ImdbRatingProviderId &&
+                    IsProviderRatingSelected(MdbListProviderRatingSourceOption.Imdb))
+                {
+                    continue;
+                }
+
                 if (item.ProviderIds.Remove(key)) changed = true;
             }
 
@@ -645,6 +792,13 @@ namespace StrmAssistant.Common
             item.UpdateToRepository(ItemUpdateType.MetadataEdit);
             Plugin.DoubanAssist?.InvalidateRatingApplied(item);
             return CommunityRatingUnifyOutcome.Cleared;
+        }
+
+        private static bool IsProviderRatingSelected(MdbListProviderRatingSourceOption source)
+        {
+            var options = GetOptions();
+            return options?.IsMdbListProviderRatingEnabled == true &&
+                   options.ParsedProviderRatingSources.Contains(source);
         }
 
         internal static bool IsRatingLocked(BaseItem item)

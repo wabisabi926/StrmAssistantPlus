@@ -8,6 +8,7 @@ using StrmAssistant.Properties;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 
 namespace StrmAssistant.Options
 {
@@ -25,6 +26,47 @@ namespace StrmAssistant.Options
         Imdb,
         [DescriptionL("CommunityRatingSourceOption_Douban_Douban", typeof(Resources))]
         Douban
+    }
+
+    /// <summary>
+    /// 可写入 <c>ProviderIds</c> 的 MdbList 评分来源。
+    /// 这里只列“辅助评分”；IMDb / TMDb 已有专用键，不重复。
+    /// </summary>
+    public enum MdbListProviderRatingSourceOption
+    {
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_Imdb_IMDb", typeof(Resources))]
+        Imdb,
+
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_Metacritic_Metacritic",
+            typeof(Resources))]
+        Metacritic,
+
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_MetacriticUser_Metacritic_User",
+            typeof(Resources))]
+        MetacriticUser,
+
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_Tomatoes_Rotten_Tomatoes",
+            typeof(Resources))]
+        Tomatoes,
+
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_Popcorn_Rotten_Tomatoes_Audience",
+            typeof(Resources))]
+        Popcorn,
+
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_Trakt_Trakt", typeof(Resources))]
+        Trakt,
+
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_Letterboxd_Letterboxd",
+            typeof(Resources))]
+        Letterboxd,
+
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_RogerEbert_RogerEbert",
+            typeof(Resources))]
+        RogerEbert,
+
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSource_MyAnimeList_MyAnimeList",
+            typeof(Resources))]
+        MyAnimeList
     }
 
     /// <summary>
@@ -53,6 +95,48 @@ namespace StrmAssistant.Options
         [DisplayNameL("MetadataEnhanceOptions_MdbListApiKey_MdbList_Api_Key", typeof(Resources))]
         [DescriptionL("MetadataEnhanceOptions_MdbListApiKey_Description", typeof(Resources))]
         public string MdbListApiKey { get; set; } = string.Empty;
+
+        [Browsable(false)]
+        public bool HasMdbListApiKey => !string.IsNullOrWhiteSpace(MdbListApiKey);
+
+        [Browsable(false)]
+        public List<EditorSelectOption> MdbListProviderRatingSourceList { get; set; } =
+            new List<EditorSelectOption>();
+
+        /// <summary>
+        /// 把 MdbList 的辅助评分写入 ProviderIds，供 Kodi 皮肤、皮肤助手或其它读取
+        /// Emby 元数据的工具使用。与社区评分互不影响。
+        /// </summary>
+        [DisplayNameL("MetadataEnhanceOptions_EnableMdbListProviderRatings_Write_MdbList_Ratings_to_ProviderIds",
+            typeof(Resources))]
+        [DescriptionL("MetadataEnhanceOptions_EnableMdbListProviderRatings_Description", typeof(Resources))]
+        [Required]
+        [EnabledCondition(nameof(HasMdbListApiKey), SimpleCondition.IsTrue)]
+        public bool EnableMdbListProviderRatings { get; set; } = false;
+
+        /// <summary>逗号分隔的 <see cref="MdbListProviderRatingSourceOption"/> 名称。</summary>
+        [DisplayNameL("MetadataEnhanceOptions_MdbListProviderRatingSources_Sources", typeof(Resources))]
+        [DescriptionL("MetadataEnhanceOptions_MdbListProviderRatingSources_Description", typeof(Resources))]
+        [EditMultilSelect]
+        [SelectItemsSource(nameof(MdbListProviderRatingSourceList))]
+        [VisibleCondition(nameof(IsMdbListProviderRatingEnabled), SimpleCondition.IsTrue)]
+        public string MdbListProviderRatingSources { get; set; } = "Imdb,Metacritic,Trakt";
+
+        [Browsable(false)]
+        public IReadOnlyList<MdbListProviderRatingSourceOption> ParsedProviderRatingSources =>
+            (MdbListProviderRatingSources ?? string.Empty)
+            .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(value => Enum.TryParse<MdbListProviderRatingSourceOption>(value.Trim(), true, out var parsed)
+                ? (MdbListProviderRatingSourceOption?)parsed
+                : null)
+            .Where(value => value.HasValue)
+            .Select(value => value.Value)
+            .Distinct()
+            .ToList();
+
+        [Browsable(false)]
+        public bool IsMdbListProviderRatingEnabled =>
+            EnableMdbListProviderRatings && HasMdbListApiKey && ParsedProviderRatingSources.Count > 0;
 
         /// <summary>TMDB 票数低于该值视为分数不可信（冷门片 1 票也能算出 10.0）。0 表示不限制。</summary>
         [DisplayNameL("MetadataEnhanceOptions_CommunityRatingMinVotes_Minimum_Votes", typeof(Resources))]
@@ -103,6 +187,18 @@ namespace StrmAssistant.Options
             foreach (Enum item in Enum.GetValues(typeof(CommunityRatingSourceOption)))
             {
                 CommunityRatingSourceList.Add(new EditorSelectOption
+                {
+                    Value = item.ToString(),
+                    Name = Utility.GetEnumDescription(item),
+                    IsEnabled = true,
+                });
+            }
+
+            MdbListProviderRatingSourceList.Clear();
+
+            foreach (Enum item in Enum.GetValues(typeof(MdbListProviderRatingSourceOption)))
+            {
+                MdbListProviderRatingSourceList.Add(new EditorSelectOption
                 {
                     Value = item.ToString(),
                     Name = Utility.GetEnumDescription(item),
