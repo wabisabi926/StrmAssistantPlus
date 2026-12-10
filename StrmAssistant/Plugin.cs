@@ -1145,7 +1145,7 @@ namespace StrmAssistant
         /// <summary>
         /// 品牌区「Emby Server_vx.x.x.x +」对外展示的基准版本（与准入检查解耦）。
         /// </summary>
-        public const string AdvertisedEmbyVersion = "4.11.0.21";
+        public const string AdvertisedEmbyVersion = "4.11.0.24";
 
         public sealed override string Name => "StrmAssistantPlus";
 

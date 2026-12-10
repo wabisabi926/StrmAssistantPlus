@@ -3,7 +3,17 @@
 ## 环境
 
 - .NET SDK：插件目标 `net6.0`，测试目标 `net8.0`，两个 SDK 都要装
-- 一个可重启的 Emby 4.11.0.19 实例，并保留 4.10.2.0 作为回归基准
+- 本机只维护两套固定测试实例（目录名固定，设置随目录保留）：
+  - `D:\下载\embyserver-win-x64-4.11`（8096）：当前 4.11.0.24
+  - `D:\下载\embyserver-win-x64-4.10`（8097）：当前 4.10.3.0
+- **每个版本同一时间只开一个 Emby 进程**；重启或切换前先停掉旧进程，
+  且只能从上述两个目录启动，不要从临时解压目录启动。
+- **同版本升级直接覆盖对应目录的 `system`**：例如升级 4.10 就更新
+  `embyserver-win-x64-4.10`，不要另建带版本号/日期的新测试目录。
+  升级前把原 `system` 备份为目录内 `system.bak-<旧版本>-<日期>`，临时解压目录用完即删。
+- 目录改名/迁移后还要修正 `programdata/config/system.xml` 的 `DashboardSourcePath`
+  和 `programdata/data/kinora-web` 里的符号链接，并重启确认；细节见
+  [`docs/dev/verify-on-emby.md`](docs/dev/verify-on-emby.md)。
 
 ## 构建与测试
 

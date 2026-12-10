@@ -19,6 +19,7 @@ memory/
 .workbuddy/
 .vscode/
 TestResults/
+artifacts/
 
 # 本地内部文档（不发布到仓库）
 docs/
