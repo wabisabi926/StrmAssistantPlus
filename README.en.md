@@ -17,10 +17,10 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 | Item | Value |
 |---|---|
-| Plugin Version | **4.0.1.7** |
+| Plugin Version | **4.0.1.8** |
 | Minimum Emby Version | 4.9.1.0 |
-| Advertised Version | 4.11.0.21 |
-| Tested On | 4.10.2.0 / 4.11.0.21 |
+| Advertised Version | 4.11.0.24 |
+| Tested On | 4.10.3.0 / 4.11.0.24 |
 | Target Framework | .NET 6.0 |
 | Architecture | x64 (fully tested) / ARM64 (NAS basic deployment and self-check passed) |
 
@@ -28,7 +28,14 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
-## Latest Optimizations (v3.0.0.66 ~ v4.0.1.7)
+## Latest Optimizations (v3.0.0.66 ~ v4.0.1.8)
+
+✅ **Emby 4.11.0.24 deep delete fix and multi-source ratings (4.0.1.8)**
+- Deep delete works again on Emby 4.11.0.24: files behind strm and symlinks are removed together, and delete notifications are restored
+- Declares and verifies Emby 4.11.0.24; deep delete no longer shows as unsupported in the module overview
+- New "write MdbList ratings into ProviderIds" with IMDb, Metacritic, Rotten Tomatoes, Trakt and more, values normalized to 0–10
+- New `GET /StrmAssistant/Ratings` aggregate endpoint returning every rating source of an item in one call
+- The "sync Douban data" task is renamed to "sync ratings data"; the task key is unchanged so existing scheduled tasks keep working
 
 ✅ **Emby 4.11.0.21 compatibility and album covers (4.0.1.7)**
 - Declares support for Emby 4.11.0.21, with search and chapter-marker protection verified on that version

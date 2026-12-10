@@ -2,10 +2,10 @@
   <PropertyGroup>
     <TargetFrameworks>net6.0</TargetFrameworks>
     <!-- 版本号与 Releases 仓库的 tag 体系保持一致（v4.0.1.x） -->
-    <AssemblyVersion>4.0.1.7</AssemblyVersion>
-    <FileVersion>4.0.1.7</FileVersion>
-    <Version>4.0.1.7</Version>
-    <InformationalVersion>4.0.1.7</InformationalVersion>
+    <AssemblyVersion>4.0.1.8</AssemblyVersion>
+    <FileVersion>4.0.1.8</FileVersion>
+    <Version>4.0.1.8</Version>
+    <InformationalVersion>4.0.1.8</InformationalVersion>
     <CopyLocalLockFileAssemblies>True</CopyLocalLockFileAssemblies>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <LangVersion>latest</LangVersion>
