@@ -5,6 +5,7 @@ using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
+using MediaBrowser.Model.IO;
 using MediaBrowser.Model.Services;
 using System;
 using System.Collections.Generic;
@@ -25,7 +26,10 @@ namespace StrmAssistant.Mod
         private static MethodInfo _queueNotification;
         private static MethodInfo _deleteItemsRequest;
         private static MethodInfo _getUserForRequest;
-        private static MethodInfo _deleteItem;
+        private static List<MethodInfo> _getDeletePathsTargets;
+
+        private static readonly DeepDeleteQueue PendingNotification = new DeepDeleteQueue();
+        private static EventHandler<ItemChangeEventArgs> _itemRemovedHandler;
 
         private static readonly AsyncLocal<Dictionary<long, List<(int? IndexNumber, int? ParentIndexNumber)>>>
             GroupDetails = new AsyncLocal<Dictionary<long, List<(int? IndexNumber, int? ParentIndexNumber)>>>();
@@ -80,15 +84,15 @@ namespace StrmAssistant.Mod
                 BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(string), typeof(bool) }, null);
             ReversePatch(PatchTracker, _getUserForRequest, nameof(GetUserForRequestStub));
 
-            var embyServerImplementationsAssembly = Assembly.Load("Emby.Server.Implementations");
-            var libraryManager =
-                embyServerImplementationsAssembly.GetType("Emby.Server.Implementations.Library.LibraryManager") ??
-                EmbyTargetResolver.FindImplementationType(embyServerImplementationsAssembly, typeof(ILibraryManager));
-            _deleteItem = libraryManager?.GetMethod("DeleteItem",
-                BindingFlags.Instance | BindingFlags.Public, null,
-                new[] { typeof(BaseItem), typeof(DeleteOptions), typeof(BaseItem), typeof(bool) }, null);
+            // 删除通知改钩未混淆的 BaseItem.GetDeletePaths，用 ItemRemoved 作为「删除已完成」信号。
+            // LibraryManager.DeleteItem 在 4.11.0.24+ 因私有成员名被混淆成不可见字符而无法补丁。
+            _getDeletePathsTargets = DeletePathTargetResolver.ResolveAll();
+            if (_getDeletePathsTargets.Count == 0)
+            {
+                Require(TargetResolution.Missing("BaseItem.GetDeletePaths",
+                    "no declaring type found in MediaBrowser.Controller"));
+            }
         }
-
         protected override void Prepare(bool apply)
         {
             if (EmbyVersionAdapter.Instance.ApiVersion < EmbyApiVersion.V4_11)
@@ -109,9 +113,42 @@ namespace StrmAssistant.Mod
             if (_deleteItemsRequest != null)
                 PatchUnpatch(PatchTracker, apply, _deleteItemsRequest, prefix: nameof(DeleteItemsRequestPrefix),
                     postfix: nameof(DeleteItemsRequestPostfix));
-            if (_deleteItem != null)
-                PatchUnpatch(PatchTracker, apply, _deleteItem, prefix: nameof(DeleteItemPrefix),
-                    finalizer: nameof(DeleteItemFinalizer));
+
+            foreach (var target in _getDeletePathsTargets ?? new List<MethodInfo>())
+            {
+                PatchUnpatch(PatchTracker, apply, target, postfix: nameof(GetDeletePathsPostfix));
+            }
+
+            if (apply)
+            {
+                SubscribeItemRemoved();
+            }
+            else
+            {
+                UnsubscribeItemRemoved();
+                PendingNotification.Clear();
+            }
+        }
+
+        private static void SubscribeItemRemoved()
+        {
+            if (_itemRemovedHandler != null) return;
+
+            var libraryManager = Plugin.LibraryManager;
+            if (libraryManager == null) return;
+
+            _itemRemovedHandler = OnItemRemoved;
+            libraryManager.ItemRemoved += _itemRemovedHandler;
+        }
+
+        private static void UnsubscribeItemRemoved()
+        {
+            if (_itemRemovedHandler == null) return;
+
+            var libraryManager = Plugin.LibraryManager;
+            if (libraryManager != null) libraryManager.ItemRemoved -= _itemRemovedHandler;
+
+            _itemRemovedHandler = null;
         }
 
         [HarmonyPostfix]
@@ -168,18 +205,27 @@ namespace StrmAssistant.Mod
             DeleteByUser.Value = null;
         }
 
-        [HarmonyPrefix]
-        private static void DeleteItemPrefix(ILibraryManager __instance, BaseItem item, DeleteOptions options,
-            BaseItem parent, bool notifyParentItem, out Dictionary<string, bool?> __state)
+        [HarmonyPostfix]
+        private static void GetDeletePathsPostfix(BaseItem __instance, bool mediaFilesOnly,
+            List<FileSystemMetadata> __result)
         {
-            __state = null;
+            if (mediaFilesOnly || __instance == null || __result == null || __result.Count == 0) return;
 
-            if (options.DeleteFileLocation && item != null)
+            // 只有能追溯到操作人时才发通知；DeleteByUser 由 DeleteItems 请求的 Prefix 写入。
+            var user = DeleteByUser.Value;
+            if (user == null) return;
+
+            try
             {
-                var collectionFolder = options.CollectionFolders ?? __instance.GetCollectionFolders(item);
-                var scope = item.GetDeletePaths(true, collectionFolder).Select(i => i.FullName).ToArray();
+                var scope = __result.Select(i => i.FullName).ToArray();
+                var mountPaths = Plugin.LibraryApi.PrepareDeepDelete(__instance, scope);
 
-                __state = Plugin.LibraryApi.PrepareDeepDelete(item, scope);
+                if (mountPaths.Count > 0) PendingNotification.Capture(__instance.InternalId, mountPaths, user);
+            }
+            catch (Exception e)
+            {
+                Plugin.Instance.Logger.Error("EnhanceNotificationSystem - prepare delete notification failed: " + e.Message);
+                if (Plugin.Instance.DebugMode) Plugin.Instance.Logger.Debug(e.StackTrace);
             }
         }
 
@@ -188,17 +234,28 @@ namespace StrmAssistant.Mod
             return !dryRun && exception is null && state != null && state.Count > 0;
         }
 
-        [HarmonyFinalizer]
-        private static void DeleteItemFinalizer(Exception __exception, BaseItem item, Dictionary<string, bool?> __state)
+        private static void OnItemRemoved(object sender, ItemChangeEventArgs e)
         {
-            if (ShouldNotifyDelete(__exception, __state, DryRunMode.Enabled) && DeleteByUser.Value != null)
+            try
             {
-                var user = DeleteByUser.Value;
+                var item = e?.Item;
+                if (item == null) return;
 
-                Task.Run(() =>
-                        Plugin.NotificationApi.DeepDeleteSendNotification(item, user,
-                            new HashSet<string>(__state.Keys)))
-                    .ConfigureAwait(false);
+                if (!PendingNotification.TryTake(item.InternalId, out var entry)) return;
+
+                var user = entry.Payload as User;
+                if (user == null) return;
+
+                if (!ShouldNotifyDelete(null, entry.MountPaths, DryRunMode.Enabled)) return;
+
+                BackgroundTaskRunner.Run("DeepDelete.Notify", () =>
+                    Plugin.NotificationApi.DeepDeleteSendNotification(item, user,
+                        new HashSet<string>(entry.MountPaths.Keys)));
+            }
+            catch (Exception ex)
+            {
+                Plugin.Instance.Logger.Error("EnhanceNotificationSystem - delete notification failed: " + ex.Message);
+                if (Plugin.Instance.DebugMode) Plugin.Instance.Logger.Debug(ex.StackTrace);
             }
         }
     }
