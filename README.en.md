@@ -67,7 +67,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 - Fixes STRM intro/credits detection, marker protection, multi-source JSON restore, and cancellation propagation
 - Regroups settings and narrows community-rating and Emby 4.11 visibility by source and server version
 - Removes page subtitles and idle empty result boxes, hides the legacy fingerprint task on 4.11, and aligns task names with episode-level refresh
-- Basic ARM64 NAS acceptance is based on 4.0.1.2: module initialization, health check, and ffprobe self-check passed; the 4.0.1.7 DLL hash and full feature parity remain unverified
+- Basic ARM64 NAS acceptance is based on 4.0.1.2: module initialization, health check, and ffprobe self-check passed; the 4.0.1.8 DLL hash and full feature parity remain unverified
 
 ✅ **Intro/credits clearing and movie coverage (4.0.1.2)**
 - The Clear Intro & Credits Markers action no longer depends on Enable Playback Detection; online scraping or fingerprint detection alone is enough
@@ -358,8 +358,9 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 | Emby Version | Status | Notes |
 |---|---|---|
-| 4.11.0.19 | ✅ Tested | Core capabilities restored; batch DTO, native summary injection, ExclusiveExtract process-level blocking, and other limits are documented |
-| 4.10.2.0 | ✅ Tested | Current regression baseline |
+| 4.11.0.24 | ✅ Tested | Current target; deep delete and delete notifications restored, batch DTO, native summary injection and ExclusiveExtract process-level blocking remain limited |
+| 4.11.0.21 | ✅ Legacy baseline | Previously tested; not revalidated in this round |
+| 4.10.3.0 | ✅ Tested | Current regression baseline |
 | 4.10.1.x | ✅ Legacy baseline | Previously tested; not revalidated in this round |
 | 4.10.0.x | ✅ Legacy baseline | Previously tested; not revalidated in this round |
 | 4.9.1.x | ⚠️ Legacy path retained | Not revalidated in this round; full feature parity is not claimed |
@@ -367,8 +368,8 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 | Architecture | Status | Notes |
 |---|---|---|
-| x86-64 / x64 | ✅ Tested in this round | 4.10.2.0 and 4.11.0.19 |
-| ARM64 / aarch64 | 🟡 4.0.1.2 basic acceptance passed | 43 modules initialized, Healthy, ffprobe self-check passed; the 4.0.1.7 DLL hash and full feature parity remain unverified |
+| x86-64 / x64 | ✅ Tested in this round | 4.10.3.0 and 4.11.0.24 |
+| ARM64 / aarch64 | 🟡 4.0.1.2 basic acceptance passed | 43 modules initialized, Healthy, ffprobe self-check passed; the 4.0.1.8 DLL hash and full feature parity remain unverified |
 
 ### Emby 4.11 capability boundaries
 

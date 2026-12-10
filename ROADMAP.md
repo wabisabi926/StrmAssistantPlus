@@ -4,6 +4,17 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
+## ✅ 4.0.1.8 已发布（2026-12-10）
+
+- 打 tag `v4.0.1.8`，Build Plugin [`48494146387`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/48494146387) 与 Test [`48494022776`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/48494022776) 均成功。
+- Release [`StrmAssistantPlus v4.0.1.8`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.1.8) 已发布，资产 `StrmAssistantPlus_v4.0.1.8.dll`（8,413,696 B，SHA-256 `406135d1627b34933ca944a7cdfcce6484ef75cc51d0df5a13e0d1066fbb1ab7`），FileVersion 与 ProductVersion 均为 4.0.1.8。
+- 本地候选 `8,413,184 B` / `c36590f4…`（CI 构建环境差异，与 4.0.1.6、4.0.1.7 情况一致）；两端版本元数据均为 4.0.1.8。
+- 对外声明 Emby 4.11.0.24。4.11 实机 `Total 47 / Supported 46 / Running 37 / Failed 0`，唯一 unsupported 为 `FingerprintApi`（4.11 用原生 `MarkerDetector` 取代 `AudioFingerprintManager`，且该选项关闭）；4.10.3.0 为 `47 / 47 / 37`，运行数两版持平。
+- 修复 4.11.0.24 深度删除：该版本 `LibraryManager` 私有成员名被混淆成不可见 Unicode 控制符，MonoMod 按名字解析成员引用返回 null，整个类无法 Harmony 补丁；改为钩未混淆的 `BaseItem.GetDeletePaths`（BaseItem / MusicAlbum / MusicArtist 三处）+ `ILibraryManager.ItemRemoved` 决定时机，删除通知一并迁移。
+- 代码提交：`8115f4a`（测试实例目录、部署路径、适配基线）、`23e0a45`（深删改钩 + 队列与测试）、`260053a`（版本与文案）。
+- 全量 **931/931** 测试通过，Release 构建 0 警告 0 错误；4.11 实机深删端到端验证通过（符号链接条目删除后目标文件连带删除）。
+- 待用户配合：ARM64 NAS 实机 DLL 哈希核对。
+
 ## ✅ 4.0.1.7 已发布（2026-12-01）
 
 - 用户确认后打 tag `v4.0.1.7`，Build Plugin [`46576446436`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46576446436) 成功（Test [`46573500026`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/46573500026) 亦成功）。
