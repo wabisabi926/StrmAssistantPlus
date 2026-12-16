@@ -47,6 +47,14 @@ namespace StrmAssistant.Common
         private readonly bool _fallbackApproach;
         private readonly MethodInfo _getStaticMediaSources;
 
+        // 4.11 的 MediaSourceManager 被重新混淆后，Harmony ReversePatch 会因解析成员引用失败而抛
+        // "Unexpected null ... ldfld ILibraryManager"；改用一次性绑定的强类型委托直接调用同一方法，
+        // 既保留最优调用性能，也不依赖混淆后的成员名。4.10 及更早版本仍走原有 ReversePatch 路径。
+        private delegate List<MediaSourceInfo> GetStaticMediaSourcesDelegate(BaseItem item,
+            bool enablePathSubstitution, bool fillChapters, DeviceProfile deviceProfile, User user);
+
+        private GetStaticMediaSourcesDelegate _getStaticMediaSourcesDirect;
+
         internal class MediaSourceWithChapters
         {
             public MediaSourceInfo MediaSourceInfo { get; set; }
@@ -177,15 +185,51 @@ namespace StrmAssistant.Common
                     PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
                     _logger.Info($"{nameof(MediaInfoApi)} - Public API fallback enabled (feature works normally)");
                 }
+                else if (EmbyVersionAdapter.Instance.IsVersionAtLeast(EmbyApiVersion.V4_11))
+                {
+                    // 4.11：混淆后的成员名导致 ReversePatch 复制 IL 时按名解析失败（Unexpected null），
+                    // 直接缓存一个绑定到目标实例的强类型委托，调用开销与 ReversePatch 同级，
+                    // 且不再依赖混淆符号。创建失败时再退回 Reflection/公共 API。
+                    try
+                    {
+                        _getStaticMediaSourcesDirect =
+                            (GetStaticMediaSourcesDelegate)_getStaticMediaSources.CreateDelegate(
+                                typeof(GetStaticMediaSourcesDelegate), mediaSourceManager);
+
+                        if (_getStaticMediaSourcesDirect != null)
+                        {
+                            PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
+                            _logger.Info($"{nameof(MediaInfoApi)} - Cached strongly-typed delegate active (performance: optimal, obfuscation-independent)");
+                            EmbyVersionAdapter.Instance.LogCompatibilityInfo(
+                                nameof(MediaInfoApi),
+                                true,
+                                "Strongly-typed delegate to GetStaticMediaSources - optimal performance without Harmony IL copy");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _getStaticMediaSourcesDirect = null;
+                        _logger.Warn($"{nameof(MediaInfoApi)} - Cached delegate unavailable: {ex.Message}");
+                    }
+
+                    if (_getStaticMediaSourcesDirect == null)
+                    {
+                        PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
+                        _logger.Info($"{nameof(MediaInfoApi)} - Using optimized Reflection (performance: excellent)");
+                        EmbyVersionAdapter.Instance.LogCompatibilityInfo(
+                            nameof(MediaInfoApi),
+                            true,
+                            "Reflection fallback when strongly-typed delegate is unavailable");
+                    }
+                }
                 else if (Plugin.Instance.IsModSupported)
                 {
-                    // 尝试ReversePatch，但即使失败也不会影响功能
+                    // 4.10 及更早版本：保持原有 ReversePatch 路径
                     var reversePatchSuccess = PatchManager.ReversePatch(PatchTracker, _getStaticMediaSources,
                         nameof(GetStaticMediaSourcesStub), suppressWarnings: false);
-                    
+
                     if (!reversePatchSuccess && PatchTracker.FallbackPatchApproach == PatchApproach.Reflection)
                     {
-                        // ReversePatch失败但可以使用Reflection，这是完全正常的
                         _logger.Info($"{nameof(MediaInfoApi)} - Using optimized Reflection (performance: excellent)");
                         EmbyVersionAdapter.Instance.LogCompatibilityInfo(
                             nameof(MediaInfoApi),
@@ -256,6 +300,21 @@ namespace StrmAssistant.Common
         {
             using (PerformanceMonitor.Instance?.Measure("MediaInfoApi.GetStaticMediaSources"))
             {
+                // 4.11 的缓存委托：参数顺序与原 5 参方法一致（item, enablePathSubstitution, fillChapters, profile, user）
+                if (_getStaticMediaSourcesDirect != null)
+                {
+                    try
+                    {
+                        return _getStaticMediaSourcesDirect(item, enableAlternateMediaSources, false, null, null);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Error($"Cached delegate invocation failed: {ex.Message}");
+                        _getStaticMediaSourcesDirect = null;
+                        return GetStaticMediaSourcesByApi(item, enableAlternateMediaSources, libraryOptions);
+                    }
+                }
+
                 switch (PatchTracker.FallbackPatchApproach)
                 {
                     case PatchApproach.Harmony:
