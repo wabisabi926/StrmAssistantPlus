@@ -52,16 +52,9 @@ namespace StrmAssistant.Options.View
                 {
                     try
                     {
-                        // 豆瓣：条目分优先、IMDb API 兜底；带频控 + 熔断，不支持演练模式。
+                        // 豆瓣：条目分优先、IMDb 快照/轻量接口兜底；带频控 + 熔断。
                         if (source == CommunityRatingSourceOption.Douban)
                         {
-                            if (DryRunMode.Enabled)
-                            {
-                                Plugin.Instance.Logger.Info(
-                                    "CommunityRating - Douban source does not support dry-run; disable Dry Run and run again");
-                                return;
-                            }
-
                             var doubanReport = await Plugin.DoubanAssist
                                 .UnifyRatingsAsync(null, CancellationToken.None).ConfigureAwait(false);
                             Plugin.Instance.Logger.Info(doubanReport.BuildSummary());
@@ -71,9 +64,8 @@ namespace StrmAssistant.Options.View
                             return;
                         }
 
-                        var apply = !DryRunMode.Enabled;
                         var report = await Plugin.RatingUnifier
-                            .UnifyAllAsync(apply, null, CancellationToken.None).ConfigureAwait(false);
+                            .UnifyAllAsync(null, CancellationToken.None).ConfigureAwait(false);
 
                         Plugin.Instance.Logger.Info(report.BuildSummary());
                         Plugin.NotificationApi?.SendMessageToAdmins(

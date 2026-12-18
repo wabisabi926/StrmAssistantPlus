@@ -614,7 +614,7 @@
     <value>統一社群評分</value>
   </data>
   <data name="UnifyCommunityRatingTask_Description_Unify_CommunityRating_to_the_configured_source" xml:space="preserve">
-    <value>依所選來源統一全庫電影與劇集的社群評分。TMDb/IMDb 走社群評分服務並支援演練；豆瓣走豆瓣條目快取 → IMDb 快照 → 輕量介面，處理全庫且不受回看期限制，不支援演練。預設不設定觸發器。</value>
+    <value>依所選來源統一全庫電影與劇集的社群評分。TMDb/IMDb 由社群評分服務取分；豆瓣走豆瓣條目快取 → IMDb 快照 → 輕量介面，處理全庫且不受回看期限制。預設不設定觸發器。</value>
   </data>
   <data name="MetadataEnhanceOptions_Group_DoubanAssist" xml:space="preserve">
     <value>豆瓣</value>
@@ -1700,7 +1700,7 @@
     <value>演練模式</value>
   </data>
   <data name="ExperienceEnhanceOptions_DryRun_Description" xml:space="preserve">
-    <value>清除片頭片尾標記、清理媒體資訊、刪除版本等破壞性操作僅記錄日誌，不寫庫、不刪檔案。預設關閉。</value>
+    <value>清除片頭片尾標記、清理媒體資訊、刪除版本等破壞性操作僅記錄日誌，不寫庫、不刪檔案。社群評分統一等可重跑的中繼資料覆蓋不受此開關影響。預設關閉。</value>
   </data>
   <data name="ExperienceEnhanceOptions_Group_Notification" xml:space="preserve">
     <value>通知</value>
@@ -2103,9 +2103,6 @@
   </data>
   <data name="CommunityRating_Notify_Apply" xml:space="preserve">
     <value>社群評分統一完成：來源 {0}，共 {1} 項；更新 {2}，無變化 {3}，清空 {4}，已鎖定 {5}，無 ID {6}，無評分 {7}，票數不足 {8}，失敗 {9}。</value>
-  </data>
-  <data name="CommunityRating_Notify_DryRun" xml:space="preserve">
-    <value>社群評分演練完成（未寫入）：來源 {0}，共 {1} 項；將更新 {2}，無變化 {3}，清空 {4}，已鎖定 {5}，無 ID {6}，無評分 {7}，票數不足 {8}，失敗 {9}。</value>
   </data>
   <data name="DoubanUnify_Notify_Summary" xml:space="preserve">
     <value>豆瓣評分統一完成：共 {0} 項；更新 {1}，無變化 {2}，清空 {3}，已鎖定 {4}，無 ID {5}，無評分 {6}，失敗 {7}。</value>

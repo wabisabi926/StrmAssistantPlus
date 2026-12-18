@@ -7,7 +7,7 @@ using System.ComponentModel;
 namespace StrmAssistant.Options
 {
     /// <summary>
-    /// 体验增强 · 安全分组：演练模式只记录将要执行的操作，不写库、不删文件。
+    /// 体验增强 · 安全分组：演练模式只拦截破坏性操作；可重跑的元数据覆盖（如社区评分统一）不受影响。
     /// </summary>
     public class SafetyOptions : EditableOptionsBase
     {

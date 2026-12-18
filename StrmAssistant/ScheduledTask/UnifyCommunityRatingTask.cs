@@ -15,8 +15,8 @@ namespace StrmAssistant.ScheduledTask
     /// 这是社区评分的唯一写入口；豆瓣虽共用入口，但取分走豆瓣缓存/快照/轻量接口，不共用
     /// CommunityRatingService 的 TMDB / IMDb 取分路径。
     ///
-    /// 默认不自动触发，由管理员在计划任务页手动运行。开启「体验增强 → 安全 → 演练模式」时
-    /// 只统计差异、不写库（仅 TMDB / IMDb），豆瓣来源不支持演练。
+    /// 评分覆盖可重跑，不受演练模式影响；演练只拦截破坏性操作。
+    /// 默认不自动触发，由管理员在计划任务页手动运行。
     /// </summary>
     public class UnifyCommunityRatingTask : IScheduledTask
     {
@@ -41,17 +41,9 @@ namespace StrmAssistant.ScheduledTask
             var logger = Plugin.Instance.Logger;
             var options = CommunityRatingService.GetOptions();
 
-            // 豆瓣来源：优先豆瓣条目分，缺失时回退 IMDb API；带 2 秒频控 + 熔断，不适用演练模式。
+            // 豆瓣来源：优先豆瓣条目分，缺失时回退 IMDb 快照/轻量接口；带频控与熔断。
             if (options?.ParsedSource == CommunityRatingSourceOption.Douban)
             {
-                if (DryRunMode.Enabled)
-                {
-                    logger.Info(
-                        "CommunityRating - Douban source does not support dry-run; disable Dry Run and run again");
-                    progress?.Report(100);
-                    return;
-                }
-
                 logger.Info("CommunityRating - Task Execute (source=Douban, subject first, IMDb fallback)");
                 var doubanReport = await Plugin.DoubanAssist
                     .UnifyRatingsAsync(progress, cancellationToken).ConfigureAwait(false);
@@ -63,12 +55,10 @@ namespace StrmAssistant.ScheduledTask
                 return;
             }
 
-            var apply = !DryRunMode.Enabled;
-
-            logger.Info($"CommunityRating - Task Execute ({(apply ? "apply" : "dry-run")})");
+            logger.Info("CommunityRating - Task Execute (apply)");
 
             var report = await Plugin.RatingUnifier
-                .UnifyAllAsync(apply, progress, cancellationToken).ConfigureAwait(false);
+                .UnifyAllAsync(progress, cancellationToken).ConfigureAwait(false);
 
             logger.Info(report.BuildSummary());
 
@@ -82,12 +72,6 @@ namespace StrmAssistant.ScheduledTask
                 logger.Info("CommunityRating - nothing to do (source not TMDB/IMDb, or no items)");
                 progress.Report(100);
                 return;
-            }
-
-            if (!apply)
-            {
-                logger.Info(
-                    "CommunityRating - dry-run completed, no data written. Disable Dry Run and run again to apply.");
             }
 
             Plugin.NotificationApi?.SendMessageToAdmins(

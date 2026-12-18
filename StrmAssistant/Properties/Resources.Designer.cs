@@ -5964,15 +5964,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string CommunityRating_Notify_DryRun {
-            get {
-                return ResourceManager.GetString("CommunityRating_Notify_DryRun", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string DoubanUnify_Notify_Summary {
             get {
                 return ResourceManager.GetString("DoubanUnify_Notify_Summary", resourceCulture);

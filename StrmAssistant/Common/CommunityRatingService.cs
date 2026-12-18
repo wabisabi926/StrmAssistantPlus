@@ -137,8 +137,8 @@ namespace StrmAssistant.Common
             }
         }
 
-        /// <summary>按当前配置扫描全部电影与剧集。apply=false 时只统计，不写库。</summary>
-        public async Task<CommunityRatingUnifyReport> UnifyAllAsync(bool apply, IProgress<double> progress,
+        /// <summary>按当前配置扫描全部电影与剧集并写回。评分覆盖可重跑，不受演练模式影响。</summary>
+        public async Task<CommunityRatingUnifyReport> UnifyAllAsync(IProgress<double> progress,
             CancellationToken cancellationToken)
         {
             var root = GetRootOptions();
@@ -146,7 +146,7 @@ namespace StrmAssistant.Common
             var report = new CommunityRatingUnifyReport
             {
                 Source = options?.ParsedSource ?? CommunityRatingSourceOption.None,
-                Applied = apply
+                Applied = true
             };
 
             if (options == null || !options.IsUnificationEnabled)
@@ -180,13 +180,13 @@ namespace StrmAssistant.Common
 
             report.Total = items.Length;
             Logger?.Info(
-                $"CommunityRating - {(apply ? "apply" : "dry-run")} source={options.ParsedSource} items={items.Length} minVotes={options.CommunityRatingMinVotes}");
+                $"CommunityRating - apply source={options.ParsedSource} items={items.Length} minVotes={options.CommunityRatingMinVotes}");
 
-            return await UnifyAsync(items, apply, progress, cancellationToken).ConfigureAwait(false);
+            return await UnifyAsync(items, progress, cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>对给定条目批量统一评分。</summary>
-        public async Task<CommunityRatingUnifyReport> UnifyAsync(IReadOnlyList<BaseItem> items, bool apply,
+        public async Task<CommunityRatingUnifyReport> UnifyAsync(IReadOnlyList<BaseItem> items,
             IProgress<double> progress, CancellationToken cancellationToken)
         {
             var root = GetRootOptions();
@@ -194,7 +194,7 @@ namespace StrmAssistant.Common
             var report = new CommunityRatingUnifyReport
             {
                 Source = options?.ParsedSource ?? CommunityRatingSourceOption.None,
-                Applied = apply,
+                Applied = true,
                 Total = items?.Count ?? 0
             };
 
@@ -219,7 +219,7 @@ namespace StrmAssistant.Common
 
                 try
                 {
-                    var outcome = await UnifyItemCoreAsync(item, options, apply, cancellationToken)
+                    var outcome = await UnifyItemCoreAsync(item, options, cancellationToken)
                         .ConfigureAwait(false);
                     report.Record(outcome, item);
                 }
@@ -250,7 +250,7 @@ namespace StrmAssistant.Common
 
             try
             {
-                var outcome = await UnifyItemCoreAsync(item, options, true, cancellationToken)
+                var outcome = await UnifyItemCoreAsync(item, options, cancellationToken)
                     .ConfigureAwait(false);
                 return outcome == CommunityRatingUnifyOutcome.Updated ||
                        outcome == CommunityRatingUnifyOutcome.Cleared;
@@ -267,7 +267,7 @@ namespace StrmAssistant.Common
         }
 
         private async Task<CommunityRatingUnifyOutcome> UnifyItemCoreAsync(BaseItem item,
-            CommunityRatingOptions options, bool apply, CancellationToken cancellationToken)
+            CommunityRatingOptions options, CancellationToken cancellationToken)
         {
             if (item == null || item.IsVirtualItem) return CommunityRatingUnifyOutcome.NoId;
 
@@ -284,12 +284,10 @@ namespace StrmAssistant.Common
                 case LookupStatus.NotFound:
                 case LookupStatus.NoRating:
                     if (!options.CommunityRatingClearWhenMissing) return CommunityRatingUnifyOutcome.NoRating;
-                    return apply ? ClearRating(item) : CommunityRatingUnifyOutcome.Cleared;
+                    return ClearRating(item);
                 case LookupStatus.LowVotes:
                     return CommunityRatingUnifyOutcome.LowVotes;
             }
-
-            if (!apply) return CommunityRatingUnifyOutcome.Updated;
 
             return ApplyRating(item, lookup, options.ParsedSource);
         }
@@ -937,15 +935,14 @@ namespace StrmAssistant.Common
         {
             return string.Format(
                 "CommunityRating - {0} source={1} total={2} {3}={4} same={5} cleared={6} locked={7} noId={8} noRating={9} lowVotes={10} failed={11}",
-                Applied ? "apply" : "dry-run", Source, Total, Applied ? "updated" : "wouldUpdate", Updated,
+                "apply", Source, Total, "updated", Updated,
                 Same, Cleared, Locked, NoId, NoRating, LowVotes, Failed);
         }
 
         public string BuildUserSummary()
         {
-            var format = Applied
-                ? Resources.ResourceManager.GetString("CommunityRating_Notify_Apply", CultureInfo.CurrentUICulture)
-                : Resources.ResourceManager.GetString("CommunityRating_Notify_DryRun", CultureInfo.CurrentUICulture);
+            var format = Resources.ResourceManager.GetString(
+                "CommunityRating_Notify_Apply", CultureInfo.CurrentUICulture);
 
             return string.Format(format ?? string.Empty,
                 Source, Total, Updated, Same, Cleared, Locked, NoId, NoRating, LowVotes, Failed);

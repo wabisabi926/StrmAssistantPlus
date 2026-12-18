@@ -38,6 +38,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 - "Sync Rating Data" keeps its name; its description now states that it fills Douban IDs, subject cache and selected auxiliary fields, and only writes CommunityRating when its source is Douban
 - "Unify Community Rating" is the single writer of CommunityRating: TMDb/IMDb use the community rating service; Douban uses subject cache, IMDb snapshot, then a lightweight lookup, and does not support dry-run
 - Both settings groups now explain that Douban switches share one match/cache/throttle pass, and that MdbList critic ratings use MdbList without triggering Douban requests
+- Dry Run now only guards destructive operations; community rating unification is unaffected and Douban no longer has a dry-run exception
 
 ✅ **Emby 4.11.0.24 deep delete fix and multi-source ratings (4.0.1.8)**
 - Deep delete works again on Emby 4.11.0.24: files behind strm and symlinks are removed together, and delete notifications are restored

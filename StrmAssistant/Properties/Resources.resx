@@ -692,7 +692,7 @@
     <value>Unify Community Rating</value>
   </data>
   <data name="UnifyCommunityRatingTask_Description_Unify_CommunityRating_to_the_configured_source" xml:space="preserve">
-    <value>Unify CommunityRating for all movies and series. TMDb and IMDb use the community rating service and support dry-run; Douban uses subject cache, IMDb snapshot, then a lightweight lookup, processes the full library regardless of lookback, and does not support dry-run. No trigger is configured by default.</value>
+    <value>Unify CommunityRating for all movies and series. TMDb and IMDb use the community rating service; Douban uses subject cache, IMDb snapshot, then a lightweight lookup, and processes the full library regardless of lookback. No trigger is configured by default.</value>
   </data>
   <data name="MetadataEnhanceOptions_Group_DoubanAssist" xml:space="preserve">
     <value>Douban</value>
@@ -1778,7 +1778,7 @@
     <value>Dry Run</value>
   </data>
   <data name="ExperienceEnhanceOptions_DryRun_Description" xml:space="preserve">
-    <value>Destructive operations such as clearing intro/credits markers, clearing media info, or deleting versions only write logs; nothing is saved or deleted. Default is off.</value>
+    <value>Destructive operations such as clearing intro/credits markers, clearing media info, or deleting versions only write logs; nothing is saved or deleted. Re-runnable metadata overwrites such as community rating unification are not affected. Default is off.</value>
   </data>
   <data name="ExperienceEnhanceOptions_Group_Notification" xml:space="preserve">
     <value>Notification</value>
@@ -2181,9 +2181,6 @@
   </data>
   <data name="CommunityRating_Notify_Apply" xml:space="preserve">
     <value>Community rating unification completed: source {0}, {1} items; updated {2}, unchanged {3}, cleared {4}, locked {5}, no ID {6}, no rating {7}, low votes {8}, failed {9}.</value>
-  </data>
-  <data name="CommunityRating_Notify_DryRun" xml:space="preserve">
-    <value>Community rating dry run completed (nothing written): source {0}, {1} items; would update {2}, unchanged {3}, cleared {4}, locked {5}, no ID {6}, no rating {7}, low votes {8}, failed {9}.</value>
   </data>
   <data name="DoubanUnify_Notify_Summary" xml:space="preserve">
     <value>Douban rating unification completed: {0} items; updated {1}, unchanged {2}, cleared {3}, locked {4}, no ID {5}, no rating {6}, failed {7}.</value>

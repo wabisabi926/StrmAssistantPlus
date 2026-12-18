@@ -8,6 +8,7 @@
 
 - **MediaInfoApi / Emby 4.11**：4.11.0.26 上 `GetStaticMediaSources` 的 Harmony ReversePatch 因混淆成员名随机化，MonoMod 解析失败并自动回退 Reflection（功能正常但性能从 optimal 降到 excellent）。4.11 改为启动时一次性 `CreateDelegate` 缓存强类型委托直接调用 5 参方法，恢复 optimal 性能路径且不再依赖混淆后的成员名；4.10 及更早版本继续走原 ReversePatch 路径。
 - **适配基线**：`Plugin.AdvertisedEmbyVersion` 从 4.11.0.24 同步到 4.11.0.26，About 页「Emby 适配基线」与实测记录一致；插件版本号未变。
+- **演练模式收窄**：社区评分统一不再受演练开关影响，始终写回；演练继续只拦截破坏性操作（深度删除、清标记、清媒体信息等）。豆瓣来源不再有「不支持演练」的例外。
 
 ✅ 验证
 
