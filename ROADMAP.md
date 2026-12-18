@@ -4,7 +4,18 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
-> 4.0.1.9 已把适配基线同步到 **Emby 4.11.0.26**，见 `CHANGELOG.md` 顶部 4.0.1.9 段；下方 4.0.1.8 段保留当时发布记录，不改写历史。
+> 4.0.1.9 已把适配基线同步到 **Emby 4.11.0.26**，见 `CHANGELOG.md` 顶部 4.0.1.9 段；下方各版本段保留当时发布记录，不改写历史。
+
+## ✅ 4.0.1.9 已发布（2026-12-18）
+
+- 用户确认版本号后打 tag `v4.0.1.9`，Build Plugin [`50225483669`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/50225483669) 与 Test [`50225436466`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/50225436466) 均成功；CI 校验 `v4.0.1.9 == v + csproj Version`。
+- Release [`StrmAssistantPlus v4.0.1.9`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.1.9) 已发布，资产 `StrmAssistantPlus_v4.0.1.9.dll`（8,416,256 B，SHA-256 `17c2eae727e67f9feba27937d440356fe6b281dda450c4a86b869d491664042e`），FileVersion 与 ProductVersion 均为 4.0.1.9。
+- 本地候选同为 8,416,256 B / SHA-256 `e090027f3e7ab28bded1a4d0091a51f493b93d5ae4de59e47026b53093d703c1`（CI 构建环境差异，与 4.0.1.6 / 4.0.1.7 / 4.0.1.8 情况一致）；两端版本元数据一致。
+- 适配基线 Emby 4.11.0.26：4.11 的 `MediaInfoApi` 改用启动时缓存的强类型委托，`ReversePatch Failed = 0`，性能路径恢复 optimal；4.10 及更早版本保留原 ReversePatch 路径。
+- 演练模式收窄：社区评分统一始终写回，演练只拦截破坏性操作；「同步评分数据」任务名与 Task Key 不变，只补描述与设置页说明。
+- 全量 **940/940** 测试通过，Release 构建 0 警告 0 错误；主实例 4.11.0.26 冒烟 Health `Total 47 / Healthy 37 / Failed 0`，中文/拼音/TMDb 精确搜索、标记保护与 MultiVersion 正常。
+- 代码提交：`4786cca`（发布记录对齐）、`a4254d7`（MediaInfoApi 委托）、`ebce852`（基线与文案）、`daf793e`（演练收窄）、`b40796f`（版本准备）。
+- 待用户配合：ARM64 NAS 实机 DLL 哈希与完整功能一致性核对，4.0.1.9 未做 ARM64 实机复验。
 
 ## ✅ 4.0.1.8 已发布（2026-12-10）
 
