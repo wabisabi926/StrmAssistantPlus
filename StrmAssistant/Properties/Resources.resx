@@ -652,6 +652,9 @@
   <data name="MetadataEnhanceOptions_CommunityRatingSource_Description" xml:space="preserve">
     <value>Unify CommunityRating using the selected source. The plugin writes the selected TMDb or IMDb rating; Douban uses its own rating workflow. Default: Do not interfere.</value>
   </data>
+  <data name="MetadataEnhanceOptions_CommunityRatingWorkflowNote" xml:space="preserve">
+    <value>The selected source is the only writer of CommunityRating. Douban uses different lookup rules but shares this entry point. Run 'Sync Rating Data' first to fill IDs and cache, then 'Unify Community Rating'.</value>
+  </data>
   <data name="CommunityRatingSourceOption_None_Do_Not_Interfere" xml:space="preserve">
     <value>Do not interfere (keep as is)</value>
   </data>
@@ -689,10 +692,13 @@
     <value>Unify Community Rating</value>
   </data>
   <data name="UnifyCommunityRatingTask_Description_Unify_CommunityRating_to_the_configured_source" xml:space="preserve">
-    <value>Unify community ratings for all movies and series using the selected source. The Douban source processes the entire library and ignores the rating lookback period. No trigger is configured by default.</value>
+    <value>Unify CommunityRating for all movies and series. TMDb and IMDb use the community rating service and support dry-run; Douban uses subject cache, IMDb snapshot, then a lightweight lookup, processes the full library regardless of lookback, and does not support dry-run. No trigger is configured by default.</value>
   </data>
   <data name="MetadataEnhanceOptions_Group_DoubanAssist" xml:space="preserve">
     <value>Douban</value>
+  </data>
+  <data name="MetadataEnhanceOptions_DoubanAssistWorkflowNote" xml:space="preserve">
+    <value>Each capability is an independent switch, but they share one subject match, cache, and throttle. MdbList critic ratings use MdbList and do not trigger Douban requests.</value>
   </data>
   <data name="MetadataEnhanceOptions_Group_EpisodeGroup" xml:space="preserve">
     <value>Episode Group</value>
@@ -1655,7 +1661,7 @@
     <value>Sync Rating Data</value>
   </data>
   <data name="BuildDoubanCacheTask_Description_Pre_fetches_Douban_subject_data_for_movies_and_series_into_the_local_cache__Cached_items_are_skipped" xml:space="preserve">
-    <value>Sync Douban IDs, subject data, and ratings for movies, series, and seasons; write selected ProviderIds ratings (MdbList) and configured metadata. Update the community rating when Douban is its source.</value>
+    <value>Sync Douban IDs, subject data, and selected rating outputs for movies, series, and seasons; write the rating badge, DoubanRating, overview, cast, poster, and MdbList ratings as configured. Updates CommunityRating only when its source is Douban; leaves it untouched for other sources. No trigger is configured by default.</value>
   </data>
   <data name="RefreshEpisodeTask_Name_Refresh_Episode" xml:space="preserve">
     <value>Refresh Episode Metadata</value>

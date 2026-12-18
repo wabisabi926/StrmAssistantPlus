@@ -10,8 +10,10 @@ using System.Threading.Tasks;
 namespace StrmAssistant.ScheduledTask
 {
     /// <summary>
-    /// 同步社区评分：按「元数据增强 → 社区评分 → 来源」把全库电影与剧集的
+    /// 统一社区评分：按「元数据增强 → 社区评分 → 来源」把全库电影与剧集的
     /// <c>CommunityRating</c> 写成同一个来源（TMDB / IMDb / 豆瓣）。
+    /// 这是社区评分的唯一写入口；豆瓣虽共用入口，但取分走豆瓣缓存/快照/轻量接口，不共用
+    /// CommunityRatingService 的 TMDB / IMDb 取分路径。
     ///
     /// 默认不自动触发，由管理员在计划任务页手动运行。开启「体验增强 → 安全 → 演练模式」时
     /// 只统计差异、不写库（仅 TMDB / IMDb），豆瓣来源不支持演练。

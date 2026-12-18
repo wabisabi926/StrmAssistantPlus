@@ -21,6 +21,9 @@ namespace StrmAssistant.Options
         [DisplayNameL("MetadataEnhanceOptions_Group_DoubanAssist", typeof(Resources))]
         public override string EditorTitle => Resources.MetadataEnhanceOptions_Group_DoubanAssist;
 
+        [DisplayName("")]
+        public LabelItem WorkflowNote => new LabelItem(Resources.MetadataEnhanceOptions_DoubanAssistWorkflowNote);
+
         [DisplayNameL("MetadataEnhanceOptions_DoubanFetchRating_Fetch_Douban_Rating", typeof(Resources))]
         [DescriptionL("MetadataEnhanceOptions_DoubanFetchRating_Description", typeof(Resources))]
         [Required]

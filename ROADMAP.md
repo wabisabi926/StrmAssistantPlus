@@ -4,6 +4,8 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
+> 未发布改动已把适配基线同步到 **Emby 4.11.0.26**，见 `CHANGELOG.md` 顶部 Unreleased 段；下方 4.0.1.8 段保留当时发布记录，不改写历史。
+
 ## ✅ 4.0.1.8 已发布（2026-12-10）
 
 - 打 tag `v4.0.1.8`，Build Plugin [`48494146387`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/48494146387) 与 Test [`48494022776`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/48494022776) 均成功。

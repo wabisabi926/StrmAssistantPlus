@@ -574,6 +574,9 @@
   <data name="MetadataEnhanceOptions_CommunityRatingSource_Description" xml:space="preserve">
     <value>按所选来源统一 CommunityRating。选择 TMDb 或 IMDb 时由本插件写入，选择豆瓣时由豆瓣评分流程写入。默认不干预。</value>
   </data>
+  <data name="MetadataEnhanceOptions_CommunityRatingWorkflowNote" xml:space="preserve">
+    <value>社区评分来源决定 CommunityRating 的唯一写入口。豆瓣取分规则不同但复用此入口；建议先运行“同步评分数据”补齐豆瓣 ID 与缓存，再运行“统一社区评分”。</value>
+  </data>
   <data name="CommunityRatingSourceOption_None_Do_Not_Interfere" xml:space="preserve">
     <value>不干预（保持现状）</value>
   </data>
@@ -611,10 +614,13 @@
     <value>统一社区评分</value>
   </data>
   <data name="UnifyCommunityRatingTask_Description_Unify_CommunityRating_to_the_configured_source" xml:space="preserve">
-    <value>按所选来源统一全库电影与剧集的社区评分；豆瓣来源处理全库，不受评分回溯期限制。默认不配置触发器。</value>
+    <value>按所选来源统一全库电影与剧集的社区评分。TMDb/IMDb 走社区评分服务并支持演练；豆瓣走豆瓣条目缓存 → IMDb 快照 → 轻量接口，处理全库且不受回看期限制，不支持演练。默认不配置触发器。</value>
   </data>
   <data name="MetadataEnhanceOptions_Group_DoubanAssist" xml:space="preserve">
     <value>豆瓣</value>
+  </data>
+  <data name="MetadataEnhanceOptions_DoubanAssistWorkflowNote" xml:space="preserve">
+    <value>以下能力各自独立勾选，但共用同一次豆瓣条目匹配、缓存与频控；MdbList 影评人评分实际走 MdbList，不触发豆瓣请求。</value>
   </data>
   <data name="MetadataEnhanceOptions_Group_EpisodeGroup" xml:space="preserve">
     <value>剧集组</value>
@@ -1577,7 +1583,7 @@
     <value>同步评分数据</value>
   </data>
   <data name="BuildDoubanCacheTask_Description_Pre_fetches_Douban_subject_data_for_movies_and_series_into_the_local_cache__Cached_items_are_skipped" xml:space="preserve">
-    <value>同步电影、剧集和季的豆瓣 ID、条目数据与评分；按设置写入 ProviderIds 评分（MdbList）与元数据。社区评分来源为豆瓣时同步更新。</value>
+    <value>同步电影、剧集和季的豆瓣 ID、条目数据与勾选的评分输出；按设置写入评分徽章、DoubanRating、简介、演员、海报与 MdbList 评分。仅当社区评分来源为豆瓣时更新 CommunityRating；其他来源不动社区评分。默认不配置触发器。</value>
   </data>
   <data name="RefreshEpisodeTask_Name_Refresh_Episode" xml:space="preserve">
     <value>刷新单集元数据</value>

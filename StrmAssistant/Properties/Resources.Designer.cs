@@ -6366,5 +6366,23 @@ namespace StrmAssistant.Properties {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_CommunityRatingWorkflowNote {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_CommunityRatingWorkflowNote", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string MetadataEnhanceOptions_DoubanAssistWorkflowNote {
+            get {
+                return ResourceManager.GetString("MetadataEnhanceOptions_DoubanAssistWorkflowNote", resourceCulture);
+            }
+        }
+
     }
 }
