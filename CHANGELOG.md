@@ -1,33 +1,33 @@
 # 更新日志 / Changelog
 
-## StrmAssistantPlus 未发布（Unreleased，截至 2026-12-16）
+## StrmAssistantPlus v4.0.1.9（2026-12-18）
 
-> 基于 `v4.0.1.8` 之后的提交：`4786cca`（文档对齐）、`a4254d7`（MediaInfoApi 适配）。**未升版本、未打 tag、未发版**；打包发版时再统一决定版本号与支持声明。
+> 基于 `v4.0.1.8` 之后的提交：`4786cca`（文档对齐）、`a4254d7`（MediaInfoApi 适配）、`ebce852`（适配基线与评分任务文案）、`daf793e`（演练模式收窄）。本版为维护版本，插件版本从 4.0.1.8 提升到 4.0.1.9；Emby 适配基线为 4.11.0.26。
 
 🐛 修复
 
 - **MediaInfoApi / Emby 4.11**：4.11.0.26 上 `GetStaticMediaSources` 的 Harmony ReversePatch 因混淆成员名随机化，MonoMod 解析失败并自动回退 Reflection（功能正常但性能从 optimal 降到 excellent）。4.11 改为启动时一次性 `CreateDelegate` 缓存强类型委托直接调用 5 参方法，恢复 optimal 性能路径且不再依赖混淆后的成员名；4.10 及更早版本继续走原 ReversePatch 路径。
-- **适配基线**：`Plugin.AdvertisedEmbyVersion` 从 4.11.0.24 同步到 4.11.0.26，About 页「Emby 适配基线」与实测记录一致；插件版本号未变。
+- **适配基线**：`Plugin.AdvertisedEmbyVersion` 从 4.11.0.24 同步到 4.11.0.26，About 页「Emby 适配基线」与实测记录一致。
 - **演练模式收窄**：社区评分统一不再受演练开关影响，始终写回；演练继续只拦截破坏性操作（深度删除、清标记、清媒体信息等）。豆瓣来源不再有「不支持演练」的例外。
 
 ✅ 验证
 
-- `StrmAssistant.Tests/MediaInfoApiDelegateTests.cs` 新增 4 条源码契约测试；全量 **935/935** 通过，Release 构建 0 警告。
+- `StrmAssistant.Tests/MediaInfoApiDelegateTests.cs` 新增 4 条源码契约测试，`StrmAssistant.Tests/CommunityRatingDryRunTests.cs` 新增 5 条演练收窄契约测试；全量 **940/940** 通过，Release 构建 0 警告。
 - 主实例从 4.11.0.24 原地升级到 **4.11.0.26-BETA** 后标准冒烟通过：34 patches / Health `Total 47, Healthy 37, Failed 0` / HookSelfTest 无失败项；三种精确搜索、标记保护与 MultiVersion 正常；数据库与插件配置 JSON 哈希无变化。
 - 升级后日志出现 `MediaInfoApi - Cached strongly-typed delegate active (performance: optimal, obfuscation-independent)`，`ReversePatch Failed = 0`。
 - 4.11.0.26 构建上 Health `37 Healthy / 0 Failed`、`EnableDeepDelete=Applied`，中文搜索、标记保护与 MultiVersion 均正常；4.10.3.0 回归实例未在本轮重复验证。
 
 📝 文档与项目事务（非功能变更）
 
-- `README.md` / `README.en.md`：兼容矩阵更新为 4.11.0.26 当前目标、4.11.0.24 旧基线、4.10.3.0 当前回归基线，ARM64 说明对齐 4.0.1.8。
-- 任务文案对齐：`BuildDoubanCacheTask` 显示名保持「同步评分数据 / Sync Rating Data」不变；两条任务描述写清 `CommunityRating` 唯一写入口、豆瓣缓存优先/轻量接口兜底、演练模式限制。设置页新增两段静态说明，解释豆瓣能力共用数据层与 MdbList 实际归属。仅改三语 resx 描述/说明与任务注释，**Task Key、配置路径、触发器和写库行为均不变**。
+- `README.md` / `README.en.md`：兼容矩阵更新为 4.11.0.26 当前目标、4.11.0.24 旧基线、4.10.3.0 当前回归基线；插件版本与发布说明同步到 4.0.1.9。
+- 任务文案对齐：`BuildDoubanCacheTask` 显示名保持「同步评分数据 / Sync Rating Data」不变；两条任务描述写清 `CommunityRating` 唯一写入口、豆瓣缓存优先/轻量接口兜底，以及社区评分统一始终写回。设置页新增两段静态说明，解释豆瓣能力共用数据层与 MdbList 实际归属。仅改三语 resx 描述/说明与任务注释，**Task Key、配置路径、触发器和写库行为均不变**。
 - `ROADMAP.md`：补充 4.0.1.8 发布记录与验证结果。
 - GitHub Support extraction 工单 **#5159343** 已提交，但因 Free 账号无普通人工支持资格被关闭；按你的决定**暂不处理**，仓库继续保持 fork 状态。
 
-⚠️ 待发版确认
+⚠️ 升级说明
 
-- `Plugin.AdvertisedEmbyVersion` 已同步为 `4.11.0.26`，About 页、README/README.en 与实测记录一致；插件版本仍为 4.0.1.8，未升版本、未打 tag、未发版。
-- 本轮无新增/删除插件配置、API 路由或计划任务 Key，前端注入路径不变。
+- 插件版本 4.0.1.9，Emby 适配基线 4.11.0.26；About 页、README/README.en 与实测记录一致。
+- 本轮无新增/删除插件配置、API 路由或计划任务 Key，前端注入路径不变；覆盖 DLL 后重启 Emby 即可。
 
 ## StrmAssistantPlus v4.0.1.8（2026-12-10）
 
