@@ -732,8 +732,8 @@ namespace StrmAssistant.Mod
             report.AppendLine();
             
             var healthyPatches = PatchTrackerList.Where(p => p.IsHealthy).ToList();
-            var failedPatches = PatchTrackerList.Where(p => p.IsSupported && !p.IsHealthy).ToList();
-            var skippedPatches = PatchTrackerList.Where(p => !p.IsFeatureEnabled).ToList();
+            var failedPatches = PatchTrackerList.Where(p => p.IsSupported && !p.IsNotApplicable && !p.IsHealthy).ToList();
+            var skippedPatches = PatchTrackerList.Where(p => !p.IsFeatureEnabled || p.IsNotApplicable).ToList();
 
             report.AppendLine($"Healthy Patches: {healthyPatches.Count}");
             foreach (var patch in healthyPatches.OrderBy(p => p.PatchType.Name))

@@ -74,8 +74,10 @@ namespace StrmAssistant.Common
             if (EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11)
             {
                 // 4.11 由 MarkerDetector 原生完成片头/片尾检测；旧的指纹生成入口不再存在。
-                PatchTracker.MarkUnsupported();
-                _logger.Info("FingerprintApi - disabled on Emby 4.11 (native MarkerDetector pipeline)");
+                // 这是版本设计上的“不适用”，不是缺失或故障：归入 Skipped，不计 Unsupported。
+                PatchTracker.IsFeatureEnabled = false;
+                PatchTracker.MarkNotApplicable("Emby 4.11 native MarkerDetector pipeline");
+                _logger.Info("FingerprintApi - not applicable on Emby 4.11 (native MarkerDetector pipeline)");
                 return;
             }
 

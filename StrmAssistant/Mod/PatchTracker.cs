@@ -74,6 +74,12 @@ namespace StrmAssistant.Mod
         public bool IsFeatureEnabled { get; set; } = true;
 
         /// <summary>
+        /// 当前 Emby 版本上由原生能力替代、设计上不适用（不是目标缺失或故障）。
+        /// 健康汇总时归入 Skipped，不计入 Unsupported / Failed。
+        /// </summary>
+        public bool IsNotApplicable { get; set; }
+
+        /// <summary>
         /// 未解析到的目标（assembly/type/method/signature）。为空表示目标已全部就绪。
         /// </summary>
         public List<string> MissingTargets { get; } = new List<string>();
@@ -155,6 +161,19 @@ namespace StrmAssistant.Mod
             IsSupported = false;
             FallbackPatchApproach = PatchApproach.None;
             Status = PatchStatus.NotSupported;
+        }
+
+        /// <summary>
+        /// 标记为当前 Emby 版本上不适用（由原生能力替代）。与 <see cref="MarkUnsupported"/>
+        /// 的区别：不适用不是缺失或故障，健康汇总归入 Skipped，不计 Unsupported。
+        /// </summary>
+        public void MarkNotApplicable(string reason)
+        {
+            IsNotApplicable = true;
+            IsSupported = false;
+            FallbackPatchApproach = PatchApproach.None;
+            Status = PatchStatus.NotSupported;
+            if (!string.IsNullOrWhiteSpace(reason)) AlternativeReason = reason;
         }
 
         public void MarkFailed(string message)

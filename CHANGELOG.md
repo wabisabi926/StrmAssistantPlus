@@ -9,6 +9,7 @@
 - **中文搜索 / Emby 4.11.0.27**：4.11.0.27 把 `GetJoinCommandText` 从 5 参改成 7 参（在 `string, string, bool` 后追加两个 `bool`，仍返回 `StringBuilder`）。原 `ResolveJoinCommandText` 只覆盖 3/4/5 参变体，找不到目标后整个 `EnhanceChineseSearch` 降级为 `NotSupported`，连带 `CreateConnection` 补丁未挂、数据库 FTS 的 `simple` 分词器未注册，导致**所有搜索接口返回 HTTP 500（`no such tokenizer: simple`）**。
   - 在 `ResolveJoinCommandText` 的变体中补齐 7 参签名；4.11 路径统一用位置参数 postfix（`GetJoinCommandTextPostfix411`，`__0/__1/__result`），与参数个数无关，5/7 参都适用。
   - 新增源码契约测试 `ResolveJoinCommandText_Covers411027SevenParameterVariant`。
+- **诊断语义 / Emby 4.11**：4.11 上 `FingerprintApi` 由原生 `MarkerDetector` 接管、旧指纹入口已不存在，属于版本设计上的“不适用”而非缺失。`PatchTracker` 新增 `MarkNotApplicable` / `IsNotApplicable`，健康汇总把它归入 `Skipped`，不再计入 `Unsupported`；4.11 的 Health 由 `Supported 46 / Unsupported 1` 变为 `Supported 46 / Unsupported 0 / Skipped 10`（4.10 不变）。
 
 ✅ 验证
 

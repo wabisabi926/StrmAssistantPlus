@@ -336,6 +336,44 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
+        public void MarkNotApplicable_CountsAsSkippedInsteadOfUnsupported()
+        {
+            var tracker = CreateTracker();
+            var unsupported = CreateTracker();
+            try
+            {
+                tracker.IsFeatureEnabled = true;
+                tracker.MarkNotApplicable("native replacement");
+
+                Assert.True(tracker.IsNotApplicable);
+                Assert.False(tracker.IsSupported);
+                Assert.Equal(PatchStatus.NotSupported, tracker.Status);
+                Assert.Equal("native replacement", tracker.AlternativeReason);
+                Assert.False(tracker.IsHealthy);
+
+                var summary = BuildSummary(new List<PatchTracker> { tracker });
+                Assert.Equal(1, summary.Total);
+                Assert.Equal(0, summary.Supported);
+                Assert.Equal(0, summary.Unsupported);
+                Assert.Equal(1, summary.Skipped);
+                Assert.Equal(0, summary.Failed);
+                Assert.Equal(0, summary.Running);
+                Assert.Equal(0, summary.Healthy);
+
+                // 普通 MarkUnsupported（目标缺失/不支持）仍计入 Unsupported。
+                unsupported.MarkUnsupported();
+                var unsupportedSummary = BuildSummary(new List<PatchTracker> { unsupported });
+                Assert.Equal(1, unsupportedSummary.Unsupported);
+                Assert.Equal(0, unsupportedSummary.Skipped);
+            }
+            finally
+            {
+                PatchManager.PatchTrackerList.Remove(tracker);
+                PatchManager.PatchTrackerList.Remove(unsupported);
+            }
+        }
+
+        [Fact]
         public void IsCoreFeature_UsesSharedClassification()
         {
             var optional = CreateTracker(typeof(EnhanceChineseSearch));

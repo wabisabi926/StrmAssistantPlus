@@ -41,6 +41,7 @@ namespace StrmAssistant.Web.Service
         {
             public string Name { get; set; }
             public bool IsSupported { get; set; }
+            public bool IsNotApplicable { get; set; }
             public bool IsFeatureEnabled { get; set; }
             public bool IsRunning { get; set; }
             public bool IsHealthy { get; set; }
@@ -131,6 +132,7 @@ namespace StrmAssistant.Web.Service
                     {
                         Name = p.PatchType.Name,
                         IsSupported = p.IsSupported,
+                        IsNotApplicable = p.IsNotApplicable,
                         IsFeatureEnabled = p.IsFeatureEnabled,
                         IsRunning = p.IsRunning,
                         IsHealthy = p.IsHealthy,
@@ -161,8 +163,13 @@ namespace StrmAssistant.Web.Service
 
         private static PatchSummary BuildSummary(List<PatchTracker> list)
         {
-            var unsupported = list.Where(p => !p.IsSupported || p.Status == StrmAssistant.Mod.PatchStatus.NotSupported).ToList();
-            var supported = list.Where(p => p.IsSupported && p.Status != StrmAssistant.Mod.PatchStatus.NotSupported).ToList();
+            // 不适用（如 4.11 上由原生 MarkerDetector 替代的指纹模块）归入 Skipped，
+            // 不计入 Unsupported / Failed；无论功能开关是否打开都不参与启用态统计。
+            var notApplicable = list.Where(p => p.IsNotApplicable).ToList();
+            var unsupported = list.Where(p => !p.IsNotApplicable &&
+                (!p.IsSupported || p.Status == StrmAssistant.Mod.PatchStatus.NotSupported)).ToList();
+            var supported = list.Where(p => !p.IsNotApplicable &&
+                p.IsSupported && p.Status != StrmAssistant.Mod.PatchStatus.NotSupported).ToList();
             var enabled = supported.Where(p => p.IsFeatureEnabled).ToList();
             return new PatchSummary
             {
@@ -171,7 +178,7 @@ namespace StrmAssistant.Web.Service
                 Running = enabled.Count(p => p.IsRunning),
                 Healthy = enabled.Count(p => p.IsHealthy),
                 Failed = enabled.Count(p => !p.IsHealthy),
-                Skipped = supported.Count(p => !p.IsFeatureEnabled),
+                Skipped = supported.Count(p => !p.IsFeatureEnabled) + notApplicable.Count,
                 WithErrors = supported.Count(p => p.HasErrors),
                 Unsupported = unsupported.Count
             };
