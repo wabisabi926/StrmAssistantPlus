@@ -4,7 +4,18 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
-> 4.0.1.10 发版准备中（待打 tag）：适配基线同步到 **Emby 4.11.0.27**（中文搜索 7 参适配 + 4.11 诊断语义），见 `CHANGELOG.md` 顶部 4.0.1.10 段；下方各版本段保留当时发布记录，不改写历史。
+> 4.0.1.10 已把适配基线同步到 **Emby 4.11.0.27**（中文搜索 7 参适配 + 4.11 诊断语义），见 `CHANGELOG.md` 顶部 4.0.1.10 段；下方各版本段保留当时发布记录，不改写历史。
+
+## ✅ 4.0.1.10 已发布（2026-12-21）
+
+- 用户确认版本号后打 tag `v4.0.1.10`，Build Plugin [`50735348347`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/50735348347) 与 Test [`50734327809`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/50734327809) 均成功；CI 校验 `v4.0.1.10 == v + csproj Version`。
+- Release [`StrmAssistantPlus v4.0.1.10`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.1.10) 已发布，资产 `StrmAssistantPlus_v4.0.1.10.dll`（8,417,280 B，SHA-256 `14e998dabb89aece784d2882c786ae3e86e552c1b412b1194cb13ddbdd91639f`），FileVersion 与 ProductVersion 均为 4.0.1.10。
+- 本地候选 8,416,768 B / SHA-256 `f4f186f0109adc41929046ab108816a50a6dd7a3502c16565b7564f5699571d9`（CI 构建环境差异，与 4.0.1.6–4.0.1.9 同现象）；两端版本元数据一致。
+- 适配基线 Emby 4.11.0.27：4.11.0.27 把 `GetJoinCommandText` 从 5 参改成 7 参，补齐 7 参签名变体并让 4.11 路径统一使用位置参数 postfix（5/7 参均适用），修复所有搜索 HTTP 500；4.10.3.0 回归正常。
+- 诊断语义：4.11 上由原生 `MarkerDetector` 接管的 `FingerprintApi` 归入 `Skipped`（不适用），不再计入 `Unsupported`；4.11 Health 为 `Supported 46 / Unsupported 0 / Skipped 10`。
+- 全量 **942/942** 测试通过，Release 构建 0 警告 0 错误；4.11.0.27 冒烟 Health `Total 47 / Healthy 37 / Failed 0`，搜索与 9 个关闭模块冒烟正常；4.11.0.26 回退回归正常。
+- 代码提交：`4fa1c09`（4.11.0.27 中文搜索适配）、`b29239a`（4.11 诊断语义）、`f96ef5c`（版本准备）。
+- 待用户配合：ARM64 NAS 实机 DLL 哈希与完整功能一致性核对，4.0.1.10 未做 ARM64 实机复验。
 
 ## ✅ 4.0.1.9 已发布（2026-12-18）
 
