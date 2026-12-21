@@ -1,24 +1,22 @@
 # 更新日志 / Changelog
 
-## StrmAssistantPlus 未发布（Unreleased，截至 2026-12-21）
+## StrmAssistantPlus v4.0.1.10（2026-12-21）
 
-> 基于已发布的 `v4.0.1.9`。**未升插件版本、未打 tag、未发版**；仅把 Emby 适配基线从 4.11.0.26 同步到 4.11.0.27 并修复一处兼容回归。
+> 基于 `v4.0.1.9` 之后的提交：`4fa1c09`（4.11.0.27 中文搜索适配）、`b29239a`（4.11 诊断语义）。本版为维护版本，插件版本从 4.0.1.9 提升到 4.0.1.10；Emby 适配基线为 4.11.0.27。
 
 🐛 修复
 
-- **中文搜索 / Emby 4.11.0.27**：4.11.0.27 把 `GetJoinCommandText` 从 5 参改成 7 参（在 `string, string, bool` 后追加两个 `bool`，仍返回 `StringBuilder`）。原 `ResolveJoinCommandText` 只覆盖 3/4/5 参变体，找不到目标后整个 `EnhanceChineseSearch` 降级为 `NotSupported`，连带 `CreateConnection` 补丁未挂、数据库 FTS 的 `simple` 分词器未注册，导致**所有搜索接口返回 HTTP 500（`no such tokenizer: simple`）**。
-  - 在 `ResolveJoinCommandText` 的变体中补齐 7 参签名；4.11 路径统一用位置参数 postfix（`GetJoinCommandTextPostfix411`，`__0/__1/__result`），与参数个数无关，5/7 参都适用。
-  - 新增源码契约测试 `ResolveJoinCommandText_Covers411027SevenParameterVariant`。
-- **诊断语义 / Emby 4.11**：4.11 上 `FingerprintApi` 由原生 `MarkerDetector` 接管、旧指纹入口已不存在，属于版本设计上的“不适用”而非缺失。`PatchTracker` 新增 `MarkNotApplicable` / `IsNotApplicable`，健康汇总把它归入 `Skipped`，不再计入 `Unsupported`；4.11 的 Health 由 `Supported 46 / Unsupported 1` 变为 `Supported 46 / Unsupported 0 / Skipped 10`（4.10 不变）。
+- **中文搜索 / Emby 4.11.0.27**：4.11.0.27 把 `GetJoinCommandText` 从 5 参改成 7 参（末尾追加两个 `bool`，仍返回 `StringBuilder`）。原签名变体只覆盖 3/4/5 参，找不到目标后中文搜索模块整体降级，导致**所有搜索接口返回 HTTP 500**。现已补齐 7 参签名变体，4.11 路径统一用位置参数 postfix（与参数个数无关，5/7 参均适用）。
+- **诊断状态 / Emby 4.11**：4.11 上 `FingerprintApi` 由原生 `MarkerDetector` 接管、旧指纹入口已不存在，属于版本设计上的“不适用”而非缺失。健康汇总把它归入 `Skipped`，不再计入 `Unsupported`；4.11 的 Health 由 `Supported 46 / Unsupported 1` 变为 `Supported 46 / Unsupported 0 / Skipped 10`（4.10 不变）。
 
 ✅ 验证
 
-- 主实例 4.11.0.26 → **4.11.0.27-BETA** 原地覆盖 `system`（保留 `programdata`、备份 `system.bak-4.11.0.26-20261221`），启动日志 `All 34 enabled patches initialized successfully`、`Startup Health Check: Healthy`。
-- 修复前：Health `Supported 45 / Running 36 / Unsupported 2`（`EnhanceChineseSearch` + `FingerprintApi`），三种搜索均 HTTP 500。
-- 修复后：Health `Total 47 / Supported 46 / Running 37 / Healthy 37 / Failed 0 / Unsupported 1`（仅已知 `FingerprintApi`），与 4.11.0.26 基线一致；`EnhanceChineseSearch` 恢复 Healthy。
-- 搜索回归：拼音 `hongmenyan`、简体 `鸿门宴`、繁体 `鴻門宴` 均返回 4 条结果且 HTTP 200；`tmdb=276567` 精确命中 1 条；`MediaInfoApi` 缓存强类型委托仍为 optimal。
-- 4.10.3.0 回归（同一构建）：`All 34 enabled patches initialized successfully`、`Startup Health Check: Healthy`，Health `47/47 Supported / 37 Running / 0 Failed`，HookSelfTest `Failed 0 / WithErrors 0`；`鸿门宴`（`IncludeItemTypes=Episode`）4 条、`tmdb=276567` 1 条、`夫妻的博弈` / `fuqideboyi` / `tt37140455` 各 1 条，全部 HTTP 200。
-- 全量 **941/941** 测试通过（新增 1 例），Release 构建 0 警告 0 错误，资源键一致。
+- 主实例 4.11.0.26 → **4.11.0.27-BETA** 原地覆盖 `system`（保留 `programdata`、备份 `system.bak-4.11.0.26-20261221`）；修复后 `All 34 enabled patches initialized successfully`、`Startup Health Check: Healthy`、Health `Total 47 / Supported 46 / Running 37 / Healthy 37 / Failed 0 / Skipped 10 / Unsupported 0`。
+- 搜索回归（4.11.0.27）：拼音 `hongmenyan`、简体 `鸿门宴`、繁体 `鴻門宴` 均返回 4 条结果且 HTTP 200；`tmdb=276567` 精确命中 1 条；`MediaInfoApi` 缓存强类型委托仍为 optimal。
+- 4.11.0.27 临时开启 9 个默认关闭模块（`ClearTagline`、`CustomLocalDiscovery`、`EnableImageCapture`、`EnhanceNotificationSystem`、`ExclusiveExtract`、`MergeMultiVersion`、`PreferTraditionalChinese`、`ServerSideVersionLabel`、`UnlockIntroSkip`）：`All 43 enabled patches initialized successfully`，9 个模块全部 `Applied / Healthy`，日志无 Warn/Error，配置恢复后哈希一致。
+- 4.11.0.26 回退回归（同一构建）：5 参 join 路径正常，Health `46/37 / Unsupported 0 / Skipped 10`，搜索 4 条/1 条全 200；已切回 4.11.0.27 并确认 Healthy。
+- 4.10.3.0 回归（同一构建）：`34 patches / Healthy`，Health `47/47 Supported / 37 Running / 0 Failed / 10 Skipped / 0 Unsupported`，HookSelfTest `Failed 0 / WithErrors 0`；`鸿门宴`（`IncludeItemTypes=Episode`）4 条、`tmdb=276567` 1 条、`夫妻的博弈` / `fuqideboyi` / `tt37140455` 各 1 条，全部 HTTP 200。
+- 全量 **942/942** 测试通过，Release 构建 0 警告 0 错误，资源键一致。
 
 📝 文档与项目事务（非功能变更）
 
