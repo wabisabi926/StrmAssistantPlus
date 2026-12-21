@@ -1506,10 +1506,11 @@ namespace StrmAssistant.Mod
             {
                 // Emby 先构造原生 FTS 表达式；join postfix 将简单词交给 simple_query，
                 // 并清理绑定值中的 FTS 包装，保留多词与前缀语义。
+                // 4.11 的 join 方法在 4.11.0.27 从 5 参变成 7 参，且参数名可能被混淆。
+                // 位置参数 postfix（__0/__1/__result）与参数个数无关，5/7 参都适用；
+                // 硬编码 5 参签名的 postfix 在新签名上会绑定失败，所以 4.11 一律用位置版本。
                 var modernJoinPostfix = EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11
-                    ? (_getJoinCommandTextUsesPositional
-                        ? nameof(GetJoinCommandTextPostfix411)
-                        : nameof(GetJoinCommandTextPostfixStringBuilder))
+                    ? nameof(GetJoinCommandTextPostfix411)
                     : nameof(GetJoinCommandTextPostfix410);
                 var modernJoinPatched = PatchUnpatch(Instance.PatchTracker, true, _getJoinCommandText,
                     postfix: modernJoinPostfix);
@@ -1582,6 +1583,13 @@ namespace StrmAssistant.Mod
                 {
                     typeof(InternalItemsQuery), typeof(List<KeyValuePair<string, string>>), typeof(string),
                     typeof(string), typeof(bool)
+                },
+                // Emby 4.11.0.27：在 5 参基础上追加两个 bool（共 7 参），仍返回 StringBuilder。
+                // 参数名被混淆，只能按完整签名命中；少一个变体就会让整个模块降级为 NotSupported。
+                new[]
+                {
+                    typeof(InternalItemsQuery), typeof(List<KeyValuePair<string, string>>), typeof(string),
+                    typeof(string), typeof(bool), typeof(bool), typeof(bool)
                 }
             };
 

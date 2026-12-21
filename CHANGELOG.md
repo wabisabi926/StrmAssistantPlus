@@ -1,5 +1,33 @@
 # 更新日志 / Changelog
 
+## StrmAssistantPlus 未发布（Unreleased，截至 2026-12-21）
+
+> 基于已发布的 `v4.0.1.9`。**未升插件版本、未打 tag、未发版**；仅把 Emby 适配基线从 4.11.0.26 同步到 4.11.0.27 并修复一处兼容回归。
+
+🐛 修复
+
+- **中文搜索 / Emby 4.11.0.27**：4.11.0.27 把 `GetJoinCommandText` 从 5 参改成 7 参（在 `string, string, bool` 后追加两个 `bool`，仍返回 `StringBuilder`）。原 `ResolveJoinCommandText` 只覆盖 3/4/5 参变体，找不到目标后整个 `EnhanceChineseSearch` 降级为 `NotSupported`，连带 `CreateConnection` 补丁未挂、数据库 FTS 的 `simple` 分词器未注册，导致**所有搜索接口返回 HTTP 500（`no such tokenizer: simple`）**。
+  - 在 `ResolveJoinCommandText` 的变体中补齐 7 参签名；4.11 路径统一用位置参数 postfix（`GetJoinCommandTextPostfix411`，`__0/__1/__result`），与参数个数无关，5/7 参都适用。
+  - 新增源码契约测试 `ResolveJoinCommandText_Covers411027SevenParameterVariant`。
+
+✅ 验证
+
+- 主实例 4.11.0.26 → **4.11.0.27-BETA** 原地覆盖 `system`（保留 `programdata`、备份 `system.bak-4.11.0.26-20261221`），启动日志 `All 34 enabled patches initialized successfully`、`Startup Health Check: Healthy`。
+- 修复前：Health `Supported 45 / Running 36 / Unsupported 2`（`EnhanceChineseSearch` + `FingerprintApi`），三种搜索均 HTTP 500。
+- 修复后：Health `Total 47 / Supported 46 / Running 37 / Healthy 37 / Failed 0 / Unsupported 1`（仅已知 `FingerprintApi`），与 4.11.0.26 基线一致；`EnhanceChineseSearch` 恢复 Healthy。
+- 搜索回归：拼音 `hongmenyan`、简体 `鸿门宴`、繁体 `鴻門宴` 均返回 4 条结果且 HTTP 200；`tmdb=276567` 精确命中 1 条；`MediaInfoApi` 缓存强类型委托仍为 optimal。
+- 4.10.3.0 回归（同一构建）：`All 34 enabled patches initialized successfully`、`Startup Health Check: Healthy`，Health `47/47 Supported / 37 Running / 0 Failed`，HookSelfTest `Failed 0 / WithErrors 0`；`鸿门宴`（`IncludeItemTypes=Episode`）4 条、`tmdb=276567` 1 条、`夫妻的博弈` / `fuqideboyi` / `tt37140455` 各 1 条，全部 HTTP 200。
+- 全量 **941/941** 测试通过（新增 1 例），Release 构建 0 警告 0 错误，资源键一致。
+
+📝 文档与项目事务（非功能变更）
+
+- `Plugin.AdvertisedEmbyVersion` 从 4.11.0.26 同步到 4.11.0.27，About 页「Emby 适配基线」与实测记录一致。
+- `README.md` / `README.en.md` / `CONTRIBUTING.md` / `ROADMAP.md` / `docs/architecture/emby-version.md` / `docs/dev/verify-on-emby.md` 同步适配基线与兼容矩阵；4.11.0.26 降为旧基线，历史发布段不改写。
+
+⚠️ 环境说明
+
+- 本机 Windows 动态端口排除范围变为 8006–8105，含 Emby 默认端口 8096，导致直接启动报 `SocketException 10013`。测试期临时把 HTTP 端口改为 8110，收尾已还原 8096；该端口占用属宿主机环境，与插件/Emby 升级无关。
+
 ## StrmAssistantPlus v4.0.1.9（2026-12-18）
 
 > 基于 `v4.0.1.8` 之后的提交：`4786cca`（文档对齐）、`a4254d7`（MediaInfoApi 适配）、`ebce852`（适配基线与评分任务文案）、`daf793e`（演练模式收窄）。本版为维护版本，插件版本从 4.0.1.8 提升到 4.0.1.9；Emby 适配基线为 4.11.0.26。

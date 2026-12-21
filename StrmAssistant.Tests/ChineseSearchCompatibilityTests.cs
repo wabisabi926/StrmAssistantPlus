@@ -101,6 +101,21 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
+        public void ResolveJoinCommandText_Covers411027SevenParameterVariant()
+        {
+            var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
+                "..", "..", "..", ".."));
+            var source = File.ReadAllText(Path.Combine(root, "StrmAssistant/Mod/EnhanceChineseSearch.cs"));
+
+            // 4.11.0.27 把 GetJoinCommandText 从 5 参改成 7 参（追加两个 bool）。
+            // 变体必须覆盖 7 参，否则模块降级 NotSupported、simple 分词器不注册，搜索全部 500。
+            Assert.Contains("typeof(string), typeof(bool), typeof(bool), typeof(bool)", source);
+
+            // 4.11 一律用位置参数 postfix（__0/__1/__result），与参数个数无关。
+            Assert.Contains("? nameof(GetJoinCommandTextPostfix411)", source);
+        }
+
+        [Fact]
         public void ResolveByNameOrSignature_FindsTwoArgumentCreateSearchTerm()
         {
             var target = EmbyTargetResolver.ResolveByNameOrSignature(

@@ -19,8 +19,8 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 |---|---|
 | Plugin Version | **4.0.1.9** |
 | Minimum Emby Version | 4.9.1.0 |
-| Advertised Version | 4.11.0.26 |
-| Tested On | 4.10.3.0 / 4.11.0.26 |
+| Advertised Version | 4.11.0.27 |
+| Tested On | 4.10.3.0 / 4.11.0.27 |
 | Target Framework | .NET 6.0 |
 | Architecture | x64 (fully tested) / ARM64 (NAS basic deployment and self-check passed) |
 
@@ -29,6 +29,10 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
 ## Latest Optimizations (v3.0.0.66 ~ v4.0.1.9)
+
+✅ **Emby 4.11.0.27 Chinese search adaptation (unreleased)**
+- 4.11.0.27 changed `GetJoinCommandText` from 5 to 7 parameters; added the 7-parameter signature variant and switched the 4.11 path to a positional-argument postfix compatible with both 5/7 parameters
+- Declares Emby 4.11.0.27; in-place upgrade smoke test passed, Chinese/pinyin/traditional/TMDb-ID search all return 200, patch counts restored to 46/37
 
 ✅ **Emby 4.11.0.26 baseline sync (4.0.1.9)**
 - Declares Emby 4.11.0.26; the About-page baseline now matches the verified version
@@ -368,7 +372,8 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 | Emby Version | Status | Notes |
 |---|---|---|
-| 4.11.0.26 | ✅ Tested | Current target; deep delete, delete notifications and MediaInfoApi strongly-typed delegate all working; batch DTO, native summary injection and ExclusiveExtract process-level blocking remain limited |
+| 4.11.0.27 | ✅ Tested | Current target; Chinese search adapted to the 7-parameter signature so all searches work; deep delete, delete notifications and MediaInfoApi strongly-typed delegate all working; batch DTO, native summary injection and ExclusiveExtract process-level blocking remain limited |
+| 4.11.0.26 | ✅ Legacy baseline | Previously tested; deep delete, delete notifications and MediaInfoApi strongly-typed delegate all working, not revalidated in this round |
 | 4.11.0.24 | ✅ Legacy baseline | Previously tested; deep delete and delete notifications restored, not revalidated in this round |
 | 4.11.0.21 | ✅ Legacy baseline | Previously tested; not revalidated in this round |
 | 4.10.3.0 | ✅ Tested | Current regression baseline |
@@ -379,7 +384,7 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 | Architecture | Status | Notes |
 |---|---|---|
-| x86-64 / x64 | ✅ Tested in this round | 4.10.3.0 and 4.11.0.26 |
+| x86-64 / x64 | ✅ Tested in this round | 4.10.3.0 and 4.11.0.27 |
 | ARM64 / aarch64 | 🟡 4.0.1.2 basic acceptance passed | 43 modules initialized, Healthy, ffprobe self-check passed; the 4.0.1.9 DLL hash and full feature parity remain unverified |
 
 ### Emby 4.11 capability boundaries
