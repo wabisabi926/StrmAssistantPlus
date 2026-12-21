@@ -31,154 +31,82 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 ## Latest Optimizations (v3.0.0.66 ~ v4.0.1.10)
 
 ✅ **Emby 4.11.0.27 Chinese search adaptation (4.0.1.10)**
-- 4.11.0.27 changed `GetJoinCommandText` from 5 to 7 parameters; added the 7-parameter signature variant and switched the 4.11 path to a positional-argument postfix compatible with both 5/7 parameters
-- Declares Emby 4.11.0.27; in-place upgrade smoke test passed, Chinese/pinyin/traditional/TMDb-ID search all return 200, patch counts restored to 46/37
-- On 4.11, the legacy fingerprint module replaced by the native pipeline is now listed as skipped instead of unsupported
+- Fixes all searches failing after upgrading to Emby 4.11.0.27; Chinese, pinyin, traditional and TMDb ID searches work again
 
 ✅ **Emby 4.11.0.26 baseline sync (4.0.1.9)**
-- Declares Emby 4.11.0.26; the About-page baseline now matches the verified version
-- In-place upgrade from 4.11.0.24 to 4.11.0.26 passed smoke tests; MediaInfoApi now uses a cached strongly-typed delegate instead of obfuscation-sensitive ReversePatch
+- About page shows the Emby baseline as 4.11.0.26
 
 📝 **Rating task wording (4.0.1.9)**
 - "Sync Rating Data" keeps its name; its description now states that it fills Douban IDs, subject cache and selected auxiliary fields, and only writes CommunityRating when its source is Douban
-- "Unify Community Rating" is the single writer of CommunityRating: TMDb/IMDb use the community rating service; Douban uses subject cache, IMDb snapshot, then a lightweight lookup. Unification always writes back and is unaffected by Dry Run
-- Both settings groups now explain that Douban switches share one match/cache/throttle pass, and that MdbList critic ratings use MdbList without triggering Douban requests
-- Dry Run now only guards destructive operations; community rating unification is unaffected and Douban no longer has a dry-run exception
 
 ✅ **Emby 4.11.0.24 deep delete fix and multi-source ratings (4.0.1.8)**
 - Deep delete works again on Emby 4.11.0.24: files behind strm and symlinks are removed together, and delete notifications are restored
-- Declares and verifies Emby 4.11.0.24; deep delete no longer shows as unsupported in the module overview
-- New "write MdbList ratings into ProviderIds" with IMDb, Metacritic, Rotten Tomatoes, Trakt and more, values normalized to 0–10
-- New `GET /StrmAssistant/Ratings` aggregate endpoint returning every rating source of an item in one call
-- The "sync Douban data" task is renamed to "sync ratings data"; the task key is unchanged so existing scheduled tasks keep working
 
 ✅ **Emby 4.11.0.21 compatibility and album covers (4.0.1.7)**
 - Declares support for Emby 4.11.0.21, with search and chapter-marker protection verified on that version
-- With music metadata snapshots enabled, songs can display album cover art without overwriting manually set images
-- Writing credits markers no longer clears intro detection records
-- Remote ISO sampling automatically falls back to a smaller budget on weak networks and restores the full budget after success
 
 ✅ **Music STRM improvements (4.0.1.6)**
 - Adds batch media-info extraction and deletion for tracks, albums, artists, and genres
-- Persists song metadata and cover art in JSON, with optional audio catch-up
-- Adds an opt-out for multichannel audio compatibility transcoding
-- Album-cover fallback was evaluated against native 4.11 behavior; no DTO hook is introduced in this batch
 
 ✅ **Emby 4.11 capability completion (4.0.1.5)**
 - Restores exclusive-extraction refresh gates, playback-boundary allowance, and optional strict probe blocking
-- Detects same-path external subtitle modifications and caches processed baselines
-- Restores numeric TMDb and provider-ID exact search
-- Sends independent grouped series notifications instead of injecting private Webhook payloads
 
 ✅ **Copy and runtime finalization (4.0.1.4)**
 - Streamlines trilingual settings and messages, with consistent terminology, punctuation, defaults, and scope
-- Removes the options search panel and restores the full disclaimer
-- Fixes the Emby 4.11 fingerprint-task visibility contract and the TMDb null metadata-language exception
-- Reports version-delete failures by state and shows empty health reports as normal
 
 ✅ **Emby 4.11 adaptation and settings cleanup (4.0.1.3)**
 - Restores MovieDb, DTO, Chinese search, ISO, screenshots, chapter protection, external subtitles, and box-set blocking on Emby 4.11
-- Adds authorized delete previews, rollback on failure, symlink boundary checks, and clearer batch-operation feedback
-- Fixes STRM intro/credits detection, marker protection, multi-source JSON restore, and cancellation propagation
-- Regroups settings and narrows community-rating and Emby 4.11 visibility by source and server version
-- Removes page subtitles and idle empty result boxes, hides the legacy fingerprint task on 4.11, and aligns task names with episode-level refresh
-- Basic ARM64 NAS acceptance is based on 4.0.1.2: module initialization, health check, and ffprobe self-check passed; the 4.0.1.8 DLL hash and full feature parity remain unverified
 
 ✅ **Intro/credits clearing and movie coverage (4.0.1.2)**
 - The Clear Intro & Credits Markers action no longer depends on Enable Playback Detection; online scraping or fingerprint detection alone is enough
-- Seasons, episodes, and movies can clear intro/credits markers directly from the item menu
-- Bulk clear only touches the configured scopes; all TV libraries are cleared only when playback, fingerprint, and online scrape scopes are all blank
-- Movie scraping no longer skips a movie forever once it has an intro: missing credits are filled, and later source updates are refreshed when the task runs again
 
 ✅ **Intro/credits scrape diagnostics (4.0.1.1)**
 - No-data results are split into "no submissions", "episode not found", and "media ID could not be resolved", with per-run counts
-- Media ID resolution failures are called out separately for metadata review
-- Online updates and the About page link now point to the new StrmAssistantPlus repository (old URLs redirect)
 
 ✅ **Precise ISO media info (4.0.1.0)**
 - Fixed extremely low ISO probing bitrate: recalculates from actual title bytes instead of reporting a few kbps
-- Fixed bitrate being split evenly across video tracks: picture-in-picture and dual-layer Dolby Vision titles now show a realistic bitrate for each video
-- Fixed underestimated bitrate on single-clip discs: statistics are sampled evenly across the whole title instead of only its head and tail
-- Fixed missing audio languages: TrueHD and its AC-3 core are treated as one track, and subtitle languages are filled in as well
-- Added audio "Profile" display: shows Dolby Atmos / DTS:X labels such as "Dolby TrueHD + Dolby Atmos"
-- Removed misleading ISO codec tags: dropped redundant HDMV / AC-3 labels, so TrueHD/EAC3 audio and video codecs display correctly
-- Aligned the displayed text with Emby 4.10.2.0 and removed extra symbols / spaces
 
 ✅ **TheIntroDB v4 migration and dual-source strategy (4.0.0.9)**
-- Migrated to TheIntroDB API v4 (v2/v3 are frozen and will be removed): reads go to `/v4`, movies no longer send `type`, throttling follows v4 quotas (400ms anonymous / 200ms with a key), and 429 enters a cooldown
-- Dual-source resolution now prefers a complete source: intro and credits for one episode come from the same source instead of being stitched together (the two sources differed by up to 156.7s on credits start); movies prefer TheIntroDB because it matches release versions by duration
-- Fixed TheIntroDB 404 responses being counted as request failures: Emby throws on non-2xx, so the old status-code branch never ran; no-data now caches negatively and no longer logs warnings
-- Titles are addressed by TMDb first (TMDb -> TVDB -> IMDb), with the episode TVDB ID attached as an extra pin when available; a TMDb ID is no longer mandatory
-- Added per-source circuit breaking: after 5 consecutive failures (timeout/429/5xx) a source is skipped for the rest of the run
+- Adapts to TheIntroDB API v4 with quota-based throttling and automatic cooldown on 429
 
 ✅ **Scheduled task robustness fixes (4.0.0.7 ~ 4.0.0.8)**
 - Fixed the running flag staying true after cancelling a scheduled task, so the post-scan auto catch-up is no longer permanently skipped by a false "scheduled task is running" state
-- Fixed semaphore slot leaks on cancellation; batch tasks (extract / thumbnail / fingerprint) no longer throttle later concurrency
-- Auto catch-up now purges stale entries from the retry queue (deleted or already-processed items no longer linger); Restore mode aligned with the manual task
-- Force re-extract marks are cleared once handled by auto catch-up, instead of re-probing on every scan
 
 ✅ **Frontend injection fallback (4.0.0.6)**
 - Disabled plugin no longer serves empty frontend modules, so home page and library card rendering no longer break wholesale
 
 ✅ **Playback and log fixes (4.0.0.5)**
 - Audio HLS/transcode requests are no longer redirected to the raw file; multichannel sources request AAC/HLS as 2-channel audio, fixing silent stops or track skipping after ~60 seconds
-- Plugin update status is reconciled against the running version after restart
-- "Logs newest first" now uses server-side reverse pagination and works on Emby 4.10
-- Intro/credits ranges are validated before writing; legacy invalid `#DB` markers are removed on the next scrape
-- Playback stop no longer throws when `PlaySessionId` is empty
 
 ✅ **Intro/credits marker protection (4.0.0.3)**
 - Media info prefetch, extraction and JSON restore no longer clear existing intro/credits markers
-- Markers are removed only when the user clears them explicitly
-- Fixed online updates failing to locate the current DLL when Emby loads the plugin from memory
-- Online updates explain GitHub 403 rate limits and fall back to the releases page; tokens are no longer sent through proxies
 
 ✅ **Online plugin updates (4.0.0.2)**
 - New "Plugin Update" settings group: current/latest version, manual check and auto-download toggle
-- Checks and notifies by default; with auto-download enabled, same-major updates are verified, backed up and replaced, then applied after restart
-- The update source is fixed; an optional GitHub token and proxy are supported. Major updates require a manual upgrade
 
 ✅ **Intro scope and marker protection (4.0.0.1)**
 - Playback detection, fingerprint detection and online scraping can each select TV/mixed libraries; blank includes all
-- Online scraping supports a library scope; movies are off by default and require "Include Movies"
-- Metadata refresh no longer clears intro/credits markers; Emby for Kodi refreshes immediately after marker writes
-- Media info settings now follow Scope → Timing → Optimization → Storage & Capture → ISO & HDR
-- Fixed IntroDb credits and movie data; unified scheduled task and settings button wording
 
 ✅ **Upgrade threshold and legacy config protection (4.0.0.0)**
 - Direct upgrade requires 3.0.0.78 or later; older versions must upgrade to 3.0.0.78 and start once to complete the config migration
-- Legacy config that has not been migrated is rejected with a clear message instead of silently falling back to defaults
-- The config schema version is recorded at startup and used to decide whether a future upgrade needs migration
 
 ✅ **Settings page order (3.0.0.78)**
 - "Advanced" now shows Playback & Cleanup before display/order groups, with dry-run moved to the end; "Media Info" shows HDR tagging before ISO tools; storage paths unchanged
 
 ✅ **Intro markers and media health (3.0.0.77)**
 - Renamed the task to "Scrape Intro/Credits (External Intro DB)"; aligned Chinese/English task names
-- Info-level health findings are counted only, not listed per item; report and notification include skipped count, and the report shows new/resolved versus the previous run
-- Removed 64 unused resource keys across three languages and Designer
 
 ✅ **Fixes and rating enhancements (3.0.0.75 ~ 3.0.0.76)**
 - Fixed Linux/Docker local ISO extraction, custom ffprobe startup timing, and ISO chapter/language backfill
-- MdbList key relocation, Douban rating snapshot source marker, Douban group copy and sync-task trigger notes
 
 ✅ **Community rating sync (3.0.0.74)**
-- Community rating source selector: Do not interfere / TMDb / IMDb / Douban, mutually exclusive; choosing Douban takes over the community rating directly, and the legacy Douban override switch migrates automatically
-- Douban capabilities are independent checkboxes: fetch Douban rating (badge), sync to Kodi, overview/genres/locations, Chinese cast names, poster fallback, MdbList critic ratings; only what you check is done
-- The Douban data layer activates automatically when the source is Douban or any Douban capability is checked; with everything off, detail pages never request Douban
-- New 'Unify Community Rating' scheduled task and a one-click settings button; dry-run is available for TMDb/IMDb, and the minimum vote threshold (default 5) applies only to TMDb
-- The web detail page rating row shows the icon for the active source (Douban / TMDb / IMDb)
+- Community rating source can be TMDb, IMDb or Douban; the old Douban override migrates automatically
 
 ✅ **Playback experience (3.0.0.73)**
-- External audio/subtitle language tags normalized (`und` / `chs` / `cht` / bilingual to standard Emby language codes, with Simplified/Traditional/bilingual written into track titles); new 'Normalize Track Languages' scheduled task
-- Media health check (declaration-level): cross-checks filename claims against probed media info, flags fake 4K / HDR / Atmos, missing audio and zero duration; reports are written to the plugin config folder, with 'Check Media Info', 'Export Check Report' and a summary line on the Home page
-- HDR static metadata capture: reads MaxCLL / MaxFALL / mastering colour and luminance from ffprobe `side_data` into the video track title (only when the source carries static metadata)
-- Home runtime overview now shows the FTS index count and last library scan time, breaks the queue down into media / intro / episodes, and fixes the index count showing an empty dash
-- All three switches are OFF by default; full unit tests now run on every push and PR
+- Normalizes external audio/subtitle language tags and adds a language normalization task
 
 ✅ **Home and settings redesign (3.0.0.72)**
 - Home is now a dashboard: a one-line runtime overview for memory, tasks, queue and index; one-click common tasks; separate Config Transfer and Maintenance groups
-- Settings groups follow workflows; copy is now short titles plus one-line descriptions, with storage paths unchanged
 
 ✅ **Per-library play progress (3.0.0.72)**
 - Track progress and favorites separately when a title exists in multiple libraries; restart and run 'Rebuild Progress Index' after toggling
@@ -188,7 +116,6 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 ✅ **Config, cache and safety (3.0.0.72)**
 - Config export/import with secrets omitted, metadata cache TTL and read-only verification, dry-run for destructive tasks
-- On-demand media info extraction and next-episode prefetch; new 'Clean Expired Metadata Cache' task
 
 ✅ **Douban rating backfill (3.0.0.71)**
 - Cache hits now also write the Douban rating, so Kodi no longer misses it when the cached score exists
@@ -201,8 +128,6 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 ✅ **Search and compatibility (3.0.0.66 ~ 3.0.0.67)**
 - Search ratings fixed for Emby 4.10.2; Chinese search no longer self-disables on upgrade; ISO mount misdetection cached for 5 minutes; Dolby Vision P7 detection corrected
-
-> Earlier versions: see [CHANGELOG.md](CHANGELOG.md).
 
 ## Latest Optimizations (v3.0.0.57)
 
