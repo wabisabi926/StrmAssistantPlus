@@ -4,13 +4,17 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
-> 4.0.1.11 已准备发版：移除「多声道音频兼容转码」开关并内置多声道直出守卫、片源体检 Fake4K 阈值收紧与 Markdown 按需导出；待确认后打 tag `v4.0.1.11`。下方各版本段保留当时发布记录，不改写历史。
+> 4.0.1.11 已发布（2026-12-29）：移除「多声道音频兼容转码」开关并内置多声道直出守卫、片源体检 Fake4K 阈值收紧与 Markdown 按需导出、适配基线声明 4.11.0.28；下方各版本段保留当时发布记录，不改写历史。
 
-## 🚧 4.0.1.11 准备中（2026-12-29）
+## ✅ 4.0.1.11 已发布（2026-12-29）
 
-- 代码与文档就绪，版本号 4.0.1.11；待用户确认后打 tag `v4.0.1.11` 触发 CI 发布。
+- 用户确认版本号 4.0.1.11 后打 tag `v4.0.1.11`（指向 `88e22fd`），Build Plugin [`52445167326`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52445167326) 与 Test [`52444864464`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52444864464) 均成功；CI 校验 `v4.0.1.11 == v + csproj Version`。
+- Release [`StrmAssistantPlus v4.0.1.11`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.1.11) 已发布，资产 `StrmAssistantPlus_v4.0.1.11.dll`（8,414,720 B，SHA-256 `119dec2626f63ce36c0c7ffab8328fa8901a93ff0b06d3d7af0a84d01fb268cb`），FileVersion 与 ProductVersion 均为 4.0.1.11。
+- 本地候选 8,414,208 B / SHA-256 `0ed3554d75be5ec5ab7d29ae5a9c5fd8e24eec1207846271ed0b8a0a02a70ebc`（CI 构建环境差异，与 4.0.1.6–4.0.1.10 同现象）；两端版本元数据一致。
 - 变更：移除 `DirectLinkOptions.EnableMultichannelAudioCompatibility` 开关（多声道守卫内置，HLS 仍交 Emby 转码、保持源声道数）；片源体检 Fake4K 阈值 `longEdge < 2560`、任务只写 JSON 报告、Markdown 首页按需导出（Top 300）；适配基线声明同步为 Emby 4.11.0.28。
 - 验证：945/945 测试通过，Release 0 警告 0 错误；本地 4.10.3.0 / 4.11.0.28 实测通过（4.11.0.28：Health `47/37 Healthy Failed=0`，中文/拼音/繁体/TMDb ID/IMDb ID 搜索均 200，音乐与视频直链 302、HLS 守卫、片源体检任务正常）。
+- 代码提交：`83fdd50`（移除多声道开关）、`a2d956f`（体检降噪）、`eaaa45e`（版本准备）、`88e22fd`（适配基线 4.11.0.28）。
+- 待用户配合：ARM64 NAS 实机 DLL 哈希与完整功能一致性核对，4.0.1.11 未做 ARM64 实机复验。
 
 ## ✅ 4.0.1.10 已发布（2026-12-21）
 
