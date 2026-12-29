@@ -19,8 +19,8 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 |---|---|
 | Plugin Version | **4.0.1.11** |
 | Minimum Emby Version | 4.9.1.0 |
-| Advertised Version | 4.11.0.27 |
-| Tested On | 4.10.3.0 / 4.11.0.27 |
+| Advertised Version | 4.11.0.28 |
+| Tested On | 4.10.3.0 / 4.11.0.28 |
 | Target Framework | .NET 6.0 |
 | Architecture | x64 (fully tested) / ARM64 (NAS basic deployment and self-check passed) |
 
@@ -302,7 +302,8 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 | Emby Version | Status | Notes |
 |---|---|---|
-| 4.11.0.27 | ✅ Tested | Current target; Chinese search adapted to the 7-parameter signature so all searches work; deep delete, delete notifications and MediaInfoApi strongly-typed delegate all working; batch DTO, native summary injection and ExclusiveExtract process-level blocking remain limited |
+| 4.11.0.28 | ✅ Tested | Current target; Chinese/pinyin/traditional/TMDb ID/IMDb ID searches work, music and video direct links, media check and Health all pass; deep delete and marker protection rely on 4.11.0.27 results and were not revalidated in this round |
+| 4.11.0.27 | ✅ Legacy baseline | Previously tested; Chinese search 7-parameter adaptation, deep delete, delete notifications and MediaInfoApi strongly-typed delegate all working, not revalidated in this round |
 | 4.11.0.26 | ✅ Legacy baseline | Previously tested; deep delete, delete notifications and MediaInfoApi strongly-typed delegate all working, not revalidated in this round |
 | 4.11.0.24 | ✅ Legacy baseline | Previously tested; deep delete and delete notifications restored, not revalidated in this round |
 | 4.11.0.21 | ✅ Legacy baseline | Previously tested; not revalidated in this round |
@@ -314,7 +315,7 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 
 | Architecture | Status | Notes |
 |---|---|---|
-| x86-64 / x64 | ✅ Tested in this round | 4.10.3.0 and 4.11.0.27 |
+| x86-64 / x64 | ✅ Tested in this round | 4.10.3.0 and 4.11.0.28 |
 | ARM64 / aarch64 | 🟡 4.0.1.2 basic acceptance passed | 43 modules initialized, Healthy, ffprobe self-check passed; the 4.0.1.10 DLL hash and full feature parity remain unverified |
 
 ### Emby 4.11 capability boundaries

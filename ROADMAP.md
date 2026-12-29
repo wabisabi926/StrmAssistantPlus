@@ -9,8 +9,8 @@
 ## 🚧 4.0.1.11 准备中（2026-12-29）
 
 - 代码与文档就绪，版本号 4.0.1.11；待用户确认后打 tag `v4.0.1.11` 触发 CI 发布。
-- 变更：移除 `DirectLinkOptions.EnableMultichannelAudioCompatibility` 开关（多声道守卫内置，HLS 仍交 Emby 转码、保持源声道数）；片源体检 Fake4K 阈值 `longEdge < 2560`、任务只写 JSON 报告、Markdown 首页按需导出（Top 300）。
-- 验证：945/945 测试通过，Release 0 警告 0 错误；本地 4.10.3.0 / 4.11.0.28 实测通过。
+- 变更：移除 `DirectLinkOptions.EnableMultichannelAudioCompatibility` 开关（多声道守卫内置，HLS 仍交 Emby 转码、保持源声道数）；片源体检 Fake4K 阈值 `longEdge < 2560`、任务只写 JSON 报告、Markdown 首页按需导出（Top 300）；适配基线声明同步为 Emby 4.11.0.28。
+- 验证：945/945 测试通过，Release 0 警告 0 错误；本地 4.10.3.0 / 4.11.0.28 实测通过（4.11.0.28：Health `47/37 Healthy Failed=0`，中文/拼音/繁体/TMDb ID/IMDb ID 搜索均 200，音乐与视频直链 302、HLS 守卫、片源体检任务正常）。
 
 ## ✅ 4.0.1.10 已发布（2026-12-21）
 
