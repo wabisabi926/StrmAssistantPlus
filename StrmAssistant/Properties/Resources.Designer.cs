@@ -5127,6 +5127,15 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
+        public static string Health_Markdown_Truncated {
+            get {
+                return ResourceManager.GetString("Health_Markdown_Truncated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
         public static string Health_Markdown_Meta {
             get {
                 return ResourceManager.GetString("Health_Markdown_Meta", resourceCulture);

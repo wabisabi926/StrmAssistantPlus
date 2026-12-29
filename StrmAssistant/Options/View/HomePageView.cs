@@ -324,9 +324,12 @@ namespace StrmAssistant.Options.View
 
                 case "ExportMediaHealth":
                 {
-                    var message = File.Exists(MediaHealthService.MarkdownPath)
-                        ? string.Format(Resources.Health_Notify_Exported, MediaHealthService.MarkdownPath)
-                        : Resources.Health_Status_Empty;
+                    var exportedPath = MediaHealthService.ExportMarkdown();
+                    var message = !string.IsNullOrEmpty(exportedPath)
+                        ? string.Format(Resources.Health_Notify_Exported, exportedPath)
+                        : File.Exists(MediaHealthService.ReportPath)
+                            ? Resources.Health_Notify_WriteFailed
+                            : Resources.Health_Status_Empty;
 
                     Plugin.Instance.Logger.Info("HomePage - " + message);
                     Plugin.NotificationApi?.SendMessageToAdmins(message, 12000);

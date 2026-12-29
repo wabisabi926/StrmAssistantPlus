@@ -82,6 +82,23 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
+        public void Fake4K_NotReported_ForQuasi4K2880()
+        {
+            // 2880/2960 等准 4K 或裁切编码不报假 4K，避免整库报告被淹没
+            var input = Input("Movie.2020.2160p.WEB-DL.mkv", Video(1608, width: 2880), Audio(), Subtitle());
+
+            Assert.DoesNotContain("Fake4K", Codes(input));
+        }
+
+        [Fact]
+        public void Fake4K_Reported_Below2560LongEdge()
+        {
+            var input = Input("Movie.2020.2160p.WEB-DL.mkv", Video(1440, width: 2559), Audio(), Subtitle());
+
+            Assert.Contains("Fake4K", Codes(input));
+        }
+
+        [Fact]
         public void FakeHdr_Reported_WhenClaimedButBt709()
         {
             var input = Input("Movie.2020.HDR.mkv", Video(2160, "bt709", 8), Audio(), Subtitle());

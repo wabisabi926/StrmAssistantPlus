@@ -18,6 +18,9 @@ namespace StrmAssistant.Common
         private const string ReportFileName = "media-health-report.json";
         private const string MarkdownFileName = "media-health-report.md";
 
+        /// <summary>Markdown 导出默认只列前 N 条（严重 + 警告），避免整库报告过大。</summary>
+        public const int DefaultMarkdownMaxIssues = 300;
+
         private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
         {
             WriteIndented = true,
@@ -43,13 +46,33 @@ namespace StrmAssistant.Common
                 ApplyComparison(report, Load());
                 var json = JsonSerializer.Serialize(report, JsonOptions);
                 File.WriteAllText(ReportPath, json, new UTF8Encoding(false));
-                File.WriteAllText(MarkdownPath, BuildMarkdown(report), new UTF8Encoding(false));
                 return true;
             }
             catch (Exception e)
             {
                 Plugin.Instance?.Logger?.Warn("MediaHealth - 报告写入失败: " + e.Message);
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// 按需导出 Markdown 报告（默认只列严重 + 警告前 N 条）。任务完成只写 JSON，
+        /// 完整明细始终在 JSON 里；Markdown 在首页点「导出」时生成。
+        /// </summary>
+        public static string ExportMarkdown(int maxIssues = DefaultMarkdownMaxIssues)
+        {
+            var report = Load();
+            if (report == null) return null;
+
+            try
+            {
+                File.WriteAllText(MarkdownPath, BuildMarkdown(report, maxIssues), new UTF8Encoding(false));
+                return MarkdownPath;
+            }
+            catch (Exception e)
+            {
+                Plugin.Instance?.Logger?.Warn("MediaHealth - 报告导出失败: " + e.Message);
+                return null;
             }
         }
 
@@ -109,9 +132,11 @@ namespace StrmAssistant.Common
                 report.Critical, report.Warning, report.Info);
         }
 
-        public static string BuildMarkdown(MediaHealthReport report)
+        public static string BuildMarkdown(MediaHealthReport report, int maxIssues = DefaultMarkdownMaxIssues)
         {
             if (report == null) return string.Empty;
+
+            if (maxIssues < 0) maxIssues = 0;
 
             var sb = new StringBuilder();
             sb.AppendLine("# " + Resources.Health_Status_Caption);
@@ -136,16 +161,25 @@ namespace StrmAssistant.Common
             sb.AppendLine("| " + Resources.Health_Markdown_Header + " |");
             sb.AppendLine("|---|---|---|---|");
 
-            foreach (var issue in report.Issues
-                         .OrderBy(i => i.Severity)
-                         .ThenBy(i => i.ItemName, StringComparer.OrdinalIgnoreCase))
+            var ordered = report.Issues
+                .OrderBy(i => i.Severity)
+                .ThenBy(i => i.ItemName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (var issue in ordered.Take(maxIssues))
             {
                 sb.AppendLine($"| {SeverityLabel(issue.Severity)} | {Escape(issue.ItemName)} | {Escape(issue.FileName)} | {Escape(issue.Detail)} |");
             }
 
-            if (report.Issues.Count == 0)
+            if (ordered.Count == 0)
             {
                 sb.AppendLine("| - | - | - | " + Resources.Health_Status_Normal + " |");
+            }
+
+            if (ordered.Count > maxIssues)
+            {
+                sb.AppendLine();
+                sb.AppendLine(string.Format(Resources.Health_Markdown_Truncated, maxIssues, ordered.Count));
             }
 
             if (report.Info > 0)

@@ -136,7 +136,7 @@ namespace StrmAssistant.ScheduledTask
                 message = saved
                     ? string.Format(Resources.Health_Notify_Completed,
                         report.Critical, report.Warning, report.Info, report.SkippedItems,
-                        MediaHealthService.MarkdownPath)
+                        MediaHealthService.ReportPath)
                     : Resources.Health_Notify_WriteFailed;
             }
 

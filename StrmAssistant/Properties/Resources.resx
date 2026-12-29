@@ -1168,6 +1168,9 @@
   <data name="Health_Markdown_InfoNote" xml:space="preserve">
     <value>Info items are counted only and not listed in detail.</value>
   </data>
+  <data name="Health_Markdown_Truncated" xml:space="preserve">
+    <value>Only the first {0} of {1} issues are listed; see the JSON report for full details.</value>
+  </data>
   <data name="Health_Issue_Fake4K" xml:space="preserve">
     <value>File name claims 4K, long edge is only {0}</value>
   </data>

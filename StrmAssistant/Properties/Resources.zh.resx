@@ -1090,6 +1090,9 @@
   <data name="Health_Markdown_InfoNote" xml:space="preserve">
     <value>提示项仅统计数量，不列出明细。</value>
   </data>
+  <data name="Health_Markdown_Truncated" xml:space="preserve">
+    <value>仅列出前 {0} 条（共 {1} 条）；完整明细见 JSON 报告。</value>
+  </data>
   <data name="Health_Issue_Fake4K" xml:space="preserve">
     <value>文件名标 4K，实际长边仅 {0}</value>
   </data>

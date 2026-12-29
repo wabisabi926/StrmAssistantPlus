@@ -117,10 +117,11 @@ namespace StrmAssistant.Common
             // 1. 假 4K：文件名宣称 2160p/4K/UHD，但有效画面的长边明显不足。
             //    必须用长边而不是高度：3840x1608 是 2.39:1 宽银幕的正常 4K 编码（无黑边），
             //    只看高度会把整季宽银幕剧集全部误报。
+            //    阈值取 2560：2880/2960 等「准 4K」或裁切编码不算假 4K，避免把整库淹没。
             if (Claim4K.IsMatch(fileName) && video != null)
             {
                 var longEdge = Math.Max(video.Width ?? 0, video.Height ?? 0);
-                if (longEdge > 0 && longEdge < 3000)
+                if (longEdge > 0 && longEdge < 2560)
                 {
                     Add(MediaHealthSeverity.Warning, "Fake4K", BuildDetail("Fake4K", longEdge));
                 }

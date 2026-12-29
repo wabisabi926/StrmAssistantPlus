@@ -95,6 +95,47 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
+        public void BuildMarkdown_LimitsIssueRowsToDefaultMaxAndAddsTruncatedNote()
+        {
+            var issues = Enumerable.Range(0, 305)
+                .Select(i => Issue("Fake4K", item: $"Item{i:000}", file: $"f{i}.mkv"))
+                .ToArray();
+            var report = new MediaHealthReport
+            {
+                GeneratedAt = DateTimeOffset.Now,
+                Issues = issues.ToList()
+            };
+
+            var markdown = MediaHealthService.BuildMarkdown(report);
+            var tableLines = markdown.Split('\n').Count(line => line.StartsWith("| "));
+
+            Assert.Equal(1 + MediaHealthService.DefaultMarkdownMaxIssues, tableLines);
+            Assert.Contains("Item299", markdown);
+            Assert.DoesNotContain("Item300", markdown);
+        }
+
+        [Fact]
+        public void BuildMarkdown_HonoursCustomMaxIssues()
+        {
+            var issues = Enumerable.Range(0, 5)
+                .Select(i => Issue("Fake4K", item: $"Item{i:000}", file: $"f{i}.mkv"))
+                .ToArray();
+            var report = new MediaHealthReport
+            {
+                GeneratedAt = DateTimeOffset.Now,
+                Issues = issues.ToList()
+            };
+
+            var markdown = MediaHealthService.BuildMarkdown(report, 2);
+            var tableLines = markdown.Split('\n').Count(line => line.StartsWith("| "));
+
+            Assert.Equal(3, tableLines);
+            Assert.Contains("Item000", markdown);
+            Assert.Contains("Item001", markdown);
+            Assert.DoesNotContain("Item002", markdown);
+        }
+
+        [Fact]
         public void BuildMarkdown_AddsDiffLineOnlyWithPreviousReport()
         {
             var report = new MediaHealthReport
