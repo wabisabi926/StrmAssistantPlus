@@ -40,7 +40,6 @@ namespace StrmAssistant.Mod
 
         private static bool _isEnabled;
         private static bool _follow302;
-        private static bool _multichannelAudioCompatibility;
         private static string[] _videoClientBlacklist = Array.Empty<string>();
         private static string[] _audioClientBlacklist = Array.Empty<string>();
         private static readonly ConcurrentDictionary<string, (DateTime Expiry, string Url)> RedirectCache =
@@ -180,7 +179,6 @@ namespace StrmAssistant.Mod
 
             _isEnabled = options.EnableStrmDirectRedirect;
             _follow302 = options.StrmDirectRedirectFollow302;
-            _multichannelAudioCompatibility = options.EnableMultichannelAudioCompatibility;
             _videoClientBlacklist = ParseClientBlacklist(options.StrmVideoDirectRedirectClientBlacklist);
             _audioClientBlacklist = ParseClientBlacklist(options.StrmAudioDirectRedirectClientBlacklist);
         }
@@ -242,7 +240,7 @@ namespace StrmAssistant.Mod
                 if (isAudio && !IsAudioDirectPlayRequest(requestContext, __0, mediaSource.Path))
                 {
                     // 客户端要的是 HLS/转码流，302 到裸音频会让它解析失败并连续跳歌，交回 Emby 中转。
-                    // 多声道源的强制转码在 UniversalAudioPrefix 里处理（更早的 DeviceProfile 阶段）。
+                    // 多声道源的直出拦截在 UniversalAudioPrefix 里处理（更早的 DeviceProfile 阶段）。
                     DisposeState(state);
                     return true;
                 }
@@ -280,9 +278,11 @@ namespace StrmAssistant.Mod
 
         /// <summary>
         /// 音乐请求在 UniversalAudioService 里会先按请求参数生成 DeviceProfile：
-        /// Container 为空时 DirectPlayProfiles 不限容器/编码，EAC3 5.1 会被判为可直出。
-        /// 客户端明确要 AAC/HLS 且开启兼容转码时，给多声道 strm 音频补上 MaxAudioChannels=2，
-        /// 让 CodecProfile 拒绝 6 声道直出，从而走 ts/aac 转码；关闭后由 Emby 自行协商。
+        /// Container 为空时 DirectPlayProfiles 不限容器/编码，EAC3 5.1 会被判为可直出，
+        /// 而 Emby 原生直出分支会返回不带 Location 的 302，客户端只能反复重试/跳歌。
+        /// 客户端明确要 AAC/HLS 时，给多声道 strm 音频补上 MaxAudioChannels=2，
+        /// 让 CodecProfile 拒绝 6 声道直出，交回 Emby HLS 转码；转码输出仍保持源声道数，
+        /// 不再强制双声道（实测安卓 Emby 可直接播放 5.1 AAC）。
         /// </summary>
         [HarmonyPrefix]
         private static void UniversalAudioPrefix(object __0)
@@ -298,7 +298,7 @@ namespace StrmAssistant.Mod
                 var audioCodec = GetPropertyValue<string>(__0, "AudioCodec");
 
                 var maxChannels = GetPropertyValue<int?>(__0, "MaxAudioChannels");
-                if (!ShouldForceStereo(_isEnabled, _multichannelAudioCompatibility, protocol, audioCodec, maxChannels))
+                if (!ShouldLimitMultichannelAudio(_isEnabled, protocol, audioCodec, maxChannels))
                     return;
 
                 var item = Plugin.LibraryManager?.GetItemById(itemId);
@@ -313,7 +313,7 @@ namespace StrmAssistant.Mod
 
                 SetPropertyValue(__0, "MaxAudioChannels", 2);
                 Plugin.Instance.Logger.Info(
-                    $"StrmDirectRedirect: 多声道 strm 音频强制转码 itemId={itemId}");
+                    $"StrmDirectRedirect: 多声道 strm 音频阻止直出，交 Emby HLS 转码 itemId={itemId}");
             }
             catch (Exception e)
             {
@@ -321,10 +321,10 @@ namespace StrmAssistant.Mod
             }
         }
 
-        internal static bool ShouldForceStereo(bool directLinkEnabled, bool compatibilityEnabled,
+        internal static bool ShouldLimitMultichannelAudio(bool directLinkEnabled,
             string transcodingProtocol, string audioCodec, int? maxAudioChannels)
         {
-            if (!directLinkEnabled || !compatibilityEnabled ||
+            if (!directLinkEnabled ||
                 string.IsNullOrWhiteSpace(transcodingProtocol) ||
                 transcodingProtocol.IndexOf("hls", StringComparison.OrdinalIgnoreCase) < 0 ||
                 string.IsNullOrWhiteSpace(audioCodec) ||
