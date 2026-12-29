@@ -17,7 +17,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 | Item | Value |
 |---|---|
-| Plugin Version | **4.0.1.10** |
+| Plugin Version | **4.0.1.11** |
 | Minimum Emby Version | 4.9.1.0 |
 | Advertised Version | 4.11.0.27 |
 | Tested On | 4.10.3.0 / 4.11.0.27 |
@@ -28,7 +28,11 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
-## Latest Optimizations (v3.0.0.66 ~ v4.0.1.10)
+## Latest Optimizations (v3.0.0.66 ~ v4.0.1.11)
+
+✅ **Music direct link and media check noise reduction (4.0.1.11)**
+- Multichannel STRM music is no longer misjudged as direct-play for HLS/transcoding requests; Emby transcodes it while keeping source channels, and the "Multichannel Audio Compatibility" switch is removed
+- Media check tightens fake-4K detection so 2880/2960 quasi-4K is no longer flagged; the Markdown report is exported on demand and lists only the first 300 critical/warning issues
 
 ✅ **Emby 4.11.0.27 Chinese search adaptation (4.0.1.10)**
 - Fixes all searches failing after upgrading to Emby 4.11.0.27; Chinese, pinyin, traditional and TMDb ID searches work again

@@ -15,6 +15,7 @@
 5. 未命中旧键且 schema 可写入时，初始化成功后记录 schema v1。
 6. 中文搜索索引方案检查（`MigrateChineseSearchOptions`）与配置布局无关，继续保留，每次启动执行。
 7. **新增可选字段不视为需要迁移的结构变更**：如 4.0.0.1 的“刮削媒体库”“包含电影”，只加字段、不搬路径，保持 schema v1，不写迁移；旧配置缺字段时使用默认值。只有移动、重命名或改变旧字段语义才升级 schema 并写迁移。
+8. **删除可选字段同样不升级 schema**：如 4.0.1.11 删除 `DirectLinkOptions.EnableMultichannelAudioCompatibility`，旧配置 JSON 中的残留字段反序列化时忽略，行为改为内置，无需迁移。
 
 ## 已删除迁移（4.0.0.0）
 
