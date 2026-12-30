@@ -73,16 +73,6 @@ namespace StrmAssistant.Web.Service
             var enableDeepDelete = Plugin.Instance.ExperienceEnhanceStore.GetOptions().Playback.EnableDeepDelete;
             var enableNotification = Plugin.Instance.ExperienceEnhanceStore.GetOptions().Notification.EnhanceNotificationSystem;
 
-            if (DryRunMode.Skip($"delete {deleteItems.Count} version item(s)", _logger))
-            {
-                return new DeleteVersionResult
-                {
-                    Status = "DryRun",
-                    WouldDeleteCount = deleteItems.Count,
-                    SkippedCount = deletePlan.UnauthorizedCount
-                };
-            }
-
             var allMountPaths = new Dictionary<string, bool?>();
             var authorizedDeleteScopes = new List<string[]>();
             var deleteFiles = new List<string>();

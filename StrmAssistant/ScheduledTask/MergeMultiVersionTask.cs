@@ -56,12 +56,6 @@ namespace StrmAssistant.ScheduledTask
 
             _logger.Info("MergeMultiVersion - Scheduled Task Execute");
 
-            if (DryRunMode.Skip("merge multi-version", _logger))
-            {
-                progress.Report(100);
-                return;
-            }
-
             // 库选项可能在上次运行后被改动（界面切换/自动分组被改写），先清缓存
             Mod.MergeMultiVersion.ClearSeriesGroupingCache();
 

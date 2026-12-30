@@ -73,8 +73,6 @@ namespace StrmAssistant.Web.Service
 
             if (itemById is null) return;
 
-            if (DryRunMode.Skip($"clear media info for {itemById.Name}", Plugin.Instance.Logger)) return;
-
             Plugin.MediaInfoApi.ClearMediaInfoJson(itemById, "Clear Media Info Menu");
         }
 
@@ -150,14 +148,6 @@ namespace StrmAssistant.Web.Service
             if (items.Count == 0)
             {
                 response.Message = Resources.MediaInfoMenu_NoSupportedItems;
-                return response;
-            }
-
-            if (DryRunMode.Skip($"delete media info for {items.Count} item(s)", Plugin.Instance.Logger))
-            {
-                response.Message = Resources.MediaInfoMenu_DryRun;
-                response.Processed = items.Count;
-                response.Skipped = items.Count;
                 return response;
             }
 

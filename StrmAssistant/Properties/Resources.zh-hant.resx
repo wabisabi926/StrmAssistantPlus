@@ -1663,15 +1663,6 @@
   <data name="ExperienceEnhanceOptions_Group_Playback" xml:space="preserve">
     <value>播放、清理與安全</value>
   </data>
-  <data name="ExperienceEnhanceOptions_Group_Safety" xml:space="preserve">
-    <value>安全</value>
-  </data>
-  <data name="ExperienceEnhanceOptions_DryRun_Dry_Run" xml:space="preserve">
-    <value>演練模式</value>
-  </data>
-  <data name="ExperienceEnhanceOptions_DryRun_Description" xml:space="preserve">
-    <value>清除片頭片尾標記、清理媒體資訊、刪除版本等破壞性操作僅記錄日誌，不寫庫、不刪檔案。社群評分統一等可重跑的中繼資料覆蓋不受此開關影響。預設關閉。</value>
-  </data>
   <data name="ExperienceEnhanceOptions_Group_Notification" xml:space="preserve">
     <value>通知</value>
   </data>
@@ -1798,9 +1789,6 @@
   <data name="MediaInfoMenu_NoSupportedItems" xml:space="preserve">
     <value>所選項目無可處理影片。</value>
   </data>
-  <data name="MediaInfoMenu_DryRun" xml:space="preserve">
-    <value>演練模式：未刪除任何媒體資訊。</value>
-  </data>
   <data name="PluginConfigurationCorrupt" xml:space="preserve">
     <value>設定已損毀。請修復或刪除後重新啟動 Emby。</value>
   </data>
@@ -1848,9 +1836,6 @@
   </data>
   <data name="Overview_Status_None" xml:space="preserve">
     <value>—</value>
-  </data>
-  <data name="Overview_Status_DryRun" xml:space="preserve">
-    <value>　· 演練模式</value>
   </data>
   <data name="Overview_Status_Conflict" xml:space="preserve">
     <value>　· 衝突外掛：{0}</value>
@@ -1965,8 +1950,5 @@
   </data>
   <data name="ScheduledTask_Category_PluginUpdate" xml:space="preserve">
     <value>外掛更新</value>
-  </data>
-  <data name="ExperienceEnhanceOptions_DryRunPreview" xml:space="preserve">
-    <value>演練：將拆分 {0} 組</value>
   </data>
 </root>

@@ -137,7 +137,7 @@ namespace StrmAssistant.Common
             }
         }
 
-        /// <summary>按当前配置扫描全部电影与剧集并写回。评分覆盖可重跑，不受演练模式影响。</summary>
+        /// <summary>按当前配置扫描全部电影与剧集并写回。评分覆盖可重跑。</summary>
         public async Task<CommunityRatingUnifyReport> UnifyAllAsync(IProgress<double> progress,
             CancellationToken cancellationToken)
         {

@@ -36,12 +36,6 @@ namespace StrmAssistant.ScheduledTask
 
             _logger.Info("DeletePerson - Number of Persons: " + personItems.Length);
 
-            if (DryRunMode.Skip($"delete {personItems.Length} person item(s)", _logger))
-            {
-                progress.Report(100);
-                return Task.CompletedTask;
-            }
-
             _libraryManager.DeleteItems(personItems.Select(i => i.InternalId).ToArray());
 
             progress.Report(100.0);

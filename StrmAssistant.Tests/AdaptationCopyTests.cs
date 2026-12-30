@@ -60,9 +60,6 @@ namespace StrmAssistant.Tests
         [InlineData("zh-CN", "MediaInfoMenu_NoSupportedItems", "所选项目无可处理视频")]
         [InlineData("zh-Hant", "MediaInfoMenu_NoSupportedItems", "所選項目無可處理影片")]
         [InlineData("en-US", "MediaInfoMenu_NoSupportedItems", "no supported videos")]
-        [InlineData("zh-CN", "MediaInfoMenu_DryRun", "未删除任何媒体信息")]
-        [InlineData("zh-Hant", "MediaInfoMenu_DryRun", "未刪除任何媒體資訊")]
-        [InlineData("en-US", "MediaInfoMenu_DryRun", "no media info was deleted")]
         public void CorrectedCopy_UsesVerifiedCapabilityWording(string cultureName, string key, string expected)
         {
             var value = Resources.ResourceManager.GetString(key, CultureInfo.GetCultureInfo(cultureName));

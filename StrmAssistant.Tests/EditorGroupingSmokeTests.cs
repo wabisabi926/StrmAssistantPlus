@@ -229,10 +229,7 @@ namespace StrmAssistant.Tests
 
             var playback = groups.First(g => NameOrId(g, "Playback"));
             var playbackItems = playback.EditorItems.ToList();
-            Assert.Contains(playbackItems, i => NameOrId(i, "DryRun"));
             Assert.Contains(playbackItems, i => NameOrId(i, "EnableDeepDelete"));
-            Assert.True(playbackItems.FindIndex(i => NameOrId(i, "DryRun")) >
-                        playbackItems.FindIndex(i => NameOrId(i, "EnableDeepDelete")));
             Assert.Contains(playbackItems, i => i.Id == "Playback.LibraryScopePlayProgress");
             Assert.DoesNotContain(groups, g => NameOrId(g, "AdvancedPlayback"));
             Assert.DoesNotContain(groups, g => NameOrId(g, "Safety"));

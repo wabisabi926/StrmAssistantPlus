@@ -69,18 +69,17 @@ namespace StrmAssistant.Options.View
             await Task.Delay(10.ms());
 
             var total = movies.Count;
-            var dryRun = DryRunMode.Skip("split multi-version movies", Plugin.Instance.Logger);
             var current = 0;
 
             foreach (var item in movies)
             {
-                if (!dryRun) _libraryManager.SplitItems(item);
+                _libraryManager.SplitItems(item);
                 current++;
                 var percentDone = current * 100 / total;
                 var adjustedProgress = 20 + percentDone * 80 / 100;
                 progressItem.PercentComplete = adjustedProgress;
                 Plugin.Instance.Logger.Info(
-                    $"MergeMovie - Split group{(dryRun ? " (dry run)" : string.Empty)} " +
+                    $"MergeMovie - Split group " +
                     $"{current}/{total} - {item.Path}");
                 RaiseUIViewInfoChanged();
                 await Task.Delay(10.ms());
@@ -88,9 +87,7 @@ namespace StrmAssistant.Options.View
 
             ExperienceEnhanceOptions.Merge.SplitMoviesButton.IsEnabled = true;
             progressItem.HasPercentage = false;
-            progressItem.SecondaryText = dryRun
-                ? string.Format(Resources.ExperienceEnhanceOptions_DryRunPreview, total)
-                : Resources.Operation_Success;
+            progressItem.SecondaryText = Resources.Operation_Success;
             progressItem.Icon = IconNames.info;
             progressItem.Status = ItemStatus.Succeeded;
             RaiseUIViewInfoChanged();

@@ -47,12 +47,6 @@ namespace StrmAssistant.ScheduledTask
 
             _logger.Info($"RebuildUserDataKeys - {total} item(s) to process");
 
-            if (DryRunMode.Skip($"rebuild user data keys for {total} item(s)", _logger))
-            {
-                progress.Report(100);
-                return;
-            }
-
             foreach (var item in items)
             {
                 cancellationToken.ThrowIfCancellationRequested();

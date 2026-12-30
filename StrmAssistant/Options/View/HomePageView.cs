@@ -140,11 +140,6 @@ namespace StrmAssistant.Options.View
                     text += string.Format(Resources.Overview_Status_Conflict, string.Join(", ", conflicts));
                 }
 
-                if (DryRunMode.Enabled)
-                {
-                    text += Resources.Overview_Status_DryRun;
-                }
-
                 if (MemoryGuard.IsRestartPending && MemoryGuard.RestartAtUtc.HasValue)
                 {
                     var seconds = Math.Max(0,
@@ -155,7 +150,7 @@ namespace StrmAssistant.Options.View
 
                 var status = MemoryGuard.IsRestartPending || conflicts.Length > 0 || percent >= 90
                     ? ItemStatus.Failed
-                    : percent >= 75 || !indexInSync || DryRunMode.Enabled
+                    : percent >= 75 || !indexInSync
                         ? ItemStatus.Warning
                         : ItemStatus.Succeeded;
 
@@ -211,13 +206,6 @@ namespace StrmAssistant.Options.View
 
                 case "ClearMetadataCache":
                 {
-                    if (DryRunMode.Skip("clear passive metadata cache", Plugin.Instance.Logger))
-                    {
-                        PopulateOverview();
-                        RaiseUIViewInfoChanged();
-                        return Task.FromResult<IPluginUIView>(this);
-                    }
-
                     var removed = LocalMetadataCache.ClearPassiveCache();
 
                     Plugin.Instance.Logger.Info($"HomePage - 手动清理元数据被动缓存: {removed} 个文件");

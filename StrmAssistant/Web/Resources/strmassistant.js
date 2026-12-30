@@ -346,12 +346,6 @@ define([
                             toast(message);
                             return;
                         }
-                        if (status === 'DryRun') {
-                            toast(locale === 'zh-cn' ? '演练完成，未删除内容。' :
-                                (['zh-hk', 'zh-tw'].includes(locale) ? '演練完成，未刪除內容。' :
-                                    'Dry run completed. Nothing was deleted.'));
-                            return;
-                        }
                         if (toastDeleteVersionStatus(status, locale)) return;
                         if (status === 'RolledBack') {
                             toast(locale === 'zh-cn' ? '删除失败，文件已回滚，请查看服务器日志。' :

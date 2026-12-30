@@ -49,12 +49,6 @@ namespace StrmAssistant.ScheduledTask
                 return;
             }
 
-            if (DryRunMode.Skip("normalize track language tags", logger))
-            {
-                progress.Report(100);
-                return;
-            }
-
             var persistMediaInfoMode =
                 Plugin.Instance.MediaInfoExtractStore.GetOptions().MediaInfoPersist.PersistMediaInfoMode;
             logger.Info("TrackLanguage - Persist MediaInfo Mode: " + persistMediaInfoMode);

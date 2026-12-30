@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using StrmAssistant.Mod;
@@ -13,15 +12,7 @@ namespace StrmAssistant.Tests
         {
             var state = new Dictionary<string, bool?> { ["movie.mkv"] = true };
 
-            Assert.True(EnhanceNotificationSystem.ShouldNotifyDelete(null, state, false));
-        }
-
-        [Fact]
-        public void ShouldNotNotify_WhenDryRun()
-        {
-            var state = new Dictionary<string, bool?> { ["movie.mkv"] = true };
-
-            Assert.False(EnhanceNotificationSystem.ShouldNotifyDelete(null, state, true));
+            Assert.True(EnhanceNotificationSystem.ShouldNotifyDelete(null, state));
         }
 
         [Fact]
@@ -29,15 +20,15 @@ namespace StrmAssistant.Tests
         {
             var state = new Dictionary<string, bool?> { ["movie.mkv"] = true };
 
-            Assert.False(EnhanceNotificationSystem.ShouldNotifyDelete(new IOException("failed"), state, false));
+            Assert.False(EnhanceNotificationSystem.ShouldNotifyDelete(new IOException("failed"), state));
         }
 
         [Fact]
         public void ShouldNotNotify_WhenNoDeleteWasPrepared()
         {
-            Assert.False(EnhanceNotificationSystem.ShouldNotifyDelete(null, null, false));
+            Assert.False(EnhanceNotificationSystem.ShouldNotifyDelete(null, null));
             Assert.False(EnhanceNotificationSystem.ShouldNotifyDelete(null,
-                new Dictionary<string, bool?>(), false));
+                new Dictionary<string, bool?>()));
         }
     }
 }

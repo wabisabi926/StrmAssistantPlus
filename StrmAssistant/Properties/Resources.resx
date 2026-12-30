@@ -1741,15 +1741,6 @@
   <data name="ExperienceEnhanceOptions_Group_Playback" xml:space="preserve">
     <value>Playback, Cleanup &amp; Safety</value>
   </data>
-  <data name="ExperienceEnhanceOptions_Group_Safety" xml:space="preserve">
-    <value>Safety</value>
-  </data>
-  <data name="ExperienceEnhanceOptions_DryRun_Dry_Run" xml:space="preserve">
-    <value>Dry Run</value>
-  </data>
-  <data name="ExperienceEnhanceOptions_DryRun_Description" xml:space="preserve">
-    <value>Destructive operations such as clearing intro/credits markers, clearing media info, or deleting versions only write logs; nothing is saved or deleted. Re-runnable metadata overwrites such as community rating unification are not affected. Default is off.</value>
-  </data>
   <data name="ExperienceEnhanceOptions_Group_Notification" xml:space="preserve">
     <value>Notification</value>
   </data>
@@ -1876,9 +1867,6 @@
   <data name="MediaInfoMenu_NoSupportedItems" xml:space="preserve">
     <value>The selection contains no supported videos.</value>
   </data>
-  <data name="MediaInfoMenu_DryRun" xml:space="preserve">
-    <value>Dry run: no media info was deleted.</value>
-  </data>
   <data name="PluginConfigurationCorrupt" xml:space="preserve">
     <value>The configuration is corrupt. Repair or delete it, then restart Emby.</value>
   </data>
@@ -1926,9 +1914,6 @@
   </data>
   <data name="Overview_Status_None" xml:space="preserve">
     <value>—</value>
-  </data>
-  <data name="Overview_Status_DryRun" xml:space="preserve">
-    <value> · dry run</value>
   </data>
   <data name="Overview_Status_Conflict" xml:space="preserve">
     <value>  · conflicting plugins: {0}</value>
@@ -2043,8 +2028,5 @@
   </data>
   <data name="ScheduledTask_Category_PluginUpdate" xml:space="preserve">
     <value>Plugin Update</value>
-  </data>
-  <data name="ExperienceEnhanceOptions_DryRunPreview" xml:space="preserve">
-    <value>Dry run: {0} group(s) would be split.</value>
   </data>
 </root>

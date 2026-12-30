@@ -15,7 +15,7 @@ namespace StrmAssistant.ScheduledTask
     /// 这是社区评分的唯一写入口；豆瓣虽共用入口，但取分走豆瓣缓存/快照/轻量接口，不共用
     /// CommunityRatingService 的 TMDB / IMDb 取分路径。
     ///
-    /// 评分覆盖可重跑，不受演练模式影响；演练只拦截破坏性操作。
+    /// 评分覆盖可重跑。
     /// 默认不自动触发，由管理员在计划任务页手动运行。
     /// </summary>
     public class UnifyCommunityRatingTask : IScheduledTask

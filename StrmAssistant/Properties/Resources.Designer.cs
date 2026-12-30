@@ -4600,33 +4600,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string ExperienceEnhanceOptions_DryRun_Description {
-            get {
-                return ResourceManager.GetString("ExperienceEnhanceOptions_DryRun_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ExperienceEnhanceOptions_DryRun_Dry_Run {
-            get {
-                return ResourceManager.GetString("ExperienceEnhanceOptions_DryRun_Dry_Run", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ExperienceEnhanceOptions_Group_Safety {
-            get {
-                return ResourceManager.GetString("ExperienceEnhanceOptions_Group_Safety", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string GeneralOptions_VerifyMetadataCache_NotEnabled {
             get {
                 return ResourceManager.GetString("GeneralOptions_VerifyMetadataCache_NotEnabled", resourceCulture);
@@ -4648,15 +4621,6 @@ namespace StrmAssistant.Properties {
         public static string GeneralOptions_VerifyMetadataCache_Verify_Metadata_Cache {
             get {
                 return ResourceManager.GetString("GeneralOptions_VerifyMetadataCache_Verify_Metadata_Cache", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string Overview_Status_DryRun {
-            get {
-                return ResourceManager.GetString("Overview_Status_DryRun", resourceCulture);
             }
         }
 
@@ -5617,15 +5581,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string MediaInfoMenu_DryRun {
-            get {
-                return ResourceManager.GetString("MediaInfoMenu_DryRun", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string MediaInfoMenu_NoSupportedItems {
             get {
                 return ResourceManager.GetString("MediaInfoMenu_NoSupportedItems", resourceCulture);
@@ -5692,15 +5647,6 @@ namespace StrmAssistant.Properties {
         public static string ScheduledTask_Category_PluginUpdate {
             get {
                 return ResourceManager.GetString("ScheduledTask_Category_PluginUpdate", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ExperienceEnhanceOptions_DryRunPreview {
-            get {
-                return ResourceManager.GetString("ExperienceEnhanceOptions_DryRunPreview", resourceCulture);
             }
         }
 

@@ -35,10 +35,6 @@ namespace StrmAssistant.Options
         [DisplayNameL("ExperienceEnhanceOptions_Group_Playback", typeof(Resources))]
         public ExperiencePlaybackOptions Playback { get; set; } = new ExperiencePlaybackOptions();
 
-        /// <summary>安全：演练模式，破坏性操作只记录不执行。</summary>
-        [DisplayNameL("ExperienceEnhanceOptions_Group_Safety", typeof(Resources))]
-        public SafetyOptions Safety { get; set; } = new SafetyOptions();
-
         /// <summary>通知：自定义通知与触发字段；剧集摘要取决于 Emby 通知接口支持情况。</summary>
         [DisplayNameL("ExperienceEnhanceOptions_Group_Notification", typeof(Resources))]
         public ExperienceNotificationOptions Notification { get; set; } = new ExperienceNotificationOptions();
@@ -74,7 +70,7 @@ namespace StrmAssistant.Options
                     new EditorGroupSpec(Resources.ExperienceEnhanceOptions_Group_MultipleVersions,
                         "MultipleVersions", "Merge", "Display"),
                     new EditorGroupSpec(Resources.ExperienceEnhanceOptions_Group_Playback,
-                        "Playback", "Playback", "Safety"),
+                        "Playback", "Playback"),
                     new EditorGroupSpec(Resources.ItemDisplayOptions_EditorTitle_Item_Display,
                         "ItemDisplay", "ItemDisplay"),
                     new EditorGroupSpec(Resources.LibraryOrderOptions_EditorTitle_Library_and_Order,

@@ -229,9 +229,9 @@ namespace StrmAssistant.Mod
             }
         }
 
-        internal static bool ShouldNotifyDelete(Exception exception, Dictionary<string, bool?> state, bool dryRun)
+        internal static bool ShouldNotifyDelete(Exception exception, Dictionary<string, bool?> state)
         {
-            return !dryRun && exception is null && state != null && state.Count > 0;
+            return exception is null && state != null && state.Count > 0;
         }
 
         private static void OnItemRemoved(object sender, ItemChangeEventArgs e)
@@ -246,7 +246,7 @@ namespace StrmAssistant.Mod
                 var user = entry.Payload as User;
                 if (user == null) return;
 
-                if (!ShouldNotifyDelete(null, entry.MountPaths, DryRunMode.Enabled)) return;
+                if (!ShouldNotifyDelete(null, entry.MountPaths)) return;
 
                 BackgroundTaskRunner.Run("DeepDelete.Notify", () =>
                     Plugin.NotificationApi.DeepDeleteSendNotification(item, user,
