@@ -36,10 +36,6 @@ namespace StrmAssistant.Properties {
             get { return ResourceManager.GetString("Operation_Failed", resourceCulture); }
         }
 
-        public static string ScheduledTask_StartFailed {
-            get { return ResourceManager.GetString("ScheduledTask_StartFailed", resourceCulture); }
-        }
-
         public static string MetadataCacheVerify_Failed {
             get { return ResourceManager.GetString("MetadataCacheVerify_Failed", resourceCulture); }
         }
@@ -52,36 +48,8 @@ namespace StrmAssistant.Properties {
             get { return ResourceManager.GetString("PluginUpdate_Error_NoVersion", resourceCulture); }
         }
 
-        public static string PluginUpdate_Error_NoAsset {
-            get { return ResourceManager.GetString("PluginUpdate_Error_NoAsset", resourceCulture); }
-        }
-
-        public static string PluginUpdate_Error_CurrentDllNotFound {
-            get { return ResourceManager.GetString("PluginUpdate_Error_CurrentDllNotFound", resourceCulture); }
-        }
-
-        public static string PluginUpdate_Error_ReplaceFailed {
-            get { return ResourceManager.GetString("PluginUpdate_Error_ReplaceFailed", resourceCulture); }
-        }
-
         public static string PluginUpdate_Error_Prerelease {
             get { return ResourceManager.GetString("PluginUpdate_Error_Prerelease", resourceCulture); }
-        }
-
-        public static string PluginUpdate_Error_SizeMismatch {
-            get { return ResourceManager.GetString("PluginUpdate_Error_SizeMismatch", resourceCulture); }
-        }
-
-        public static string PluginUpdate_Error_DigestMismatch {
-            get { return ResourceManager.GetString("PluginUpdate_Error_DigestMismatch", resourceCulture); }
-        }
-
-        public static string PluginUpdate_Error_AssemblyMismatch {
-            get { return ResourceManager.GetString("PluginUpdate_Error_AssemblyMismatch", resourceCulture); }
-        }
-
-        public static string PluginUpdate_Error_VersionMismatch {
-            get { return ResourceManager.GetString("PluginUpdate_Error_VersionMismatch", resourceCulture); }
         }
 
         private static global::System.Resources.ResourceManager resourceMan;
@@ -4488,33 +4456,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string ScheduledTasks_AlreadyRunning {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_AlreadyRunning", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ScheduledTasks_NotFound {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_NotFound", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ScheduledTasks_Started {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_Started", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string GeneralOptions_ClearMetadataCacheResult_Cleared {
             get {
                 return ResourceManager.GetString("GeneralOptions_ClearMetadataCacheResult_Cleared", resourceCulture);
@@ -4686,87 +4627,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string GeneralOptions_ConfigTransferFolder_Config_Transfer_Folder {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ConfigTransferFolder_Config_Transfer_Folder", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_ConfigTransferFolder_Description {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ConfigTransferFolder_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_ConfigTransfer_Exported {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ConfigTransfer_Exported", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_ConfigTransfer_Failed {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ConfigTransfer_Failed", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_ConfigTransfer_FileMissing {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ConfigTransfer_FileMissing", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_ConfigTransfer_Imported {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ConfigTransfer_Imported", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_ExportConfig_Export_Config {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ExportConfig_Export_Config", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_ImportConfig_Confirm {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ImportConfig_Confirm", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_ImportConfig_Import_Config {
-            get {
-                return ResourceManager.GetString("GeneralOptions_ImportConfig_Import_Config", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string GeneralOptions_VerifyMetadataCache_NotEnabled {
             get {
                 return ResourceManager.GetString("GeneralOptions_VerifyMetadataCache_NotEnabled", resourceCulture);
@@ -4788,15 +4648,6 @@ namespace StrmAssistant.Properties {
         public static string GeneralOptions_VerifyMetadataCache_Verify_Metadata_Cache {
             get {
                 return ResourceManager.GetString("GeneralOptions_VerifyMetadataCache_Verify_Metadata_Cache", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string GeneralOptions_Group_ConfigTransfer {
-            get {
-                return ResourceManager.GetString("GeneralOptions_Group_ConfigTransfer", resourceCulture);
             }
         }
 
@@ -5586,78 +5437,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string PluginUpdateOptions_AutoDownloadUpdate_Auto_Download_Updates {
-            get {
-                return ResourceManager.GetString("PluginUpdateOptions_AutoDownloadUpdate_Auto_Download_Updates", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdateOptions_AutoDownloadUpdate_Description {
-            get {
-                return ResourceManager.GetString("PluginUpdateOptions_AutoDownloadUpdate_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdateOptions_CheckUpdate_Check_for_Updates {
-            get {
-                return ResourceManager.GetString("PluginUpdateOptions_CheckUpdate_Check_for_Updates", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdateOptions_EditorTitle_Plugin_Update {
-            get {
-                return ResourceManager.GetString("PluginUpdateOptions_EditorTitle_Plugin_Update", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdateOptions_GitHubProxy_Description {
-            get {
-                return ResourceManager.GetString("PluginUpdateOptions_GitHubProxy_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdateOptions_GitHubProxy_GitHub_Proxy {
-            get {
-                return ResourceManager.GetString("PluginUpdateOptions_GitHubProxy_GitHub_Proxy", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdateOptions_GitHubToken_Description {
-            get {
-                return ResourceManager.GetString("PluginUpdateOptions_GitHubToken_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdateOptions_GitHubToken_GitHub_Token {
-            get {
-                return ResourceManager.GetString("PluginUpdateOptions_GitHubToken_GitHub_Token", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string PluginUpdateTask_Description_Checks_GitHub_Releases_and_optionally_updates {
             get {
                 return ResourceManager.GetString("PluginUpdateTask_Description_Checks_GitHub_Releases_and_optionally_updates", resourceCulture);
@@ -5694,24 +5473,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string PluginUpdate_Activity_Updated {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Activity_Updated", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Notify_Failed {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Notify_Failed", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string PluginUpdate_Notify_MajorAvailable {
             get {
                 return ResourceManager.GetString("PluginUpdate_Notify_MajorAvailable", resourceCulture);
@@ -5730,78 +5491,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string PluginUpdate_Notify_Updated {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Notify_Updated", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Status_Failed {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Status_Failed", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Status_MajorAvailable {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Status_MajorAvailable", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Status_NeverChecked {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Status_NeverChecked", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Status_Summary {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Status_Summary", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Status_UpToDate {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Status_UpToDate", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Status_UpdateAvailable {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Status_UpdateAvailable", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Status_Updated {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Status_Updated", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string PluginUpdate_Error_ApiForbidden {
             get {
                 return ResourceManager.GetString("PluginUpdate_Error_ApiForbidden", resourceCulture);
@@ -5814,24 +5503,6 @@ namespace StrmAssistant.Properties {
         public static string PluginUpdate_Error_ApiNotFound {
             get {
                 return ResourceManager.GetString("PluginUpdate_Error_ApiNotFound", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Error_DownloadForbidden {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Error_DownloadForbidden", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Error_DownloadNotFound {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Error_DownloadNotFound", resourceCulture);
             }
         }
 
@@ -5877,15 +5548,6 @@ namespace StrmAssistant.Properties {
         public static string PluginUpdate_Error_FallbackParse {
             get {
                 return ResourceManager.GetString("PluginUpdate_Error_FallbackParse", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string PluginUpdate_Error_MissingDigest {
-            get {
-                return ResourceManager.GetString("PluginUpdate_Error_MissingDigest", resourceCulture);
             }
         }
 
@@ -6093,51 +5755,6 @@ namespace StrmAssistant.Properties {
         public static string IntroSkipOptions_UnlockIntroSkip_Intro_Credits_Enhanced {
             get {
                 return ResourceManager.GetString("IntroSkipOptions_UnlockIntroSkip_Intro_Credits_Enhanced", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ConfigImport_EmptyBody {
-            get {
-                return ResourceManager.GetString("ConfigImport_EmptyBody", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ConfigImport_Failed {
-            get {
-                return ResourceManager.GetString("ConfigImport_Failed", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ConfigImport_InvalidJson {
-            get {
-                return ResourceManager.GetString("ConfigImport_InvalidJson", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ConfigImport_MissingValues {
-            get {
-                return ResourceManager.GetString("ConfigImport_MissingValues", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ConfigImport_TooLarge {
-            get {
-                return ResourceManager.GetString("ConfigImport_TooLarge", resourceCulture);
             }
         }
 

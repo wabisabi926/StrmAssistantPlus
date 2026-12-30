@@ -20,9 +20,6 @@
   <data name="Operation_Failed" xml:space="preserve">
     <value>操作失敗，請查看伺服器日誌。</value>
   </data>
-  <data name="ScheduledTask_StartFailed" xml:space="preserve">
-    <value>任務啟動失敗，請查看伺服器日誌。</value>
-  </data>
   <data name="MetadataCacheVerify_Failed" xml:space="preserve">
     <value>元資料快取對帳失敗，請查看伺服器日誌。</value>
   </data>
@@ -32,29 +29,8 @@
   <data name="PluginUpdate_Error_NoVersion" xml:space="preserve">
     <value>發布版本中沒有可識別的版本號。</value>
   </data>
-  <data name="PluginUpdate_Error_NoAsset" xml:space="preserve">
-    <value>發布版本 {0} 中沒有符合的 DLL 資產。</value>
-  </data>
-  <data name="PluginUpdate_Error_CurrentDllNotFound" xml:space="preserve">
-    <value>無法定位目前外掛 DLL。</value>
-  </data>
-  <data name="PluginUpdate_Error_ReplaceFailed" xml:space="preserve">
-    <value>取代外掛檔案失敗，下載檔案已保留。</value>
-  </data>
   <data name="PluginUpdate_Error_Prerelease" xml:space="preserve">
     <value>最新發布版本為草稿或預發布版本。</value>
-  </data>
-  <data name="PluginUpdate_Error_SizeMismatch" xml:space="preserve">
-    <value>下載檔案大小與發布資產不一致。</value>
-  </data>
-  <data name="PluginUpdate_Error_DigestMismatch" xml:space="preserve">
-    <value>下載檔案 SHA-256 校驗失敗。</value>
-  </data>
-  <data name="PluginUpdate_Error_AssemblyMismatch" xml:space="preserve">
-    <value>下載檔案不是目前外掛程式集。</value>
-  </data>
-  <data name="PluginUpdate_Error_VersionMismatch" xml:space="preserve">
-    <value>下載檔案版本與發布版本不一致。</value>
   </data>
   <data name="PluginOptions_EditorTitle_Strm_Extract" xml:space="preserve">
     <value>媒體資訊</value>
@@ -1705,9 +1681,6 @@
   <data name="GeneralOptions_Group_Memory" xml:space="preserve">
     <value>記憶體管理</value>
   </data>
-  <data name="GeneralOptions_Group_ConfigTransfer" xml:space="preserve">
-    <value>設定備份與還原</value>
-  </data>
   <data name="GeneralOptions_Group_RuntimeStatus" xml:space="preserve">
     <value>維護工具</value>
   </data>
@@ -1810,30 +1783,6 @@
   <data name="ExperienceEnhanceOptions_EnableServerSideVersionLabel_Write_the_same_label_into_MediaSourceInfo_Name_so_Kodi_Apple_TV_and_mobile_apps_see_it_too__Only_applies_when_a_title_has_multiple_versions__Default_is_OFF_" xml:space="preserve">
     <value>將版本標籤寫入伺服器媒體來源名稱；僅限多版本條目，且標籤來源不能為系統預設。預設關閉。</value>
   </data>
-  <data name="ScheduledTasks_Started" xml:space="preserve">
-    <value>已開始執行：{0}</value>
-  </data>
-  <data name="ScheduledTasks_AlreadyRunning" xml:space="preserve">
-    <value>任務正在執行：{0}</value>
-  </data>
-  <data name="ScheduledTasks_NotFound" xml:space="preserve">
-    <value>任務不存在：{0}</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransferFolder_Config_Transfer_Folder" xml:space="preserve">
-    <value>設定匯出/匯入目錄</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransferFolder_Description" xml:space="preserve">
-    <value>留空使用外掛設定目錄。匯出寫入 StrmAssistant-Config.json，匯入讀取同名檔案。</value>
-  </data>
-  <data name="GeneralOptions_ExportConfig_Export_Config" xml:space="preserve">
-    <value>匯出設定</value>
-  </data>
-  <data name="GeneralOptions_ImportConfig_Import_Config" xml:space="preserve">
-    <value>匯入設定</value>
-  </data>
-  <data name="GeneralOptions_ImportConfig_Confirm" xml:space="preserve">
-    <value>將用此檔案覆蓋目前設定，確定繼續？</value>
-  </data>
   <data name="GeneralOptions_VerifyMetadataCache_Verify_Metadata_Cache" xml:space="preserve">
     <value>核對元資料快取</value>
   </data>
@@ -1851,33 +1800,6 @@
   </data>
   <data name="MediaInfoMenu_DryRun" xml:space="preserve">
     <value>演練模式：未刪除任何媒體資訊。</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransfer_Exported" xml:space="preserve">
-    <value>設定已匯出至：{0}</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransfer_FileMissing" xml:space="preserve">
-    <value>找不到設定檔：{0}</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransfer_Imported" xml:space="preserve">
-    <value>設定匯入：成功 {0} 項，拒絕 {1} 項，失敗 {2} 項，回讀不一致 {3} 項</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransfer_Failed" xml:space="preserve">
-    <value>設定操作失敗：{0}</value>
-  </data>
-  <data name="ConfigImport_EmptyBody" xml:space="preserve">
-    <value>請求內容為空，請選擇設定檔。</value>
-  </data>
-  <data name="ConfigImport_TooLarge" xml:space="preserve">
-    <value>設定檔超過 1 MB 上限。</value>
-  </data>
-  <data name="ConfigImport_MissingValues" xml:space="preserve">
-    <value>設定檔缺少 values 欄位。</value>
-  </data>
-  <data name="ConfigImport_InvalidJson" xml:space="preserve">
-    <value>設定檔 JSON 無效：{0}。</value>
-  </data>
-  <data name="ConfigImport_Failed" xml:space="preserve">
-    <value>匯入失敗：{0}。請查看伺服器日誌。</value>
   </data>
   <data name="PluginConfigurationCorrupt" xml:space="preserve">
     <value>設定已損毀。請修復或刪除後重新啟動 Emby。</value>
@@ -1969,83 +1891,26 @@
   <data name="IntroSkipOptions_MinOpeningPlotDurationSeconds_Description" xml:space="preserve">
     <value>首次快進起點超過此值時，將片頭起點記為 0；範圍 30–120，預設 60。</value>
   </data>
-  <data name="PluginUpdateOptions_EditorTitle_Plugin_Update" xml:space="preserve">
-    <value>外掛更新</value>
-  </data>
-  <data name="PluginUpdateOptions_CheckUpdate_Check_for_Updates" xml:space="preserve">
-    <value>檢查更新</value>
-  </data>
-  <data name="PluginUpdateOptions_AutoDownloadUpdate_Auto_Download_Updates" xml:space="preserve">
-    <value>自動下載更新</value>
-  </data>
-  <data name="PluginUpdateOptions_AutoDownloadUpdate_Description" xml:space="preserve">
-    <value>自動安裝同一主版本更新；主版本升級需手動處理。預設關閉。</value>
-  </data>
-  <data name="PluginUpdateOptions_GitHubToken_GitHub_Token" xml:space="preserve">
-    <value>GitHub Token</value>
-  </data>
-  <data name="PluginUpdateOptions_GitHubToken_Description" xml:space="preserve">
-    <value>可選。提高 GitHub API 限額（未登入 60 次/小時/IP，登入後 5000 次/小時）。僅在直連時傳送，不經過代理。</value>
-  </data>
-  <data name="PluginUpdateOptions_GitHubProxy_GitHub_Proxy" xml:space="preserve">
-    <value>GitHub 代理</value>
-  </data>
-  <data name="PluginUpdateOptions_GitHubProxy_Description" xml:space="preserve">
-    <value>可選。GitHub 存取加速前綴（如鏡像位址），留空直連。API 限額用盡時會嘗試 Releases 頁面回退。</value>
-  </data>
   <data name="PluginUpdateTask_Name_Check_Plugin_Updates" xml:space="preserve">
     <value>檢查外掛更新</value>
   </data>
   <data name="PluginUpdateTask_Description_Checks_GitHub_Releases_and_optionally_updates" xml:space="preserve">
-    <value>每週檢查官方 GitHub Release；啟用自動下載後安裝同一主版本的更新，更新後需重新啟動 Emby。</value>
-  </data>
-  <data name="PluginUpdate_Status_NeverChecked" xml:space="preserve">
-    <value>尚未檢查</value>
-  </data>
-  <data name="PluginUpdate_Status_Summary" xml:space="preserve">
-    <value>目前 {0} · 最新 {1} · 檢查於 {2}</value>
-  </data>
-  <data name="PluginUpdate_Status_UpToDate" xml:space="preserve">
-    <value>已是最新</value>
-  </data>
-  <data name="PluginUpdate_Status_UpdateAvailable" xml:space="preserve">
-    <value>可更新至 {0}</value>
-  </data>
-  <data name="PluginUpdate_Status_Updated" xml:space="preserve">
-    <value>已更新至 {0}，重新啟動後生效</value>
-  </data>
-  <data name="PluginUpdate_Status_MajorAvailable" xml:space="preserve">
-    <value>發現新的主版本 {0}，請手動升級。</value>
-  </data>
-  <data name="PluginUpdate_Status_Failed" xml:space="preserve">
-    <value>檢查失敗</value>
+    <value>每週檢查官方 GitHub Release，發現新版本時只通知；請手動下載安裝。</value>
   </data>
   <data name="PluginUpdate_Notify_UpdateAvailable" xml:space="preserve">
     <value>發現外掛更新 {0}。</value>
   </data>
-  <data name="PluginUpdate_Notify_Updated" xml:space="preserve">
-    <value>外掛已更新至 {0}，請重新啟動 Emby 生效。</value>
-  </data>
   <data name="PluginUpdate_Notify_MajorAvailable" xml:space="preserve">
     <value>發現新的主版本 {0}，請閱讀更新說明後手動升級。</value>
   </data>
-  <data name="PluginUpdate_Notify_Failed" xml:space="preserve">
-    <value>外掛更新失敗：{0}</value>
-  </data>
   <data name="PluginUpdate_Error_ApiForbidden" xml:space="preserve">
     <value>GitHub 拒絕存取或限流（403/429），請檢查請求限額或代理。</value>
-  </data>
-  <data name="PluginUpdate_Error_DownloadForbidden" xml:space="preserve">
-    <value>外掛下載失敗（403/429），請檢查發布資產或代理。</value>
   </data>
   <data name="PluginUpdate_Error_Unauthorized" xml:space="preserve">
     <value>GitHub 認證失敗（401）：Token 無效或已過期。</value>
   </data>
   <data name="PluginUpdate_Error_ApiNotFound" xml:space="preserve">
     <value>GitHub 倉庫或 Release 不存在（404）。</value>
-  </data>
-  <data name="PluginUpdate_Error_DownloadNotFound" xml:space="preserve">
-    <value>下載位址不存在（404）：Release 資產可能已被刪除。</value>
   </data>
   <data name="PluginUpdate_Error_HttpStatus" xml:space="preserve">
     <value>GitHub 傳回 HTTP {0}。</value>
@@ -2059,14 +1924,8 @@
   <data name="PluginUpdate_Error_FallbackParse" xml:space="preserve">
     <value>Releases 頁面未傳回可辨識的版本標籤。</value>
   </data>
-  <data name="PluginUpdate_Error_MissingDigest" xml:space="preserve">
-    <value>發布資產缺少有效 SHA-256，自動安裝已跳過。請檢查資產或重試。</value>
-  </data>
   <data name="PluginUpdate_Activity_UpdateAvailable" xml:space="preserve">
     <value>發現外掛更新</value>
-  </data>
-  <data name="PluginUpdate_Activity_Updated" xml:space="preserve">
-    <value>外掛已更新</value>
   </data>
   <data name="PluginUpdate_Activity_Failed" xml:space="preserve">
     <value>外掛更新失敗</value>

@@ -84,19 +84,11 @@ namespace StrmAssistant.Options
 
         /// <summary>
         /// 运行状态与维护（清内存/重建索引/优化索引/重启）。
-        /// 放在内存管理之后、备份与恢复之前；重启服务器等危险操作保持在组内末尾。
+        /// 放在内存管理之后、关于之前；重启服务器等危险操作保持在组内末尾。
         /// 该组没有用户配置（列表是运行时生成的），所以搬家不需要配置迁移。
         /// </summary>
         [DisplayNameL("GeneralOptions_Group_RuntimeStatus", typeof(Resources))]
         public RuntimeStatusOptions RuntimeStatus { get; set; } = new RuntimeStatusOptions();
-
-        /// <summary>备份与恢复：配置导出/导入，放在维护工具之后、关于之前。</summary>
-        [DisplayNameL("GeneralOptions_Group_ConfigTransfer", typeof(Resources))]
-        public ConfigTransferOptions ConfigTransfer { get; set; } = new ConfigTransferOptions();
-
-        /// <summary>插件更新：检查 GitHub Release，可选自动下载；放在关于之前。</summary>
-        [DisplayNameL("PluginUpdateOptions_EditorTitle_Plugin_Update", typeof(Resources))]
-        public PluginUpdateOptions PluginUpdate { get; set; } = new PluginUpdateOptions();
 
         [DisplayNameL("AboutOptions_EditorTitle_About", typeof(Resources))]
         public AboutOptions AboutOptions { get; set; } = new AboutOptions();
@@ -167,8 +159,7 @@ namespace StrmAssistant.Options
 
             var diagnostics = EditorGroupHelper.MergeGroups(editContainer,
                 Resources.Options_Group_DiagnosticsMaintenance, "DiagnosticsMaintenance",
-                nameof(RuntimeStatus), nameof(ConfigTransfer), nameof(PluginUpdate),
-                nameof(AboutOptions));
+                nameof(RuntimeStatus), nameof(AboutOptions));
             var reorderedItems = root.EditorItems.ToList();
             if (diagnostics != null)
             {

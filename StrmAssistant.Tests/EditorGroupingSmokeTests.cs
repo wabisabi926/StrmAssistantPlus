@@ -54,15 +54,9 @@ namespace StrmAssistant.Tests
             var diagnostics = items.OfType<EditorGroup>()
                 .FirstOrDefault(g => NameOrId(g, "DiagnosticsMaintenance"));
             Assert.NotNull(diagnostics);
-            Assert.Contains(diagnostics.EditorItems, i => NameOrId(i, "ConfigTransferFolder"));
-            Assert.Contains(diagnostics.EditorItems, i => NameOrId(i, "CheckUpdateButton"));
             Assert.Contains(diagnostics.EditorItems.OfType<EditorButtonGroup>()
                 .SelectMany(group => group.EditorItems),
                 button => NameOrId(button, "RestartServerButton"));
-            var configButtons = diagnostics.EditorItems.OfType<EditorButtonGroup>()
-                .First(group => group.EditorItems.Any(button => NameOrId(button, "ExportConfigButton")));
-            Assert.Contains(configButtons.EditorItems, button => NameOrId(button, "ExportConfigButton"));
-            Assert.Contains(configButtons.EditorItems, button => NameOrId(button, "ImportConfigButton"));
         }
 
         [Fact]
@@ -260,7 +254,7 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
-        public void DiagnosticsMaintenance_ContainsHealthAndConfigActions()
+        public void DiagnosticsMaintenance_ContainsMaintenanceActions()
         {
             var container = (EditObjectContainer)new PluginOptions().CreateEditContainer();
             var diagnostics = container.EditorRoot.EditorItems.OfType<EditorGroup>()
@@ -274,8 +268,8 @@ namespace StrmAssistant.Tests
                 .Concat(diagnostics.EditorItems.OfType<EditorButtonGroup>()
                     .SelectMany(group => group.EditorItems))
                 .ToList();
-            Assert.Contains(buttons, item => NameOrId(item, "ExportConfigButton"));
-            Assert.Contains(buttons, item => NameOrId(item, "CheckUpdateButton"));
+            Assert.Contains(buttons, item => NameOrId(item, "VerifyMetadataCacheButton"));
+            Assert.Contains(buttons, item => NameOrId(item, "ExportMediaHealthButton"));
             Assert.Equal("RuntimeStatus.RestartServerButton", buttons.Last().Id);
         }
 
@@ -291,7 +285,7 @@ namespace StrmAssistant.Tests
             Assert.Equal(
                 new[] { "VerifyMetadataCacheButton", "ExportMediaHealthButton",
                         "CleanMemoryNowButton", "ScheduleIndexRebuildButton", "OptimizeSearchIndexButton",
-                        "ClearMetadataCacheButton" },
+                        "ClearMetadataCacheButton", "RestartServerButton" },
                 maintenanceButtons.Select(b => b.Name).ToArray());
             Assert.Equal("RestartServerButton", maintenance.EditorItems.OfType<EditorButtonGroup>()
                 .SelectMany(group => group.EditorItems)

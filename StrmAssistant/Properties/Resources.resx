@@ -107,9 +107,6 @@
   <data name="Operation_Failed" xml:space="preserve">
     <value>Operation failed. Review the server log.</value>
   </data>
-  <data name="ScheduledTask_StartFailed" xml:space="preserve">
-    <value>Failed to start the task. Review the server log.</value>
-  </data>
   <data name="MetadataCacheVerify_Failed" xml:space="preserve">
     <value>Metadata cache verification failed. Review the server log.</value>
   </data>
@@ -119,29 +116,8 @@
   <data name="PluginUpdate_Error_NoVersion" xml:space="preserve">
     <value>The GitHub release has no recognizable version number.</value>
   </data>
-  <data name="PluginUpdate_Error_NoAsset" xml:space="preserve">
-    <value>Release {0} has no matching DLL asset.</value>
-  </data>
-  <data name="PluginUpdate_Error_CurrentDllNotFound" xml:space="preserve">
-    <value>Cannot locate the current plugin DLL.</value>
-  </data>
-  <data name="PluginUpdate_Error_ReplaceFailed" xml:space="preserve">
-    <value>Failed to replace the plugin file. The downloaded file was kept.</value>
-  </data>
   <data name="PluginUpdate_Error_Prerelease" xml:space="preserve">
     <value>The latest release is a draft or prerelease.</value>
-  </data>
-  <data name="PluginUpdate_Error_SizeMismatch" xml:space="preserve">
-    <value>The downloaded file size does not match the release asset.</value>
-  </data>
-  <data name="PluginUpdate_Error_DigestMismatch" xml:space="preserve">
-    <value>The downloaded file failed SHA-256 verification.</value>
-  </data>
-  <data name="PluginUpdate_Error_AssemblyMismatch" xml:space="preserve">
-    <value>The downloaded file is not the current plugin assembly.</value>
-  </data>
-  <data name="PluginUpdate_Error_VersionMismatch" xml:space="preserve">
-    <value>The downloaded file version does not match the release.</value>
   </data>
   <data name="PluginOptions_CatchupMode_Catch_up_Mode__Experimental_" xml:space="preserve">
     <value>Catch-up Mode</value>
@@ -1783,9 +1759,6 @@
   <data name="GeneralOptions_Group_Memory" xml:space="preserve">
     <value>Memory</value>
   </data>
-  <data name="GeneralOptions_Group_ConfigTransfer" xml:space="preserve">
-    <value>Configuration Backup &amp; Restore</value>
-  </data>
   <data name="GeneralOptions_Group_RuntimeStatus" xml:space="preserve">
     <value>Maintenance</value>
   </data>
@@ -1888,30 +1861,6 @@
   <data name="ExperienceEnhanceOptions_EnableServerSideVersionLabel_Write_the_same_label_into_MediaSourceInfo_Name_so_Kodi_Apple_TV_and_mobile_apps_see_it_too__Only_applies_when_a_title_has_multiple_versions__Default_is_OFF_" xml:space="preserve">
     <value>Write version labels to server-side media source names; multiple versions only, with a non-system label source. Default is off.</value>
   </data>
-  <data name="ScheduledTasks_Started" xml:space="preserve">
-    <value>Started: {0}</value>
-  </data>
-  <data name="ScheduledTasks_AlreadyRunning" xml:space="preserve">
-    <value>Task is already running: {0}</value>
-  </data>
-  <data name="ScheduledTasks_NotFound" xml:space="preserve">
-    <value>Task not found: {0}</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransferFolder_Config_Transfer_Folder" xml:space="preserve">
-    <value>Config Transfer Folder</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransferFolder_Description" xml:space="preserve">
-    <value>Leave empty to use the plugin configuration folder. Export writes StrmAssistant-Config.json; import reads the same file.</value>
-  </data>
-  <data name="GeneralOptions_ExportConfig_Export_Config" xml:space="preserve">
-    <value>Export Config</value>
-  </data>
-  <data name="GeneralOptions_ImportConfig_Import_Config" xml:space="preserve">
-    <value>Import Config</value>
-  </data>
-  <data name="GeneralOptions_ImportConfig_Confirm" xml:space="preserve">
-    <value>Overwrite the current settings with this file?</value>
-  </data>
   <data name="GeneralOptions_VerifyMetadataCache_Verify_Metadata_Cache" xml:space="preserve">
     <value>Verify Metadata Cache</value>
   </data>
@@ -1929,33 +1878,6 @@
   </data>
   <data name="MediaInfoMenu_DryRun" xml:space="preserve">
     <value>Dry run: no media info was deleted.</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransfer_Exported" xml:space="preserve">
-    <value>Config exported to: {0}</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransfer_FileMissing" xml:space="preserve">
-    <value>Config file not found: {0}</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransfer_Imported" xml:space="preserve">
-    <value>Config imported: {0} restored, {1} rejected, {2} failed, {3} mismatched</value>
-  </data>
-  <data name="GeneralOptions_ConfigTransfer_Failed" xml:space="preserve">
-    <value>Config operation failed: {0}</value>
-  </data>
-  <data name="ConfigImport_EmptyBody" xml:space="preserve">
-    <value>The request body is empty. Select a configuration file.</value>
-  </data>
-  <data name="ConfigImport_TooLarge" xml:space="preserve">
-    <value>The configuration file exceeds the 1 MB limit.</value>
-  </data>
-  <data name="ConfigImport_MissingValues" xml:space="preserve">
-    <value>The configuration file is missing the values field.</value>
-  </data>
-  <data name="ConfigImport_InvalidJson" xml:space="preserve">
-    <value>Invalid configuration JSON: {0}.</value>
-  </data>
-  <data name="ConfigImport_Failed" xml:space="preserve">
-    <value>Import failed: {0}. Review the server log.</value>
   </data>
   <data name="PluginConfigurationCorrupt" xml:space="preserve">
     <value>The configuration is corrupt. Repair or delete it, then restart Emby.</value>
@@ -2047,83 +1969,26 @@
   <data name="IntroSkipOptions_MinOpeningPlotDurationSeconds_Description" xml:space="preserve">
     <value>Set the intro start to 0 when the first skip point exceeds this value; 30–120, default 60.</value>
   </data>
-  <data name="PluginUpdateOptions_EditorTitle_Plugin_Update" xml:space="preserve">
-    <value>Plugin Update</value>
-  </data>
-  <data name="PluginUpdateOptions_CheckUpdate_Check_for_Updates" xml:space="preserve">
-    <value>Check for Updates</value>
-  </data>
-  <data name="PluginUpdateOptions_AutoDownloadUpdate_Auto_Download_Updates" xml:space="preserve">
-    <value>Auto Download Updates</value>
-  </data>
-  <data name="PluginUpdateOptions_AutoDownloadUpdate_Description" xml:space="preserve">
-    <value>Install updates within the current major version; major upgrades require a manual update. Default is off.</value>
-  </data>
-  <data name="PluginUpdateOptions_GitHubToken_GitHub_Token" xml:space="preserve">
-    <value>GitHub Token</value>
-  </data>
-  <data name="PluginUpdateOptions_GitHubToken_Description" xml:space="preserve">
-    <value>Optional. Raises the GitHub API limit (60/hour/IP unauthenticated, 5000/hour with a token). Sent only when connecting directly, never through a proxy.</value>
-  </data>
-  <data name="PluginUpdateOptions_GitHubProxy_GitHub_Proxy" xml:space="preserve">
-    <value>GitHub Proxy</value>
-  </data>
-  <data name="PluginUpdateOptions_GitHubProxy_Description" xml:space="preserve">
-    <value>Optional URL prefix for GitHub access, such as a mirror. Leave blank to connect directly. If the API limit is exhausted, the releases page is used as a fallback.</value>
-  </data>
   <data name="PluginUpdateTask_Name_Check_Plugin_Updates" xml:space="preserve">
     <value>Check Plugin Updates</value>
   </data>
   <data name="PluginUpdateTask_Description_Checks_GitHub_Releases_and_optionally_updates" xml:space="preserve">
-    <value>Check official GitHub Releases weekly. When automatic download is enabled, install same-major updates; restart Emby afterward.</value>
-  </data>
-  <data name="PluginUpdate_Status_NeverChecked" xml:space="preserve">
-    <value>Not checked yet</value>
-  </data>
-  <data name="PluginUpdate_Status_Summary" xml:space="preserve">
-    <value>Current {0} · Latest {1} · Checked {2}</value>
-  </data>
-  <data name="PluginUpdate_Status_UpToDate" xml:space="preserve">
-    <value>Up to date</value>
-  </data>
-  <data name="PluginUpdate_Status_UpdateAvailable" xml:space="preserve">
-    <value>Update {0} available</value>
-  </data>
-  <data name="PluginUpdate_Status_Updated" xml:space="preserve">
-    <value>Updated to {0}; restart to apply</value>
-  </data>
-  <data name="PluginUpdate_Status_MajorAvailable" xml:space="preserve">
-    <value>A new major version {0} is available; update manually.</value>
-  </data>
-  <data name="PluginUpdate_Status_Failed" xml:space="preserve">
-    <value>Update check failed</value>
+    <value>Check official GitHub Releases weekly and notify when a new version is available; install updates manually.</value>
   </data>
   <data name="PluginUpdate_Notify_UpdateAvailable" xml:space="preserve">
     <value>Plugin update {0} is available.</value>
   </data>
-  <data name="PluginUpdate_Notify_Updated" xml:space="preserve">
-    <value>Plugin updated to {0}. Restart Emby to apply.</value>
-  </data>
   <data name="PluginUpdate_Notify_MajorAvailable" xml:space="preserve">
     <value>A new major version {0} is available. Review the release notes and update manually.</value>
   </data>
-  <data name="PluginUpdate_Notify_Failed" xml:space="preserve">
-    <value>Plugin update failed: {0}</value>
-  </data>
   <data name="PluginUpdate_Error_ApiForbidden" xml:space="preserve">
     <value>GitHub refused the request or rate-limited it (403/429). Check the request limit or proxy.</value>
-  </data>
-  <data name="PluginUpdate_Error_DownloadForbidden" xml:space="preserve">
-    <value>Plugin download failed (403/429). Check the release asset or proxy.</value>
   </data>
   <data name="PluginUpdate_Error_Unauthorized" xml:space="preserve">
     <value>GitHub authentication failed (401): the token is invalid or expired.</value>
   </data>
   <data name="PluginUpdate_Error_ApiNotFound" xml:space="preserve">
     <value>The GitHub repository or release was not found (404).</value>
-  </data>
-  <data name="PluginUpdate_Error_DownloadNotFound" xml:space="preserve">
-    <value>Download URL not found (404): the release asset may have been deleted.</value>
   </data>
   <data name="PluginUpdate_Error_HttpStatus" xml:space="preserve">
     <value>GitHub returned HTTP {0}.</value>
@@ -2137,14 +2002,8 @@
   <data name="PluginUpdate_Error_FallbackParse" xml:space="preserve">
     <value>The releases page did not return a recognizable version tag.</value>
   </data>
-  <data name="PluginUpdate_Error_MissingDigest" xml:space="preserve">
-    <value>The release asset has no valid SHA-256; automatic installation was skipped. Check the asset or retry.</value>
-  </data>
   <data name="PluginUpdate_Activity_UpdateAvailable" xml:space="preserve">
     <value>Plugin update available</value>
-  </data>
-  <data name="PluginUpdate_Activity_Updated" xml:space="preserve">
-    <value>Plugin updated</value>
   </data>
   <data name="PluginUpdate_Activity_Failed" xml:space="preserve">
     <value>Plugin update failed</value>

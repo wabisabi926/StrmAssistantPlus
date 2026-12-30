@@ -1,10 +1,8 @@
 ﻿using Emby.Media.Common.Extensions;
 using Emby.Web.GenericEdit;
 using Emby.Web.GenericEdit.Elements;
-using MediaBrowser.Model.Attributes;
 using MediaBrowser.Model.LocalizationAttributes;
 using StrmAssistant.Properties;
-using System.ComponentModel;
 
 namespace StrmAssistant.Options
 {
@@ -17,10 +15,6 @@ namespace StrmAssistant.Options
     {
         [DisplayNameL("GeneralOptions_Group_RuntimeStatus", typeof(Resources))]
         public override string EditorTitle => Resources.GeneralOptions_Group_RuntimeStatus;
-
-        /// <summary>旧版配置迁移用；新位置见 <see cref="ConfigTransferOptions"/>。</summary>
-        [Browsable(false)]
-        public string ConfigTransferFolder { get; set; } = string.Empty;
 
         public ButtonItem VerifyMetadataCacheButton =>
             new ButtonItem(Resources.GeneralOptions_VerifyMetadataCache_Verify_Metadata_Cache)

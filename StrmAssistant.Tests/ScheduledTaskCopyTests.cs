@@ -24,7 +24,6 @@ namespace StrmAssistant.Tests
             { "ScrapeIntroDbTask_Name_Scrape_Intro_Credits_from_IntroDb", "Scrape Intro & Credits Markers", "刮削片头片尾标记", "刮削片頭片尾標記" },
             { "MetadataEnhanceOptions_Group_AltMovieDb", "TMDb API", "TMDb 接口", "TMDb 介面" },
             { "MetadataEnhanceOptions_Group_CommunityRating", "Community Rating", "社区评分", "社群評分" },
-            { "GeneralOptions_Group_ConfigTransfer", "Configuration Backup & Restore", "配置备份与恢复", "設定備份與還原" },
             { "DisclaimerDialog_EditorTitle_Disclaimer", "Disclaimer", "免责声明", "免責聲明" },
             { "MetadataEnhanceOptions_Group_DoubanAssist", "Douban", "豆瓣", "豆瓣" },
             { "ItemDisplayOptions_EditorTitle_Item_Display", "UI Display", "界面显示", "介面顯示" },
