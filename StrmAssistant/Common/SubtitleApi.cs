@@ -181,7 +181,7 @@ namespace StrmAssistant.Common
                 
                 if ((patch1 || patch2) && PatchTracker.FallbackPatchApproach == PatchApproach.Harmony)
                 {
-                    _logger.Info($"{nameof(SubtitleApi)} - Harmony patches applied successfully (Target: Emby 4.9.1+)");
+                    _logger.Info($"{nameof(SubtitleApi)} - Harmony patches applied successfully (Target: Emby 4.10+)");
                 }
                 else if (Plugin.Instance.DebugMode)
                 {

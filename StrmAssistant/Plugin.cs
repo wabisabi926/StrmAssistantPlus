@@ -1140,7 +1140,7 @@ namespace StrmAssistant
         /// <summary>
         /// 插件要求的最低 Emby 版本，<see cref="Initialize"/> 的准入检查使用。
         /// </summary>
-        public const string MinRequiredEmbyVersion = "4.9.1.0";
+        public const string MinRequiredEmbyVersion = "4.10.0.0";
 
         /// <summary>
         /// 品牌区「Emby Server_vx.x.x.x +」对外展示的基准版本（与准入检查解耦）。

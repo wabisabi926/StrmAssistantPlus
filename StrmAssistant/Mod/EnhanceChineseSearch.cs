@@ -94,10 +94,7 @@ namespace StrmAssistant.Mod
         private static readonly object TokenizedMarker = new object();
 
         private static MethodInfo _getJoinCommandText;
-        private static MethodInfo _createSearchTerm;
         private static MethodInfo _cacheIdsFromTextParams;
-        private static bool _getJoinCommandTextReturnsStringBuilder;
-        private static bool _getJoinCommandTextUsesPositional;
         private static bool _cacheIdsFromTextParamsUsesPositional;
 
         public static string CurrentTokenizerName { get; private set; } = "unknown";
@@ -512,20 +509,10 @@ namespace StrmAssistant.Mod
                     {
                         _getJoinCommandText = Require(ResolveJoinCommandText(sqliteItemRepository)).Method;
 
-                        if (_getJoinCommandText != null)
+                        if (_getJoinCommandText != null && Plugin.Instance.DebugMode)
                         {
-                            var paramCount = _getJoinCommandText.GetParameters().Length;
-                            var returnType = _getJoinCommandText.ReturnType;
-                            _getJoinCommandTextReturnsStringBuilder = returnType.Name == "StringBuilder" ||
-                                returnType.FullName == "System.Text.StringBuilder";
-                            _getJoinCommandTextUsesPositional = _getJoinCommandText.GetParameters()
-                                .Any(p => string.IsNullOrEmpty(p.Name));
-
-                            if (Plugin.Instance.DebugMode)
-                            {
-                                Plugin.Instance.Logger.Debug(
-                                    $"EnhanceChineseSearch: Selected GetJoinCommandText with {paramCount} parameters, returns {returnType.Name}, positional={_getJoinCommandTextUsesPositional}");
-                            }
+                            Plugin.Instance.Logger.Debug(
+                                $"EnhanceChineseSearch: Selected GetJoinCommandText with {_getJoinCommandText.GetParameters().Length} parameters, returns {_getJoinCommandText.ReturnType.Name}");
                         }
 
                         var cacheIds = Require(EmbyTargetResolver.ResolveByNameOrSignature(sqliteItemRepository,
@@ -535,31 +522,6 @@ namespace StrmAssistant.Mod
                         _cacheIdsFromTextParams = cacheIds.Method;
                         _cacheIdsFromTextParamsUsesPositional = _cacheIdsFromTextParams != null &&
                             _cacheIdsFromTextParams.GetParameters().Any(p => string.IsNullOrEmpty(p.Name));
-
-                        if (EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_10)
-                        {
-                            _createSearchTerm = EmbyTargetResolver.ResolveByNameOrSignature(sqliteItemRepository,
-                                "CreateSearchTerm",
-                                new[] { typeof(string), typeof(bool) },
-                                typeof(string), true).Method;
-
-                            if (_createSearchTerm != null)
-                            {
-                                Plugin.Instance.Logger.Info(
-                                    "EnhanceChineseSearch: CreateSearchTerm overload resolved; query normalization uses join bind params");
-                            }
-                        }
-                        else
-                        {
-                            _createSearchTerm = EmbyTargetResolver.ResolveByName(sqliteItemRepository,
-                                "CreateSearchTerm", new[] { typeof(string) }, typeof(string), true).Method;
-                        }
-
-                        if (_createSearchTerm == null && EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_10)
-                        {
-                            Plugin.Instance.Logger.Info(
-                                "EnhanceChineseSearch: CreateSearchTerm not found; search-term normalization will rely on join bind params");
-                        }
                     }
                 }
 
@@ -571,11 +533,6 @@ namespace StrmAssistant.Mod
                 if (_createConnection == null) missingComponents.Add("CreateConnection");
                 if (_dbFilePath == null) missingComponents.Add("DbFilePath");
                 if (_getJoinCommandText == null) missingComponents.Add("GetJoinCommandText");
-                if (_createSearchTerm == null &&
-                    EmbyVersionAdapter.Instance.ApiVersion < EmbyApiVersion.V4_10)
-                {
-                    missingComponents.Add("CreateSearchTerm");
-                }
                 if (_cacheIdsFromTextParams == null) missingComponents.Add("CacheIdsFromTextParams");
 
                 if (missingComponents.Any())
@@ -1502,89 +1459,51 @@ namespace StrmAssistant.Mod
 
         private static bool PatchSearchFunctions()
         {
-            if (EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_10)
-            {
-                // Emby 先构造原生 FTS 表达式；join postfix 将简单词交给 simple_query，
-                // 并清理绑定值中的 FTS 包装，保留多词与前缀语义。
-                // 4.11 的 join 方法在 4.11.0.27 从 5 参变成 7 参，且参数名可能被混淆。
-                // 位置参数 postfix（__0/__1/__result）与参数个数无关，5/7 参都适用；
-                // 硬编码 5 参签名的 postfix 在新签名上会绑定失败，所以 4.11 一律用位置版本。
-                var modernJoinPostfix = EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11
-                    ? nameof(GetJoinCommandTextPostfix411)
-                    : nameof(GetJoinCommandTextPostfix410);
-                var modernJoinPatched = PatchUnpatch(Instance.PatchTracker, true, _getJoinCommandText,
-                    postfix: modernJoinPostfix);
-
-                var modernCachePatched = true;
-                if (EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11)
-                {
-                    modernCachePatched = PatchUnpatch(Instance.PatchTracker, true,
-                        _cacheIdsFromTextParams, prefix: nameof(CacheIdsFromTextParamsPrefix411));
-                }
-                else if (!_cacheIdsFromTextParamsUsesPositional)
-                {
-                    modernCachePatched = PatchUnpatch(Instance.PatchTracker, true,
-                        _cacheIdsFromTextParams, prefix: nameof(CacheIdsFromTextParamsPrefix));
-                }
-
-                Plugin.Instance.Logger.Info(
-                    "EnhanceChineseSearch - join SQL rewrite active (FTS bound term normalization)");
-                return modernJoinPatched && modernCachePatched;
-            }
-
-            var joinPostfix = _getJoinCommandTextUsesPositional
+            // Emby 先构造原生 FTS 表达式；join postfix 将简单词交给 simple_query，
+            // 并清理绑定值中的 FTS 包装，保留多词与前缀语义。
+            // 4.11 的 join 方法在 4.11.0.27 从 5 参变成 7 参，且参数名可能被混淆。
+            // 位置参数 postfix（__0/__1/__result）与参数个数无关，5/7 参都适用；
+            // 硬编码 5 参签名的 postfix 在新签名上会绑定失败，所以 4.11 一律用位置版本。
+            var joinPostfix = EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11
                 ? nameof(GetJoinCommandTextPostfix411)
-                : _getJoinCommandTextReturnsStringBuilder
-                    ? nameof(GetJoinCommandTextPostfixStringBuilder)
-                    : nameof(GetJoinCommandTextPostfix);
-
+                : nameof(GetJoinCommandTextPostfix410);
             var joinPatched = PatchUnpatch(Instance.PatchTracker, true, _getJoinCommandText,
                 postfix: joinPostfix);
 
-            var cachePrefix = _cacheIdsFromTextParamsUsesPositional
-                ? nameof(CacheIdsFromTextParamsPrefix411)
-                : nameof(CacheIdsFromTextParamsPrefix);
-
             var cachePatched = true;
-            if (_cacheIdsFromTextParamsUsesPositional)
-            {
-                // 4.11 的 CacheIdsFromTextParams 参数名被剥离；先不挂，避免改变 query 状态导致 GetJoin NRE。
-                Plugin.Instance.Logger.Info(
-                    "EnhanceChineseSearch: CacheIdsFromTextParams patch skipped on this Emby build (positional/obfuscated)");
-            }
-            else
+            if (EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11)
             {
                 cachePatched = PatchUnpatch(Instance.PatchTracker, true,
-                    _cacheIdsFromTextParams, prefix: cachePrefix);
+                    _cacheIdsFromTextParams, prefix: nameof(CacheIdsFromTextParamsPrefix411));
             }
-
-            var searchTermPatched = true;
-            if (_createSearchTerm != null)
+            else if (!_cacheIdsFromTextParamsUsesPositional)
             {
-                searchTermPatched = PatchUnpatch(Instance.PatchTracker, true, _createSearchTerm,
-                    prefix: nameof(CreateSearchTermPrefix));
+                cachePatched = PatchUnpatch(Instance.PatchTracker, true,
+                    _cacheIdsFromTextParams, prefix: nameof(CacheIdsFromTextParamsPrefix));
             }
 
-            return joinPatched && cachePatched && searchTermPatched;
+            Plugin.Instance.Logger.Info(
+                "EnhanceChineseSearch - join SQL rewrite active (FTS bound term normalization)");
+            return joinPatched && cachePatched;
         }
 
         private static TargetResolution ResolveJoinCommandText(Type repositoryType)
         {
             var variants = new[]
             {
-                // Emby 4.9.1.x 及以上版本，移除了 itemLinks2TableQualifier 参数
+                // Emby 4.10：移除了 itemLinks2TableQualifier 参数（4 参）
                 new[]
                 {
                     typeof(InternalItemsQuery), typeof(List<KeyValuePair<string, string>>), typeof(string),
                     typeof(bool)
                 },
-                // Emby 4.9.0.x 版本
+                // Emby 4.11.0.21–0.26（与旧 4.9.0.x 同签名，5 参）；保留以兼容旧 4.11 小版本
                 new[]
                 {
                     typeof(InternalItemsQuery), typeof(List<KeyValuePair<string, string>>), typeof(string),
                     typeof(string), typeof(bool)
                 },
-                // Emby 4.11.0.27：在 5 参基础上追加两个 bool（共 7 参），仍返回 StringBuilder。
+                // Emby 4.11.0.27+：在 5 参基础上追加两个 bool（共 7 参），仍返回 StringBuilder。
                 // 参数名被混淆，只能按完整签名命中；少一个变体就会让整个模块降级为 NotSupported。
                 new[]
                 {
@@ -1913,48 +1832,6 @@ namespace StrmAssistant.Mod
         }
 
         [HarmonyPostfix]
-        private static void GetJoinCommandTextPostfix(InternalItemsQuery query,
-            List<KeyValuePair<string, string>> bindParams, string mediaItemsTableQualifier,
-            bool allowJoinOnItemLinks, ref string __result)
-        {
-            var modified = false;
-
-            if (!string.IsNullOrEmpty(query.SearchTerm) && __result.Contains("match @SearchTerm"))
-            {
-                if (!Plugin.Instance.MainOptionsStore.GetOptions().ChineseSearch.ExcludeOriginalTitleFromSearch)
-                {
-                    __result = __result.Replace("match @SearchTerm", "match simple_query(@SearchTerm)");
-                }
-                else
-                {
-                    __result = __result.Replace("match @SearchTerm", "match '-OriginalTitle:' || simple_query(@SearchTerm)");
-                }
-
-                modified = true;
-            }
-
-            if (!string.IsNullOrEmpty(query.Name) && __result.Contains("match @SearchTerm"))
-            {
-                __result = __result.Replace("match @SearchTerm", "match 'Name:' || simple_query(@SearchTerm)");
-
-                modified = true;
-            }
-
-            if (modified)
-            {
-                TransformSearchTermBindParams(bindParams);
-            }
-        }
-
-        [HarmonyPostfix]
-        private static void GetJoinCommandTextPostfixStringBuilder(InternalItemsQuery query,
-            List<KeyValuePair<string, string>> bindParams, string mediaItemsTableQualifier,
-            bool allowJoinOnItemLinks, System.Text.StringBuilder __result)
-        {
-            ApplyJoinCommandTextStringBuilder(query, bindParams, __result);
-        }
-
-        [HarmonyPostfix]
         private static void GetJoinCommandTextPostfix410(object __0, object __1,
             System.Text.StringBuilder __result)
         {
@@ -2046,12 +1923,9 @@ namespace StrmAssistant.Mod
                         .Replace("'", string.Empty);
                 }
 
-                if (EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_10)
-                {
-                    // Emby 传给 fts match 的是 FTS 表达式（如 "多段300"*）；
-                    // simple_query 需要原始文本，否则会生成错误 token。
-                    currentValue = StripFtsExpressionWrappers(currentValue);
-                }
+                // Emby 传给 fts match 的是 FTS 表达式（如 "多段300"*）；
+                // simple_query 需要原始文本，否则会生成错误 token。
+                currentValue = StripFtsExpressionWrappers(currentValue);
 
                 bindParams[i] = new KeyValuePair<string, string>(bindParams[i].Key, NormalizeQueryTerm(currentValue));
             }
@@ -2063,14 +1937,6 @@ namespace StrmAssistant.Mod
                 .Replace("^", string.Empty)
                 .Replace("$", string.Empty)
                 .Trim();
-
-        [HarmonyPrefix]
-        private static bool CreateSearchTermPrefix(string searchTerm, ref string __result)
-        {
-            __result = NormalizeSearchTerm(searchTerm);
-
-            return false;
-        }
 
         [HarmonyPrefix]
         private static bool CacheIdsFromTextParamsPrefix(InternalItemsQuery query, IDatabaseConnection db)

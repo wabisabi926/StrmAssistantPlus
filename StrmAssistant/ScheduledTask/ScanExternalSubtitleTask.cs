@@ -90,7 +90,7 @@ namespace StrmAssistant.ScheduledTask
                             _logger.Info("ExternalSubtitle - Item Processed: " + taskItem.Name + " - " + taskItem.Path);
                         }
 
-                        // 外挂音轨扫描（4.9+ external audio）
+                        // 外挂音轨扫描（external audio）
                         if (Plugin.SubtitleApi.HasExternalAudioChanged(taskItem))
                         {
                             Plugin.SubtitleApi.UpdateExternalAudioTracks(taskItem, persistMediaInfo);

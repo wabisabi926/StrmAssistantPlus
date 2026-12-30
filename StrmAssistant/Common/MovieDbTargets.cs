@@ -8,7 +8,7 @@ namespace StrmAssistant.Common
     /// <summary>
     /// MovieDb 2.0.1.0（Emby 4.11）把旧 GetMetadata(info, ct) 改成了
     /// throw NotImplementedException，真正入口是 RemoteMetadataFetchOptions&lt;T&gt; 重载。
-    /// 4.9/4.10 的 MovieDb 1.x 仍只有旧重载，所以这里优先 options、回退旧签名。
+    /// 4.10 的 MovieDb 1.x 仍只有旧重载，所以这里优先 options、回退旧签名。
     /// </summary>
     public static class MovieDbTargets
     {

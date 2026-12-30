@@ -510,7 +510,7 @@ namespace StrmAssistant.Mod
         }
 
         [HarmonyReversePatch]
-        // ★ 4.9/4.10 兼容修复：真实签名 GetFiles(BaseItem, LibraryOptions, bool, IDirectoryService, CancellationToken)
+        // ★ 4.10 兼容修复：真实签名 GetFiles(BaseItem, LibraryOptions, bool, IDirectoryService, CancellationToken)
         //   为 5 参数（含 cancellationToken）；旧 stub 只有 4 参数 → 与真实签名不匹配 → ReversePatch 无法生成。
         private static FileSystemMetadata[] GetLocalFilesStub(ILocalImageFileProvider instance, BaseItem item,
             LibraryOptions libraryOptions, bool includeDirectories, IDirectoryService directoryService,

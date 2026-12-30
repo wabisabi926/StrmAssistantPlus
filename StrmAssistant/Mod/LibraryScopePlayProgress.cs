@@ -17,7 +17,7 @@ namespace StrmAssistant.Mod
     /// 各媒体库内记录播放进度（对应 PRO 的 LibraryScopePlayProgress）。
     ///
     /// 挂载点（双重覆盖，靠内容幂等去重）：
-    /// 1. <c>BaseItem.GetUserDataKey(IDataContext)</c> —— 4.9 起的**非虚入口**；
+    /// 1. <c>BaseItem.GetUserDataKey(IDataContext)</c> —— **非虚入口**；
     /// 2. <c>Video / Episode / Season / Series</c> 的 <c>GetUserDataKeyInternal</c> 虚实现。
     ///
     /// 为什么两套都要：入口方法体极小（一次 SupportsUserData 判断 + 一次虚调用），

@@ -29,7 +29,7 @@ namespace StrmAssistant.Options
         // 读取枚举成员的本地化描述（DescriptionL）。
         // Emby 4.10 起 Emby.Media.Common.Extensions.EnumExtensions.GetDescription 经由 EnumCache
         // 按属性的精确类型查找，无法命中 DescriptionAttribute 的派生类（DescriptionLAttribute），
-        // 会回退为裸枚举名；此处改为按基类匹配，与 4.9 的行为保持一致。
+        // 会回退为裸枚举名；此处改为按基类匹配。
         public static string GetEnumDescription(Enum value)
         {
             var field = value.GetType().GetField(value.ToString());

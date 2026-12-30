@@ -69,7 +69,7 @@ namespace StrmAssistant.Core
             _instance?._apiVersion ?? EmbyApiVersion.Unknown;
         
         /// <summary>
-        /// 根据版本号确定API版本
+        /// 根据版本号确定API版本（仅支持 4.10 / 4.11，低于 4.10 视为 Unknown）
         /// </summary>
         private EmbyApiVersion DetermineApiVersion(Version version)
         {
@@ -78,33 +78,8 @@ namespace StrmAssistant.Core
                 return EmbyApiVersion.V4_11;
             if (version >= new Version("4.10.0.0"))
                 return EmbyApiVersion.V4_10;
-            if (version >= new Version("4.9.2.0"))
-                return EmbyApiVersion.V4_9_2;
-            if (version >= new Version("4.9.1.90"))
-                return EmbyApiVersion.V4_9_1_90;
-            if (version >= new Version("4.9.1.80"))
-                return EmbyApiVersion.V4_9_1_80;
-            if (version >= new Version("4.9.1.0"))
-                return EmbyApiVersion.V4_9_1;
 
             return EmbyApiVersion.Unknown;
-        }
-        
-        /// <summary>
-        /// 检查当前版本是否支持某个功能
-        /// </summary>
-        public bool IsFeatureSupported(string featureName)
-        {
-            return featureName switch
-            {
-                "IntroSkip" => _apiVersion >= EmbyApiVersion.V4_9_1,
-                "EpisodeGroups" => _apiVersion >= EmbyApiVersion.V4_9_1,
-                "EnhancedMediaInfo" => _apiVersion >= EmbyApiVersion.V4_9_1,
-                "AdvancedFingerprinting" => _apiVersion >= EmbyApiVersion.V4_9_1,
-                "OptimizedMediaSources" => _apiVersion >= EmbyApiVersion.V4_9_1,
-                "EnhancedNotifications" => _apiVersion >= EmbyApiVersion.V4_9_1,
-                _ => false
-            };
         }
         
         /// <summary>

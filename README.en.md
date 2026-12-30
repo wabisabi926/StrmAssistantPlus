@@ -18,7 +18,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 | Item | Value |
 |---|---|
 | Plugin Version | **4.0.1.11** |
-| Minimum Emby Version | 4.9.1.0 |
+| Minimum Emby Version | 4.10.0.0 |
 | Advertised Version | 4.11.0.28 |
 | Tested On | 4.10.3.0 / 4.11.0.28 |
 | Target Framework | .NET 6.0 |
@@ -310,8 +310,7 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 | 4.10.3.0 | ✅ Tested | Current regression baseline |
 | 4.10.1.x | ✅ Legacy baseline | Previously tested; not revalidated in this round |
 | 4.10.0.x | ✅ Legacy baseline | Previously tested; not revalidated in this round |
-| 4.9.1.x | ⚠️ Legacy path retained | Not revalidated in this round; full feature parity is not claimed |
-| < 4.9.1.0 | ❌ Unsupported | Compatibility logic removed |
+| < 4.10.0.0 | ❌ Unsupported | Emby 4.9 and earlier are no longer supported; the plugin refuses to load |
 
 | Architecture | Status | Notes |
 |---|---|---|
@@ -328,7 +327,7 @@ The plugin adapts dynamically: it detects the Emby version at startup, prefers H
 - **Limited**: no global `SaveChapters` protection hook; deep delete handles local targets only and keeps empty folders.
 - **Not yet validated**: the 4.0.1.6 ARM64 DLL hash and full feature parity.
 - **Accepted**: 4.0.1.2 ARM64 NAS basic deployment and self-checks, Edge credits overlay, real STRM intro/credits detection, real multi-m2ts ISO, the 300-segment safe fallback, and weak-network fallback.
-- **Scope**: Emby 4.9 retains a compatibility path but is no longer a regression target; BDMV is not supported.
+- **Scope**: Only Emby 4.10 / 4.11 are supported; Emby 4.9 and earlier are no longer supported; BDMV is not supported.
 
 > ISO extraction: Emby's third-party `IsoMounter` plugin is incompatible with 4.10 and blocks ISO probing; disable or remove it. This plugin does not depend on it. Local ISOs need no mount on Linux/Docker, and Windows falls back to title sampling when mounting fails.
 

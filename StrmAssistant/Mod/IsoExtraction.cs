@@ -71,7 +71,7 @@ namespace StrmAssistant.Mod
                 var assembly = Assembly.Load("Emby.Server.MediaEncoding");
                 var probeManager = assembly.GetType("Emby.Server.MediaEncoding.Probing.MediaProbeManager");
 
-                // 4.11 的方法名被混淆，但 7 参签名稳定；先按名找（4.9/4.10），再按签名找（4.11）。
+                // 4.11 的方法名被混淆，但 7 参签名稳定；先按名找（4.10），再按签名找（4.11）。
                 _getMediaInfoInternal = Require(EmbyTargetResolver.ResolveByNameOrSignature(probeManager,
                     "GetMediaInfoInternal",
                     new[]

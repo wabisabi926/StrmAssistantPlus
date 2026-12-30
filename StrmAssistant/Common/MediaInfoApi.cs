@@ -137,120 +137,117 @@ namespace StrmAssistant.Common
             _itemRepository = itemRepository;
             _jsonSerializer = jsonSerializer;
 
-            if (EmbyVersionAdapter.Instance.IsVersionAtLeast(EmbyApiVersion.V4_9_1))
+            try
             {
+                var managerType = mediaSourceManager.GetType();
+                var currentVersion = EmbyVersionAdapter.Instance.CurrentVersion;
+
+                // 使用EmbyVersionAdapter查找兼容的方法签名
+                _getStaticMediaSources = EmbyVersionAdapter.Instance.FindCompatibleMethod(
+                    managerType,
+                    "GetStaticMediaSources",
+                    BindingFlags.Public | BindingFlags.Instance,
+                    new[] { typeof(BaseItem), typeof(bool), typeof(bool), typeof(DeviceProfile), typeof(User) }
+                );
+
+                if (_getStaticMediaSources != null)
+                {
+                    _fallbackApproach = true;
+                    var paramCount = _getStaticMediaSources.GetParameters().Length;
+                    _logger.Info($"{nameof(MediaInfoApi)} - Found GetStaticMediaSources method ({paramCount} parameters) for Emby {currentVersion}");
+
+                    EmbyVersionAdapter.Instance.LogCompatibilityInfo(
+                        nameof(MediaInfoApi),
+                        true,
+                        $"GetStaticMediaSources method located with {paramCount} parameters");
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.Error($"{nameof(MediaInfoApi)} - Failed to locate GetStaticMediaSources method: {e.Message}");
+                if (Plugin.Instance.DebugMode)
+                {
+                    _logger.Debug(e.StackTrace);
+                }
+
+                EmbyVersionAdapter.Instance.LogCompatibilityInfo(
+                    nameof(MediaInfoApi),
+                    false,
+                    "GetStaticMediaSources method lookup failed");
+            }
+
+            if (_getStaticMediaSources is null)
+            {
+                _logger.Info($"{nameof(MediaInfoApi)} - GetStaticMediaSources method not found via reflection - Will use public API");
+                // 如果找不到反射方法，但可以使用公共API，功能仍然可用
+                PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
+                _logger.Info($"{nameof(MediaInfoApi)} - Public API fallback enabled (feature works normally)");
+            }
+            else if (EmbyVersionAdapter.Instance.IsVersionAtLeast(EmbyApiVersion.V4_11))
+            {
+                // 4.11：混淆后的成员名导致 ReversePatch 复制 IL 时按名解析失败（Unexpected null），
+                // 直接缓存一个绑定到目标实例的强类型委托，调用开销与 ReversePatch 同级，
+                // 且不再依赖混淆符号。创建失败时再退回 Reflection/公共 API。
                 try
                 {
-                    var managerType = mediaSourceManager.GetType();
-                    var currentVersion = EmbyVersionAdapter.Instance.CurrentVersion;
-                    
-                    // 使用EmbyVersionAdapter查找兼容的方法签名
-                    _getStaticMediaSources = EmbyVersionAdapter.Instance.FindCompatibleMethod(
-                        managerType,
-                        "GetStaticMediaSources",
-                        BindingFlags.Public | BindingFlags.Instance,
-                        new[] { typeof(BaseItem), typeof(bool), typeof(bool), typeof(DeviceProfile), typeof(User) }
-                    );
-                    
-                    if (_getStaticMediaSources != null)
-                    {
-                        _fallbackApproach = true;
-                        var paramCount = _getStaticMediaSources.GetParameters().Length;
-                        _logger.Info($"{nameof(MediaInfoApi)} - Found GetStaticMediaSources method ({paramCount} parameters) for Emby {currentVersion}");
-                        
-                        EmbyVersionAdapter.Instance.LogCompatibilityInfo(
-                            nameof(MediaInfoApi), 
-                            true, 
-                            $"GetStaticMediaSources method located with {paramCount} parameters");
-                    }
-                }
-                catch (Exception e)
-                {
-                    _logger.Error($"{nameof(MediaInfoApi)} - Failed to locate GetStaticMediaSources method: {e.Message}");
-                    if (Plugin.Instance.DebugMode)
-                    {
-                        _logger.Debug(e.StackTrace);
-                    }
-                    
-                    EmbyVersionAdapter.Instance.LogCompatibilityInfo(
-                        nameof(MediaInfoApi), 
-                        false, 
-                        "GetStaticMediaSources method lookup failed");
-                }
+                    _getStaticMediaSourcesDirect =
+                        (GetStaticMediaSourcesDelegate)_getStaticMediaSources.CreateDelegate(
+                            typeof(GetStaticMediaSourcesDelegate), mediaSourceManager);
 
-                if (_getStaticMediaSources is null)
-                {
-                    _logger.Info($"{nameof(MediaInfoApi)} - GetStaticMediaSources method not found via reflection - Will use public API");
-                    // 如果找不到反射方法，但可以使用公共API，功能仍然可用
-                    PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
-                    _logger.Info($"{nameof(MediaInfoApi)} - Public API fallback enabled (feature works normally)");
-                }
-                else if (EmbyVersionAdapter.Instance.IsVersionAtLeast(EmbyApiVersion.V4_11))
-                {
-                    // 4.11：混淆后的成员名导致 ReversePatch 复制 IL 时按名解析失败（Unexpected null），
-                    // 直接缓存一个绑定到目标实例的强类型委托，调用开销与 ReversePatch 同级，
-                    // 且不再依赖混淆符号。创建失败时再退回 Reflection/公共 API。
-                    try
-                    {
-                        _getStaticMediaSourcesDirect =
-                            (GetStaticMediaSourcesDelegate)_getStaticMediaSources.CreateDelegate(
-                                typeof(GetStaticMediaSourcesDelegate), mediaSourceManager);
-
-                        if (_getStaticMediaSourcesDirect != null)
-                        {
-                            PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
-                            _logger.Info($"{nameof(MediaInfoApi)} - Cached strongly-typed delegate active (performance: optimal, obfuscation-independent)");
-                            EmbyVersionAdapter.Instance.LogCompatibilityInfo(
-                                nameof(MediaInfoApi),
-                                true,
-                                "Strongly-typed delegate to GetStaticMediaSources - optimal performance without Harmony IL copy");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        _getStaticMediaSourcesDirect = null;
-                        _logger.Warn($"{nameof(MediaInfoApi)} - Cached delegate unavailable: {ex.Message}");
-                    }
-
-                    if (_getStaticMediaSourcesDirect == null)
+                    if (_getStaticMediaSourcesDirect != null)
                     {
                         PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
-                        _logger.Info($"{nameof(MediaInfoApi)} - Using optimized Reflection (performance: excellent)");
+                        _logger.Info($"{nameof(MediaInfoApi)} - Cached strongly-typed delegate active (performance: optimal, obfuscation-independent)");
                         EmbyVersionAdapter.Instance.LogCompatibilityInfo(
                             nameof(MediaInfoApi),
                             true,
-                            "Reflection fallback when strongly-typed delegate is unavailable");
+                            "Strongly-typed delegate to GetStaticMediaSources - optimal performance without Harmony IL copy");
                     }
                 }
-                else if (Plugin.Instance.IsModSupported)
+                catch (Exception ex)
                 {
-                    // 4.10 及更早版本：保持原有 ReversePatch 路径
-                    var reversePatchSuccess = PatchManager.ReversePatch(PatchTracker, _getStaticMediaSources,
-                        nameof(GetStaticMediaSourcesStub), suppressWarnings: false);
+                    _getStaticMediaSourcesDirect = null;
+                    _logger.Warn($"{nameof(MediaInfoApi)} - Cached delegate unavailable: {ex.Message}");
+                }
 
-                    if (!reversePatchSuccess && PatchTracker.FallbackPatchApproach == PatchApproach.Reflection)
-                    {
-                        _logger.Info($"{nameof(MediaInfoApi)} - Using optimized Reflection (performance: excellent)");
-                        EmbyVersionAdapter.Instance.LogCompatibilityInfo(
-                            nameof(MediaInfoApi),
-                            true,
-                            "Reflection mode with direct method invoke - performance optimized");
-                    }
-                    else if (reversePatchSuccess)
-                    {
-                        _logger.Info($"{nameof(MediaInfoApi)} - Harmony ReversePatch active (performance: optimal)");
-                        EmbyVersionAdapter.Instance.LogCompatibilityInfo(
-                            nameof(MediaInfoApi),
-                            true,
-                            "Harmony ReversePatch - best performance");
-                    }
-                }
-                else
+                if (_getStaticMediaSourcesDirect == null)
                 {
-                    // 不支持Harmony，但找到了反射方法，使用Reflection
                     PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
-                    _logger.Info($"{nameof(MediaInfoApi)} - Reflection approach active (Harmony not supported on this platform)");
+                    _logger.Info($"{nameof(MediaInfoApi)} - Using optimized Reflection (performance: excellent)");
+                    EmbyVersionAdapter.Instance.LogCompatibilityInfo(
+                        nameof(MediaInfoApi),
+                        true,
+                        "Reflection fallback when strongly-typed delegate is unavailable");
                 }
+            }
+            else if (Plugin.Instance.IsModSupported)
+            {
+                // 4.10：保持原有 ReversePatch 路径
+                var reversePatchSuccess = PatchManager.ReversePatch(PatchTracker, _getStaticMediaSources,
+                    nameof(GetStaticMediaSourcesStub), suppressWarnings: false);
+
+                if (!reversePatchSuccess && PatchTracker.FallbackPatchApproach == PatchApproach.Reflection)
+                {
+                    _logger.Info($"{nameof(MediaInfoApi)} - Using optimized Reflection (performance: excellent)");
+                    EmbyVersionAdapter.Instance.LogCompatibilityInfo(
+                        nameof(MediaInfoApi),
+                        true,
+                        "Reflection mode with direct method invoke - performance optimized");
+                }
+                else if (reversePatchSuccess)
+                {
+                    _logger.Info($"{nameof(MediaInfoApi)} - Harmony ReversePatch active (performance: optimal)");
+                    EmbyVersionAdapter.Instance.LogCompatibilityInfo(
+                        nameof(MediaInfoApi),
+                        true,
+                        "Harmony ReversePatch - best performance");
+                }
+            }
+            else
+            {
+                // 不支持Harmony，但找到了反射方法，使用Reflection
+                PatchTracker.FallbackPatchApproach = PatchApproach.Reflection;
+                _logger.Info($"{nameof(MediaInfoApi)} - Reflection approach active (Harmony not supported on this platform)");
             }
 
             // 尝试修改LibraryMonitor以忽略.json文件（这个失败不影响MediaInfoApi的核心功能）
@@ -259,7 +256,7 @@ namespace StrmAssistant.Common
 			var embyServerImplementationsAssembly = Assembly.Load("Emby.Server.Implementations");
 			var libraryMonitorImpl = embyServerImplementationsAssembly.GetType("Emby.Server.Implementations.IO.LibraryMonitor");
     
-			// 4.9 诊断显示存在 _tempIgnoredPaths，虽然它不是过滤后缀的，但可以避免报错
+			// 兼容新旧两种字段名（_alwaysIgnoreExtensions / alwaysIgnoreExtensions）
 			var field = libraryMonitorImpl.GetField("_alwaysIgnoreExtensions", BindingFlags.Instance | BindingFlags.NonPublic)
 						?? libraryMonitorImpl.GetField("alwaysIgnoreExtensions", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -273,13 +270,13 @@ namespace StrmAssistant.Common
 				}
 			}
 		}
-		catch { /* 4.9.1.90+ 结构改变，静默跳过即可 */ }
+		catch { /* 结构不符时静默跳过即可 */ }
 
             PatchTracker.MarkInitialized();
         }
 
         [HarmonyReversePatch]
-        // ★ 4.9/4.10 兼容修复：真实签名 GetStaticMediaSources(BaseItem item, bool enablePathSubstitution,
+        // ★ 4.10 兼容修复：真实签名 GetStaticMediaSources(BaseItem item, bool enablePathSubstitution,
         //   bool fillChapters, DeviceProfile deviceProfile, User user) 为 5 参数；旧 stub 声明 7 个业务参数
         //   （含 enableAlternateMediaSources/LibraryOptions）与真实签名不匹配 → ReversePatch 生成非法 IL
         //   → CLR invalid program → 被迫走 Reflection。改为只声明与真实签名一致的参数，Harmony 可正常生成。
@@ -290,7 +287,7 @@ namespace StrmAssistant.Common
         private List<MediaSourceInfo> GetStaticMediaSourcesByApi(BaseItem item, bool enableAlternateMediaSources,
             LibraryOptions libraryOptions)
         {
-            // Emby 4.9.1.80+: GetStaticMediaSources(BaseItem item, bool enablePathSubstitution, bool enableUserData, DeviceProfile profile, User user)
+            // Emby 4.10: GetStaticMediaSources(BaseItem item, bool enablePathSubstitution, bool enableUserData, DeviceProfile profile, User user)
             // 参数顺序: item, enablePathSubstitution, enableUserData, profile, user
             return _mediaSourceManager.GetStaticMediaSources(item, enableAlternateMediaSources, false, null, null);
         }
@@ -350,7 +347,7 @@ namespace StrmAssistant.Common
                         
                         if (parameters.Length == 5)
                         {
-                            // 版本1 (4.9.1.80+): (item, enablePathSubstitution, enableUserData, profile, user)
+                            // 4.10: (item, enablePathSubstitution, enableUserData, profile, user)
                             args = new object[] { item, enableAlternateMediaSources, false, null, null };
                         }
                         else if (parameters.Length == 7)

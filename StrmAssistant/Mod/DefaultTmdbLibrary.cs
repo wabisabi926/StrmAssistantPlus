@@ -113,7 +113,7 @@ namespace StrmAssistant.Mod
 
                 var changed = false;
 
-                // Emby 4.9: 刮削器按内容类型配置在 TypeOptions 里
+                // 刮削器按内容类型配置在 TypeOptions 里
                 foreach (var typeOptions in options.TypeOptions)
                 {
                     if (typeOptions?.MetadataFetchers is { Length: > 0 })

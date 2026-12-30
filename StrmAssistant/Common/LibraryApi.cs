@@ -1552,7 +1552,7 @@ namespace StrmAssistant.Common
                     return null;
                 }
                 
-                // Emby 4.9.1.80+: IMediaMount接口变更，尝试通过反射获取实际路径
+                // IMediaMount 接口随版本变化，尝试通过反射获取实际路径
                 var type = mediaMount.GetType();
                 var mountedPath = GetMediaMountPath(mediaMount, type);
                 
@@ -1802,7 +1802,7 @@ namespace StrmAssistant.Common
             var folder = _fileSystem.GetDirectoryName(item.Path);
             var relatedFiles = GetRelatedPaths(basename, folder);
 
-            // Emby 4.9.1.80+: IsFolder已弃用，改用类型检查
+            // IsFolder 已弃用，改用类型检查
             return new[] { new FileSystemMetadata { FullName = item.Path, IsDirectory = item is Folder } }
                 .Concat(relatedFiles)
                 .ToArray();

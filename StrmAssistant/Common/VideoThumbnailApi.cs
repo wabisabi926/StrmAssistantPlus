@@ -131,7 +131,7 @@ namespace StrmAssistant.Common
             {
                 PatchTracker.MarkComponentsUnavailable($"Unsupported RefreshThumbnailImages signature: {signatureParamCount} parameters",
                     EmbyVersionAdapter.Instance.ApiVersion);
-                _logger.Warn($"{nameof(VideoThumbnailApi)} - Unsupported RefreshThumbnailImages signature for Emby 4.9.1+: {signatureParamCount} parameters");
+                _logger.Warn($"{nameof(VideoThumbnailApi)} - Unsupported RefreshThumbnailImages signature for Emby 4.10+: {signatureParamCount} parameters");
                 EmbyVersionCompatibility.LogCompatibilityInfo(
                     nameof(VideoThumbnailApi),
                     false,
@@ -319,7 +319,7 @@ namespace StrmAssistant.Common
                                 directoryService, chapters, extractImages, saveChapters, false, cancellationToken);
                         }
 
-                        _logger.Warn($"RefreshThumbnailImages: unsupported method signature ({paramCount} parameters) for Emby 4.9.1+");
+                        _logger.Warn($"RefreshThumbnailImages: unsupported method signature ({paramCount} parameters) for Emby 4.10+");
                         return Task.FromResult(false);
                     }
                     catch (Exception ex)
@@ -349,7 +349,7 @@ namespace StrmAssistant.Common
                         
                         if (paramCount != 10)
                         {
-                            _logger.Warn($"RefreshThumbnailImages: unsupported reflection signature ({paramCount} parameters) for Emby 4.9.1+");
+                            _logger.Warn($"RefreshThumbnailImages: unsupported reflection signature ({paramCount} parameters) for Emby 4.10+");
                             return Task.FromResult(false);
                         }
 

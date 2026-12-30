@@ -56,7 +56,7 @@ namespace StrmAssistant.Mod
 
             if (notificationManager != null)
             {
-                // 4.11 私有方法名被混淆，按签名定位；4.9/4.10 名称匹配仍可用作兜底。
+                // 4.11 私有方法名被混淆，按签名定位；4.10 名称匹配仍可用作兜底。
                 _convertToGroups = EmbyTargetResolver.ResolveBySignature(notificationManager,
                     new[] { typeof(ItemChangeEventArgs[]) },
                     typeof(Dictionary<long, List<ItemChangeEventArgs>>), false).Method ??

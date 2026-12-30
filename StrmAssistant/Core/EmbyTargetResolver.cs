@@ -154,7 +154,7 @@ namespace StrmAssistant.Core
         }
 
         /// <summary>
-        /// 先按名字找（兼容 4.9/4.10），找不到再按签名找（兼容 4.11 混淆）。
+        /// 先按名字找（兼容 4.10），找不到再按签名找（兼容 4.11 混淆）。
         /// </summary>
         public static TargetResolution ResolveByNameOrSignature(Type type, string name, Type[] parameterTypes,
             Type returnType = null, bool? isStatic = null)
