@@ -216,151 +216,16 @@ CHANGELOG / README 已按最终行为更新；**不要移动或重打该 tag**�
 
 ## 待办
 
-### 0. Emby 4.11.0.21 冒烟与 4.0.1.7 排期（2026-12-01 制定）
+### 1. ISO 采样精度与弱网（P1）
 
-> **状态（2026-12-01 12:05）**：全部代码项已完成并推送（提交 `ffc5659` / `8915d0a` / `5d7539b`），
-> 冒烟通过（`ChapterSaveCompat - marker-type scoped SaveChapters available`、34 patches、Healthy、
-> `Failed=0`），全量 902/902 测试、Release 0 警告。
-> 剩余：ARM64 哈希核对、真实 NAS 片尾复验——均为发版后需用户配合项，见文首 4.0.1.7 发版准备。
-
-4.11.0.21-beta（2026-11-30）只有 4 条变更，**不需要重新适配**，但必须冒烟：
-
-- 命中面 1：`identify` 重置元数据 → 5 个模块挂在 `ProviderManager.RefreshSingleItem`
-  （`ExclusiveExtract`、`IntroMarkerProtector`、`MergeMultiVersion`、`MovieDbEpisodeGroup`、
-  `ChapterChangeTracker`），重点是标记不被清。
-- 命中面 2：色调映射强制转码 → 与 4.0.1.6 的 `MaxAudioChannels` 多声道补丁同一条 HLS/AAC 路径。
-- 命中面 3：文件名解析 Imvdb ID → `ProviderIds` 新增键，确认不干扰 `tmdb=`/`tt` 精确搜索。
-
-冒烟 7 步（隔离优先）：启动 `34 patches` + `Healthy` → Health/HookSelfTest 无错 →
-identify 后 `restored N marker(s)` → 单集刷新标记保留 → 多声道开关开/关各播一次 →
-`tmdb=`/`tt`/中文搜索 → 失败回滚 `system` 备份。
-
-随后：
-
-1. 版本元数据对齐：`Plugin.AdvertisedEmbyVersion` → `4.11.0.21`，文档矩阵同步。
-2. `ChapterSaveCompat`：4.11 的 `SaveChapters` 新增 4 参重载
-   `(long, bool, List<ChapterInfo>, MarkerType[] updatedMarkerTypes)`，它决定清理哪类检测记录。
-   插件写 `CreditsStart` 现在走 2 参（内部硬编码 `[IntroStart, IntroEnd]`），会误清片头失败记录、
-   漏清片尾失败记录。编译 SDK 4.9.1.90 无此重载，需反射 + 4.10 回退。
-3. 指纹队列短路：4.11 下 `FingerprintApi` 已 `MarkUnsupported`，但 `QueueManager` 仍无 null
-   保护调用 `CreateTitleFingerprint`，老配置残留时会每集抛 NRE 记日志。
-4. 音乐专辑封面物化（4.11 原生 Audio DTO 无 `AlbumPrimaryImageTag` 回退）。
-5. ARM64 NAS：4.0.1.6 实机 DLL 哈希核对 + 健康检查 + 三项抽查。
-
-详细论证（反编译行号、接口签名、冒烟表）在本地 `docs/architecture/emby-4.11.0.21-and-backlog-plan.md`。
-
-### 1. 修复 `test-linux` CI 构建（阻塞 4.0.1.0 发版）
-
-**背景**：2026-11-17 给 `test.yml` 加了 ubuntu-latest job（与 Windows 跑同一套 509 项单测），
-构建插件步骤失败（约 8 秒即退出，exit 1）。
-
-**✅ 根因已确认（2026-11-17 取证，非推测）**：不是 ILRepack。
-是 `Resource.Embedder` 2.2.0 的 MSBuild Task（`SatelliteAssemblyEmbedderTask`，挂在
-`CoreGenerateSatelliteAssemblies` 之后）在 Linux 上解析自身 `ResourceEmbedder.Core.dll` 路径出错：
-
-```
-MSBUILD : error : Failed injecting code. Could not find file '/home/runner/work/StrmAssistant/StrmAssistant/StrmAssistant/home\runner\.nuget\packages\resource.embedder\2.2.0\tasks\netstandard2.0\ResourceEmbedder.Core.dll'.
-MSBUILD : error : Failed to inject required code into assembly: .../obj/Release/net6.0/StrmAssistant.dll
-Build FAILED. (2 Error(s))
-```
-
-它用 `$(MSBuildThisFileDirectory)..\tasks\$(TaskFolder)\...` 拼路径，Unix 下反斜杠不作分隔符、
-开头的 `/` 又丢了，于是把包根当相对路径拼到项目目录后 → 找不到 DLL → 编译阶段即失败。
-日志里没有 `StrmAssistant: ILRepack merge ->`，说明 ILRepack 根本没跑到；
-之前 `d7e6894`/`54627ec` 修的 ILRepack 路径不是本次失败点。
-
-**为什么注解只有 exit code**：工作流的 grep 是 `error [A-Z]+[0-9]+|error MSB|error NETSDK`，
-匹配不上 `MSBUILD : error :` 这种行 → 没有生成注解。取证需带凭据调 jobs logs API
-（本机 `git credential fill` 有缓存 token；匿名 403），详见本地 `docs/handoff.md` 专节。
-
-**已修复（2026-11-17）**：`StrmAssistant.csproj` 把 `Resource.Embedder` 的 PackageReference 加上
-`Condition="'$(OS)'=='Windows_NT'"` —— Linux 构建不引入该包、跳过卫星注入，Windows 发布构建
-（`build.yml` 跑 windows-latest）行为不变。`test.yml` 的 grep 正则补上 `MSBUILD : error` /
-`Failed injecting` / `Build FAILED`，让今后这类失败直接进注解。
-本地用 `-p:OS=Unix` 模拟过 Linux 构建：跳过 `Finished embedding cultures`、ILRepack 正常、0/0。
-
-构建修复后 CI 又暴露一个被 Windows-only CI 掩盖的用例缺陷：`VersionIdentityTests` 硬编码
-`@"D:\TV\Show\..."`，Linux 上 `\` 不是分隔符 → `Path.GetDirectoryName` 返回空串 →
-`RejectsDifferentFolder` 两个目录判等（期望 False 得 True）。已改 `Path.Combine`（`072389a`），
-生产代码无问题（路径来自 Emby）。
-
-**✅ CI 复验通过（run `43998522801`）**：`test` 与 `test-linux` 两 job 均 success；
-Linux job `Build succeeded` + ILRepack 跑到 + 509/509 passed。本待办完成。
-
-### 2. NAS 真盘验证（发版门槛）— ✅ 已完成（2026-11-17，合成 300 段盘，本地 ISO + 远程 strm 双路径）
-
-**环境**：内网 NAS 的 Emby 4.10.2.0（Linux）。本机无 Docker、WSL 被禁，故用本仓自建的
-300 段无缝分支合成 ISO（119,197,696 B，600s，2 路视频 4K+1080p + TrueHD）代替真实盘——
-它正是当初复现「>256 段被拒」的样本，验的是同一条 Linux 采样链路。
-通过 SMB 放文件 + Emby API 建库/触发，全程可复现（手册见本地 `docs/dev/nas-verify-manual.md`）。
-
-**断言全部通过**（日志原文 + API 落库双向核对）：
-
-| 断言 | 结果 |
-|---|---|
-| 原生挂载不可用 → 进程内 UDF 兜底 | ✅ `native mount not supported ... falling back to in-process UDF` |
-| playlist 300 段 | ✅ `selected playlist 00000.MPLS: 300 play items` |
-| 均匀采样 | ✅ `probe summary: ... 256/300 clips` |
-| 探测出 2 路视频 | ✅ `probe summary: ... probe=2V/2A/0S` |
-| 码率按正片字节修正 | ✅ `corrected bitrate from title bytes: 1.6 Mbps (117964800 bytes / 600.0s, 2 video stream(s))` |
-| 无少流告警 | ✅ `probe stream mismatch` 命中 0 |
-| 落库媒体信息 | ✅ `Container=mpegts`、`RunTimeTicks=6000000000`(600s)、2 路 hevc 视频(3840x2160 + 1920x1080) + TrueHD/AC-3 |
-| 临时文件落点 | ✅ `/vol1/@appdata/embyserver/cache/temp/strmassistant_iso/`（Emby cache，非 /tmp） |
-
-**注意**：`TotalBitrate` 字段经 API 读为 None，但日志的 `corrected bitrate` 与 `-mediainfo.json`
-落盘证明修正逻辑执行了；API 层码率字段的呈现差异不阻塞本验证（与本机 Windows 行为一致）。
-**远程 strm（ISO over HTTP Range）同日补验通过**：本机起 `0.0.0.0` Range 服务器，strm 指向
-`http://<LAN IP>:18101/multi300.iso`；注意 strm 入库必须触发 `Scan media library` 计划任务
-（`Items/Refresh` 发现不了新 strm）。日志 `remote title sample saved` / `remote iso probing via
-title sample` / `probe summary: 256/300 clips, probe=2V/2A/0S` / `corrected bitrate 1.6 Mbps`，
-无 mismatch，落库 mpegts/600s/2 路 hevc。测试用临时库/文件已清理，**ISO 测试库与文件保留在 NAS**
-（`strmassistant-iso-test`），便于复测；验证用 API Key 不入库。
-
-### 3. ISO 采样精度与弱网（P1）
-
-- ~~单流码率改按样本内各 PID 字节占比分配~~ ✅ 已完成（`TsByteAccounting`）：ffprobe 对 mpegts 的
-  视频流一律给 `bit_rate=N/A`，Emby 只能把容器码率**等分**给各路视频，带画中画的原盘会把 PiP
-  报成和主画面同码率（实测样本两路视频字节 214080 : 78912 ≈ 73% : 27%，界面显示 50% : 50%）。
-  现按探测输入的 TS PID 字节占比还原真实比例，分母含全部基本流（用户明确要求，不要改成视频 PID 之和）；
-  PMT 声明视频 PID 数与探测视频流数不一致时跳过，宁可不改。日志
-  `per-stream bitrate from TS byte accounting: …`。
-- ✅ 单段长 m2ts 的头尾采样会低估视频占比（`29.60 / 5.05` vs BDInfo `45.20 / 3.98`）：
-  探测样本保持不动，另写沿全片 32 窗口的 `.stats.ts` 只供 PID 字节统计（约 8MB）。
-  两端最终 `47.28 / 3.58`，见文首完成记录。
 - 远程采样预算自适应（弱网降到 32MB/128 段）未实现；当前策略已在真机弱网验证：2MB/s 约 60 秒完成，512KB/s 超过 180 秒 Range 预算后安全回退，无损坏数据写入。
 
-### 4. STRM 原生片头/片尾内容验收（部分完成）
+### 2. STRM 原生片头/片尾内容验收（余项）
 
-- 本机 4.11 使用《武林外传》S01E01/E02 两个真实 STRM：片头任务完成，两集均生成音频指纹并识别出同一段约 97.3 秒片头，置信度 0.9。
-- 片尾任务已补齐 `CreditsScheduledTask` 查询范围与 `MarkerDetector.IsCreditsDetectionEnabled` 的 STRM 放行；启用时仍遵守媒体库的片尾检测开关。
-- 隔离 `CreditLab` 真机验收：普通 MP4、本地 STRM、两条本机 HTTP Range STRM 均完成原生分析并写入 `CreditsStart=52:00`；最终 DLL SHA-256 `0ed50e81…`，启动 `Healthy`、`UnlockIntroSkip=Applied`。
-- 合成样本为 60 分钟视频，最后 8 分钟含黑底高亮与字幕变化，用于满足原生黑帧、上下文和稳定性阈值；该证据验证 STRM 链路，不替代真实影片内容验收。
-- 真实 NAS 源片尾内容仍待家庭局域网恢复后复验；本轮不访问 NAS。
+- 本机 4.11 / 合成样本 / 隔离库的 STRM 链路已验收通过（片头指纹、`CreditsStart` 写入与播放器覆盖层）。
+- 真实 NAS 源片尾内容仍待家庭局域网恢复后复验。
 
-### 5. 真实多 m2ts 本地 ISO — ✅ 已完成（2026-11-27）
-
-- 真实 FEL ISO 选择 `00000.mpls`，完成 4K + 1080p Dolby Vision HEVC 正片探测、章节与 codec tag 处理；实测码率约 30.70 / 15.36 Mbps。
-- 300 段 ISO 验证安全边界：插件明确拒绝不完整播放提取并保留原 ISO 供 Emby 使用；元数据采样 256/300 段成功，最终持久化 2V/2A。
-- 真实 ISO、300 段安全回退、弱网与在线更新完整替换/恢复验收均已完成，临时库、样本和回滚文件已清理。
-
-### 6. 4.11 外挂字幕稳定入口 — ✅ 已完成（2026-11-27）
-
-- `SubtitleResolver` 旧方法名已移除，改为按 `BaseTrackResolver(BaseItem,int,IDirectoryService,LibraryOptions,NamingOptions,bool) -> List<MediaStream>` 稳定签名解析。
-- 外挂字幕探测更新器按 `IMediaProbeManager` 构造参数和 `(BaseItem,MediaStream,MetadataRefreshOptions,LibraryOptions,CancellationToken) -> Task<bool>` 唯一签名解析；4.11 使用 Reflection，不再对混淆方法名做 Harmony 逆向补丁。
-- 4.10 保持原类型名与 Harmony 路径；两套实例启动均 Healthy。
-- 隔离 4.11 单电影小库：初始无外挂字幕，新增 `.srt` 后运行“扫描外挂字幕与音轨”，DTO 落库 `IsExternal=True`、语言 `zh`，日志 `ExternalSubtitle - Item Processed`，字幕错误 0。
-- 补充特殊格式验收：新增 `.smi` 后探测为 `Codec=sami`、语言 `zh`，无 `No result when probing external track` 警告；清空 `MediaStreams2` 后运行恢复任务，JSON 恢复 `.smi` 并自动补入新增 `.srt`，字幕与运行时错误均为 0。
-- 全量 718/718 通过，Release 构建 0 警告 0 错误；最终 DLL SHA-256 `1f3ec19997cd4bf54c5508519662536a691cb4f47967fbdf4663958538cd8639`。
-
-### 7. 4.11 阻止合集库自动创建 — ✅ 已完成（2026-11-27）
-
-- 4.11 的 `ICollectionManager` 实现保留一个私有无参 `void` 自动建库方法，内部读取 `BoxSets` 默认库选项并调用 `AddVirtualFolder`。
-- 插件从接口实现取具体类型，只允许该签名唯一命中时打 Harmony prefix；歧义或缺失时不拦截，用户视图过滤继续生效。
-- 4.9/4.10 保持原 `CollectionManager.EnsureLibraryFolder` 路径。
-- 主 4.11.0.19 与 4.10.2.0 实测均为 `NoBoxsetsAutoCreation=Applied`、启动 `Healthy`；隔离 4.11 实际创建合集后 BoxSets 虚拟库数量保持 0；全量 718/718 通过，Release 构建 0 警告 0 错误。
-- 最终 DLL SHA-256 `1f3ec19997cd4bf54c5508519662536a691cb4f47967fbdf4663958538cd8639`。
-
-### 8. ARM64 NAS 回归（发版前）
+### 3. ARM64 NAS 回归
 
 4.9 不再作为适配目标，仅保留历史兼容路径。ARM64 NAS 基础部署已通过：43 模块初始化、Healthy、ffprobe 自检成功、后台任务 Idle；ARM64 实机 DLL 哈希未核对。中文搜索、ISO、截图、章节、多版本和通知的完整 ARM64 功能一致性仍未承诺。
 
@@ -384,7 +249,7 @@ title sample` / `probe summary: 256/300 clips, probe=2V/2A/0S` / `corrected bitr
   单条与批量同时生效；不再 patch 批量入口（会卡死 Items/首页）。
 - **`SaveChapters`**：4.11 实现是「`delete from Chapters3 where ItemId=?` + 整表重写 + 事务」，
   章节行与 `MarkerType[]` 参数无关，后者只决定清理哪张检测 extradata 表。因此不 patch，
-  改为按标记类型选择 4 参重载（见待办 0.2）。
+  改为按标记类型选择 4 参重载（`ChapterSaveCompat`，4.0.1.7 起）。
 - **通知**：4.11 私有 Webhook 负载注入不可靠，已改用公共 `INotificationManager.SendNotification`
   发送独立剧集汇总（4.0.1.5 起），效果等价。
 - **插件指纹**：`Emby.Providers.Markers.AudioFingerprintManager` 在 4.11 已不存在，
