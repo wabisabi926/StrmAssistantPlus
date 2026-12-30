@@ -153,24 +153,6 @@ namespace StrmAssistant.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Deletes all persons.
-        /// </summary>
-        public static string DeletePersonTask_Description_Deletes_all_persons {
-            get {
-                return ResourceManager.GetString("DeletePersonTask_Description_Deletes_all_persons", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Delete Persons.
-        /// </summary>
-        public static string DeletePersonTask_Name_Delete_Persons {
-            get {
-                return ResourceManager.GetString("DeletePersonTask_Name_Delete_Persons", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Disclaimer.
         /// </summary>
         public static string Disclaimer {

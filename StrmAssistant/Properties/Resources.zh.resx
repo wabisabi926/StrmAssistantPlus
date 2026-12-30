@@ -1408,9 +1408,6 @@
   <data name="Notification_DeepDelete_EventDescription" xml:space="preserve">
     <value>名称:\n{0}\n\n路径:\n{1}\n\n挂载路径:\n{2}</value>
   </data>
-  <data name="DeletePersonTask_Description_Deletes_all_persons" xml:space="preserve">
-    <value>删除媒体库中的所有人物条目。仅在调试模式下可用。</value>
-  </data>
   <data name="PersistMediaInfoOption_None_None" xml:space="preserve">
     <value>关闭</value>
   </data>
@@ -1533,9 +1530,6 @@
   </data>
   <data name="ExclusiveControl_NoNfoSaverOptimization_No_Nfo_Saver_Optimization" xml:space="preserve">
     <value>禁用 NFO 保存优化</value>
-  </data>
-  <data name="DeletePersonTask_Name_Delete_Persons" xml:space="preserve">
-    <value>删除所有人物条目</value>
   </data>
   <data name="ExtractVideoThumbnailTask_Name_Extract_Video_Thumbnail" xml:space="preserve">
     <value>提取视频缩略图</value>

@@ -1486,9 +1486,6 @@
   <data name="Notification_DeepDelete_EventDescription" xml:space="preserve">
     <value>Item Name:\n{0}\n\nItem Path:\n{1}\n\nMount Paths:\n{2}</value>
   </data>
-  <data name="DeletePersonTask_Description_Deletes_all_persons" xml:space="preserve">
-    <value>Delete all Person items from the library. Available only in debug mode.</value>
-  </data>
   <data name="PersistMediaInfoOption_None_None" xml:space="preserve">
     <value>OFF</value>
   </data>
@@ -1611,9 +1608,6 @@
   </data>
   <data name="ExclusiveControl_NoNfoSaverOptimization_No_Nfo_Saver_Optimization" xml:space="preserve">
     <value>Disable NFO Saver Optimization</value>
-  </data>
-  <data name="DeletePersonTask_Name_Delete_Persons" xml:space="preserve">
-    <value>Delete All People</value>
   </data>
   <data name="ExtractVideoThumbnailTask_Name_Extract_Video_Thumbnail" xml:space="preserve">
     <value>Extract Video Thumbnails</value>

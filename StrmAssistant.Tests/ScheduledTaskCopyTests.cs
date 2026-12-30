@@ -15,7 +15,6 @@ namespace StrmAssistant.Tests
             { "ScheduledTask_Category_Maintenance", "Maintenance", "维护工具", "維護工具" },
             { "ScheduledTask_Category_PluginUpdate", "Plugin Update", "插件更新", "外掛更新" },
             { "CleanupMetadataCacheTask_Name_Cleanup_Metadata_Cache", "Clean Expired Metadata Cache", "清理过期元数据缓存", "清理過期元資料快取" },
-            { "DeletePersonTask_Name_Delete_Persons", "Delete All People", "删除所有人物条目", "刪除所有人物項目" },
             { "MediaHealthCheckTask_Name_Media_Health_Check", "Check Media Info", "检查媒体信息", "檢查媒體資訊" },
             { "PersistMediaInfoTask_Name_Persist_MediaInfo", "Export Media Info", "导出媒体信息", "匯出媒體資訊" },
             { "RefreshEpisodeTask_Name_Refresh_Episode", "Refresh Episode Metadata", "刷新单集元数据", "重新整理單集元資料" },
