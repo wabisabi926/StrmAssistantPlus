@@ -1289,10 +1289,7 @@
     <value>只更新首播日期在此天数内的条目；首次写入与手动全库同步不受此限制。0 表示不限制。默认 365 天。</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanCookie_Description" xml:space="preserve">
-    <value>用于豆瓣网页、演员表与图片请求；Access Token 不覆盖这些请求。留空匿名访问，遇到访问限制时设置。</value>
-  </data>
-  <data name="MetadataEnhanceOptions_DoubanAccessToken_Description" xml:space="preserve">
-    <value>豆瓣开放平台 V2 Token。配置后优先使用官方接口，覆盖简介、评分、类型、地区、语言；演员表仍通过网页获取，海报取自搜索建议，Cookie 仍可能需要。默认留空。</value>
+    <value>用于豆瓣网页、演员表与图片请求。留空匿名访问，遇到访问限制时设置。</value>
   </data>
   <data name="MetadataEnhanceOptions_MdbListApiKey_Description" xml:space="preserve">
     <value>按 IMDb ID 取分：来源为 IMDb 时写入社区评分，启用影评人评分时写入烂番茄分，启用 ProviderIds 输出时写入所选评分。来源为 IMDb、开启影评人评分或 ProviderIds 输出时必填；留空时 MdbList 相关开关保持可见但不可用。</value>
@@ -1302,9 +1299,6 @@
   </data>
   <data name="MetadataEnhanceOptions_DoubanCookie_Douban_Cookie" xml:space="preserve">
     <value>豆瓣 Cookie</value>
-  </data>
-  <data name="MetadataEnhanceOptions_DoubanAccessToken_Douban_Access_Token" xml:space="preserve">
-    <value>豆瓣 Access Token</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanRatingToKodi_Sync_Douban_Rating_to_Kodi" xml:space="preserve">
     <value>写入豆瓣评分到 ProviderIds</value>

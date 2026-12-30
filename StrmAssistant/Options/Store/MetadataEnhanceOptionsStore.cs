@@ -270,8 +270,6 @@ namespace StrmAssistant.Options.Store
                     options.CommunityRating?.IsMdbListProviderRatingEnabled);
                 _logger.Info("DoubanCookie is set to {0}",
                     !string.IsNullOrEmpty(options.DoubanAssist.DoubanCookie) ? "CONFIGURED" : "EMPTY");
-                _logger.Info("DoubanAccessToken is set to {0}",
-                    !string.IsNullOrEmpty(options.DoubanAssist.DoubanAccessToken) ? "CONFIGURED" : "EMPTY");
                 _logger.Info("CommunityRatingSource is set to {0}",
                     options.CommunityRating.CommunityRatingSource);
                 _logger.Info("DoubanCastChinese is set to {0}", options.DoubanAssist.DoubanCastChinese);

@@ -143,7 +143,6 @@ namespace StrmAssistant.Tests
             Assert.Contains(doubanItems, i => NameOrId(i, "DoubanCastChinese"));
             Assert.Contains(doubanItems, i => NameOrId(i, "DoubanPosterFallback"));
             Assert.Contains(doubanItems, i => NameOrId(i, "DoubanCookie"));
-            Assert.Contains(doubanItems, i => NameOrId(i, "DoubanAccessToken"));
             Assert.Contains(doubanItems, i => NameOrId(i, "ClearSeasonMapButton"));
             Assert.DoesNotContain(doubanItems, i => NameOrId(i, "EnableMdbListCriticRating"));
 

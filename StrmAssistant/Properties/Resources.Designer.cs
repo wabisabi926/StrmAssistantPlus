@@ -845,14 +845,6 @@ namespace StrmAssistant.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Douban Access Token (Optional).
-        /// </summary>
-        public static string MetadataEnhanceOptions_DoubanAccessToken_Douban_Access_Token {
-            get {
-                return ResourceManager.GetString("MetadataEnhanceOptions_DoubanAccessToken_Douban_Access_Token", resourceCulture);
-            }
-        }
-        /// <summary>
         ///   Looks up a localized string similar to Douban Cast Chinese Names.
         /// </summary>
         public static string MetadataEnhanceOptions_DoubanCastChinese_Douban_Cast_Chinese_Names {
@@ -5170,15 +5162,6 @@ namespace StrmAssistant.Properties {
         public static string MetadataEnhanceOptions_ClearSeasonMapButton_Description {
             get {
                 return ResourceManager.GetString("MetadataEnhanceOptions_ClearSeasonMapButton_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string MetadataEnhanceOptions_DoubanAccessToken_Description {
-            get {
-                return ResourceManager.GetString("MetadataEnhanceOptions_DoubanAccessToken_Description", resourceCulture);
             }
         }
 

@@ -68,9 +68,6 @@ namespace StrmAssistant.Options
         [DescriptionL("MetadataEnhanceOptions_DoubanCookie_Description", typeof(Resources))]
         public string DoubanCookie { get; set; } = string.Empty;
 
-        [DisplayNameL("MetadataEnhanceOptions_DoubanAccessToken_Douban_Access_Token", typeof(Resources))]
-        [DescriptionL("MetadataEnhanceOptions_DoubanAccessToken_Description", typeof(Resources))]
-        public string DoubanAccessToken { get; set; } = string.Empty;
 
         [DisplayNameL("MetadataEnhanceOptions_ClearSeasonMapButton_Clear_Season_Map", typeof(Resources))]
         [DescriptionL("MetadataEnhanceOptions_ClearSeasonMapButton_Description", typeof(Resources))]

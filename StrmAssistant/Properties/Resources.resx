@@ -1367,10 +1367,7 @@
     <value>Only updates items whose premiere date falls within this many days. First-time writes and manual full syncs are not limited. 0 disables the limit. Default is 365 days.</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanCookie_Description" xml:space="preserve">
-    <value>Used for Douban web, cast, and image requests; the Access Token does not cover them. Leave blank for anonymous access, or set it when access is restricted.</value>
-  </data>
-  <data name="MetadataEnhanceOptions_DoubanAccessToken_Description" xml:space="preserve">
-    <value>Douban open-platform V2 token. The official API is preferred when set and covers overview, rating, genres, regions, and languages. Cast and posters still come from web pages / search suggestions, so a Cookie may still be needed. Default is empty.</value>
+    <value>Used for Douban web, cast, and image requests. Leave blank for anonymous access, or set it when access is restricted.</value>
   </data>
   <data name="MetadataEnhanceOptions_MdbListApiKey_Description" xml:space="preserve">
     <value>Fetches ratings by IMDb ID: IMDb for the community rating, Rotten Tomatoes for the critic rating, and selected sources for ProviderIds output. Required when the source is IMDb, critic ratings are enabled, or ProviderIds output is enabled; when empty, the MdbList switches stay visible but are disabled.</value>
@@ -1380,9 +1377,6 @@
   </data>
   <data name="MetadataEnhanceOptions_DoubanCookie_Douban_Cookie" xml:space="preserve">
     <value>Douban Cookie</value>
-  </data>
-  <data name="MetadataEnhanceOptions_DoubanAccessToken_Douban_Access_Token" xml:space="preserve">
-    <value>Douban Access Token</value>
   </data>
   <data name="MetadataEnhanceOptions_DoubanRatingToKodi_Sync_Douban_Rating_to_Kodi" xml:space="preserve">
     <value>Write Douban Rating to ProviderIds</value>
