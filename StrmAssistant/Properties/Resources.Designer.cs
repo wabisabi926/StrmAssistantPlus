@@ -4497,15 +4497,6 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
-        public static string ScheduledTasks_EditorTitle_Scheduled_Tasks {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_EditorTitle_Scheduled_Tasks", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
         public static string ScheduledTasks_NotFound {
             get {
                 return ResourceManager.GetString("ScheduledTasks_NotFound", resourceCulture);
@@ -4545,51 +4536,6 @@ namespace StrmAssistant.Properties {
         public static string GeneralOptions_ClearMetadataCache_Clear_Metadata_Cache {
             get {
                 return ResourceManager.GetString("GeneralOptions_ClearMetadataCache_Clear_Metadata_Cache", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ScheduledTasks_Button_Extract_MediaInfo {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_Button_Extract_MediaInfo", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ScheduledTasks_Button_Merge_MultiVersion {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_Button_Merge_MultiVersion", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ScheduledTasks_Button_Rebuild_Keys {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_Button_Rebuild_Keys", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ScheduledTasks_Button_Refresh_Episodes {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_Button_Refresh_Episodes", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string ScheduledTasks_EditorTitle_Common_Tasks {
-            get {
-                return ResourceManager.GetString("ScheduledTasks_EditorTitle_Common_Tasks", resourceCulture);
             }
         }
 
@@ -5022,15 +4968,6 @@ namespace StrmAssistant.Properties {
         public static string Health_Button_Export {
             get {
                 return ResourceManager.GetString("Health_Button_Export", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string.
-        /// </summary>
-        public static string Health_Button_Run {
-            get {
-                return ResourceManager.GetString("Health_Button_Run", resourceCulture);
             }
         }
 

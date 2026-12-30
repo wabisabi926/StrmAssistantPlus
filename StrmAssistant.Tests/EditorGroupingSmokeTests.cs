@@ -31,16 +31,11 @@ namespace StrmAssistant.Tests
             var chineseIndex = items.FindIndex(i => NameOrId(i, "ChineseSearch"));
             var concurrencyIndex = items.FindIndex(i => NameOrId(i, "TaskConcurrency"));
             var memoryIndex = items.FindIndex(i => NameOrId(i, "Memory"));
-            var tasksIndex = items.FindIndex(i => NameOrId(i, "ScheduledTasks"));
             var diagnosticsIndex = items.FindIndex(i => NameOrId(i, "DiagnosticsMaintenance"));
-            var tasks = items.OfType<EditorGroup>().FirstOrDefault(g => NameOrId(g, "ScheduledTasks"));
-            Assert.NotNull(tasks);
-            Assert.Equal(Resources.ScheduledTasks_EditorTitle_Common_Tasks, tasks.DisplayName);
             Assert.True(concurrencyIndex > enableIndex);
             Assert.True(chineseIndex > concurrencyIndex);
             Assert.True(memoryIndex > chineseIndex);
-            Assert.True(tasksIndex > memoryIndex);
-            Assert.True(diagnosticsIndex > tasksIndex);
+            Assert.True(diagnosticsIndex > memoryIndex);
 
             var concurrency = items.OfType<EditorGroup>()
                 .FirstOrDefault(g => NameOrId(g, "TaskConcurrency"));
@@ -279,7 +274,6 @@ namespace StrmAssistant.Tests
                 .Concat(diagnostics.EditorItems.OfType<EditorButtonGroup>()
                     .SelectMany(group => group.EditorItems))
                 .ToList();
-            Assert.Contains(buttons, item => NameOrId(item, "MediaHealthCheckButton"));
             Assert.Contains(buttons, item => NameOrId(item, "ExportConfigButton"));
             Assert.Contains(buttons, item => NameOrId(item, "CheckUpdateButton"));
             Assert.Equal("RuntimeStatus.RestartServerButton", buttons.Last().Id);
@@ -291,18 +285,11 @@ namespace StrmAssistant.Tests
             var container = (EditObjectContainer)new PluginOptions().CreateEditContainer();
             var groups = container.EditorRoot.EditorItems.OfType<EditorGroup>().ToList();
 
-            var tasks = groups.First(g => NameOrId(g, "ScheduledTasks"));
-            var taskButtons = tasks.EditorItems.OfType<EditorButtonGroup>().Single().EditorItems.ToList();
-            Assert.Equal(
-                new[] { "ExtractMediaInfoButton", "RefreshEpisodesButton", "MergeMultiVersionButton",
-                        "RebuildUserDataKeysButton" },
-                taskButtons.Select(b => b.Name).ToArray());
-
             var maintenance = groups.First(g => NameOrId(g, "DiagnosticsMaintenance"));
             var maintenanceButtons = maintenance.EditorItems.OfType<EditorButtonGroup>().First()
                 .EditorItems.ToList();
             Assert.Equal(
-                new[] { "VerifyMetadataCacheButton", "MediaHealthCheckButton", "ExportMediaHealthButton",
+                new[] { "VerifyMetadataCacheButton", "ExportMediaHealthButton",
                         "CleanMemoryNowButton", "ScheduleIndexRebuildButton", "OptimizeSearchIndexButton",
                         "ClearMetadataCacheButton" },
                 maintenanceButtons.Select(b => b.Name).ToArray());

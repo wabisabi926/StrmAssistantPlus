@@ -19,7 +19,6 @@ namespace StrmAssistant.Tests
             { "MediaHealthCheckTask_Name_Media_Health_Check", "Check Media Info", "检查媒体信息", "檢查媒體資訊" },
             { "PersistMediaInfoTask_Name_Persist_MediaInfo", "Export Media Info", "导出媒体信息", "匯出媒體資訊" },
             { "RefreshEpisodeTask_Name_Refresh_Episode", "Refresh Episode Metadata", "刷新单集元数据", "重新整理單集元資料" },
-            { "ScheduledTasks_Button_Refresh_Episodes", "Refresh Episode Metadata", "刷新单集元数据", "重新整理單集元資料" },
             { "RefreshPersonTask_Name_Refresh_Chinese_Actor", "Refresh People", "刷新人物信息", "重新整理人物資訊" },
             { "ScanExternalSubtitleTask_Name_Scan_External_Subtitles", "Scan External Subtitles & Audio", "扫描外挂字幕与音轨", "掃描外掛字幕與音軌" },
             { "ScrapeIntroDbTask_Name_Scrape_Intro_Credits_from_IntroDb", "Scrape Intro & Credits Markers", "刮削片头片尾标记", "刮削片頭片尾標記" },
@@ -34,7 +33,6 @@ namespace StrmAssistant.Tests
             { "MediaInfoExtractOptions_Group_ExtractionPerformance", "Extraction Control & Performance", "提取控制与性能", "擷取控制與效能" },
             { "IntroSkipOptions_Group_Playback", "Playback Detection", "播放探测", "播放偵測" },
             { "NetworkProxyOptions_EditorTitle_Network_Direct_Link", "Network & API", "网络与接口", "網路與介面" },
-            { "ScheduledTasks_EditorTitle_Scheduled_Tasks", "Common Tasks", "常用任务", "常用任務" },
             { "MetadataEnhanceOptions_Group_ScrapeEpisodeGroup", "Episode Scraping & Grouping", "剧集刮削与分组", "劇集刮削與分組" },
             { "MetadataEnhanceOptions_Group_EpisodeRefresh", "Episode Metadata Refresh", "单集元数据刷新", "單集元資料重新整理" },
         };

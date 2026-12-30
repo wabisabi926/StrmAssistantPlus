@@ -70,13 +70,6 @@ namespace StrmAssistant.Options
         public MemoryOptions Memory { get; set; } = new MemoryOptions();
 
         /// <summary>
-        /// 常用任务：插件自己的任务快捷入口，每行可直接执行（含上次耗时/状态）。
-        /// 放在日常设置之后、维护与备份之前。
-        /// </summary>
-        [DisplayNameL("ScheduledTasks_EditorTitle_Scheduled_Tasks", typeof(Resources))]
-        public ScheduledTasksOptions ScheduledTasks { get; set; } = new ScheduledTasksOptions();
-
-        /// <summary>
         /// 旧版容器，仅用于把已存在的配置读进来后拍平（见 <c>Plugin.Initialize</c> 的 FlattenOptions）。
         /// **没有初始化器**：JSON 里没有该节点时保持 null，据此判断要不要迁移。
         /// </summary>
@@ -91,7 +84,7 @@ namespace StrmAssistant.Options
 
         /// <summary>
         /// 运行状态与维护（清内存/重建索引/优化索引/重启）。
-        /// 放在常用任务之后、备份与恢复之前；重启服务器等危险操作保持在组内末尾。
+        /// 放在内存管理之后、备份与恢复之前；重启服务器等危险操作保持在组内末尾。
         /// 该组没有用户配置（列表是运行时生成的），所以搬家不需要配置迁移。
         /// </summary>
         [DisplayNameL("GeneralOptions_Group_RuntimeStatus", typeof(Resources))]
@@ -177,9 +170,12 @@ namespace StrmAssistant.Options
                 nameof(RuntimeStatus), nameof(ConfigTransfer), nameof(PluginUpdate),
                 nameof(AboutOptions));
             var reorderedItems = root.EditorItems.ToList();
-            var tasksGroupIndex = reorderedItems.FindIndex(item => IsEditor(item, nameof(ScheduledTasks)));
-            if (diagnostics != null && tasksGroupIndex >= 0)
-                reorderedItems.Insert(tasksGroupIndex + 1, diagnostics);
+            if (diagnostics != null)
+            {
+                var memoryGroupIndex = reorderedItems.FindIndex(item => IsEditor(item, nameof(Memory)));
+                reorderedItems.Insert(memoryGroupIndex >= 0 ? memoryGroupIndex + 1 : reorderedItems.Count,
+                    diagnostics);
+            }
             root.EditorItems = reorderedItems.ToArray();
 
             EditorGroupHelper.MoveButtonToEnd(editContainer, "DiagnosticsMaintenance",
@@ -190,7 +186,7 @@ namespace StrmAssistant.Options
             var orderedGroupNames = new[]
             {
                 nameof(TaskConcurrency), nameof(ChineseSearch), nameof(Memory),
-                nameof(ScheduledTasks), "DiagnosticsMaintenance"
+                "DiagnosticsMaintenance"
             };
             var orderedGroups = orderedGroupNames
                 .Select(groupName => finalGroups.FirstOrDefault(group => IsEditor(group, groupName)))

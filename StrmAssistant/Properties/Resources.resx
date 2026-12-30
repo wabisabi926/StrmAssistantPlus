@@ -1120,9 +1120,6 @@
   <data name="NormalizeTrackLanguageTask_Notify_Completed" xml:space="preserve">
     <value>Language tag normalization complete: {0} item(s) checked, {1} item(s) / {2} track(s) updated</value>
   </data>
-  <data name="Health_Button_Run" xml:space="preserve">
-    <value>Check Media Info</value>
-  </data>
   <data name="Health_Button_Export" xml:space="preserve">
     <value>Export Check Report</value>
   </data>
@@ -1891,9 +1888,6 @@
   <data name="ExperienceEnhanceOptions_EnableServerSideVersionLabel_Write_the_same_label_into_MediaSourceInfo_Name_so_Kodi_Apple_TV_and_mobile_apps_see_it_too__Only_applies_when_a_title_has_multiple_versions__Default_is_OFF_" xml:space="preserve">
     <value>Write version labels to server-side media source names; multiple versions only, with a non-system label source. Default is off.</value>
   </data>
-  <data name="ScheduledTasks_EditorTitle_Scheduled_Tasks" xml:space="preserve">
-    <value>Common Tasks</value>
-  </data>
   <data name="ScheduledTasks_Started" xml:space="preserve">
     <value>Started: {0}</value>
   </data>
@@ -1967,28 +1961,13 @@
     <value>The configuration is corrupt. Repair or delete it, then restart Emby.</value>
   </data>
   <data name="GeneralOptions_ClearMetadataCache_Clear_Metadata_Cache" xml:space="preserve">
-    <value>Clear Metadata Cache</value>
+    <value>Clear Passive Metadata Cache</value>
   </data>
   <data name="GeneralOptions_ClearMetadataCacheResult_Cleared" xml:space="preserve">
     <value>Passive metadata cache cleared ({0} file(s)).</value>
   </data>
   <data name="GeneralOptions_ClearMetadataCacheResult_NotInitialized" xml:space="preserve">
     <value>Metadata cache root is not initialized; nothing was cleared.</value>
-  </data>
-  <data name="ScheduledTasks_EditorTitle_Common_Tasks" xml:space="preserve">
-    <value>Common Tasks</value>
-  </data>
-  <data name="ScheduledTasks_Button_Rebuild_Keys" xml:space="preserve">
-    <value>Rebuild Progress Index</value>
-  </data>
-  <data name="ScheduledTasks_Button_Extract_MediaInfo" xml:space="preserve">
-    <value>Extract Media Info</value>
-  </data>
-  <data name="ScheduledTasks_Button_Merge_MultiVersion" xml:space="preserve">
-    <value>Merge Multiple Versions</value>
-  </data>
-  <data name="ScheduledTasks_Button_Refresh_Episodes" xml:space="preserve">
-    <value>Refresh Episode Metadata</value>
   </data>
   <data name="Overview_Status_Caption" xml:space="preserve">
     <value>Runtime Overview</value>

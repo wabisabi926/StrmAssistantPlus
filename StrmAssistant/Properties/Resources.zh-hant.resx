@@ -1042,9 +1042,6 @@
   <data name="NormalizeTrackLanguageTask_Notify_Completed" xml:space="preserve">
     <value>語言標記規範完成：檢查 {0} 個項目，修正 {1} 個項目 / {2} 條軌道</value>
   </data>
-  <data name="Health_Button_Run" xml:space="preserve">
-    <value>立即檢查片源</value>
-  </data>
   <data name="Health_Button_Export" xml:space="preserve">
     <value>匯出檢查報告</value>
   </data>
@@ -1813,9 +1810,6 @@
   <data name="ExperienceEnhanceOptions_EnableServerSideVersionLabel_Write_the_same_label_into_MediaSourceInfo_Name_so_Kodi_Apple_TV_and_mobile_apps_see_it_too__Only_applies_when_a_title_has_multiple_versions__Default_is_OFF_" xml:space="preserve">
     <value>將版本標籤寫入伺服器媒體來源名稱；僅限多版本條目，且標籤來源不能為系統預設。預設關閉。</value>
   </data>
-  <data name="ScheduledTasks_EditorTitle_Scheduled_Tasks" xml:space="preserve">
-    <value>常用任務</value>
-  </data>
   <data name="ScheduledTasks_Started" xml:space="preserve">
     <value>已開始執行：{0}</value>
   </data>
@@ -1889,28 +1883,13 @@
     <value>設定已損毀。請修復或刪除後重新啟動 Emby。</value>
   </data>
   <data name="GeneralOptions_ClearMetadataCache_Clear_Metadata_Cache" xml:space="preserve">
-    <value>清理元資料快取</value>
+    <value>清空被動中繼資料快取</value>
   </data>
   <data name="GeneralOptions_ClearMetadataCacheResult_Cleared" xml:space="preserve">
     <value>已清理被動元資料快取（{0} 個檔案）。</value>
   </data>
   <data name="GeneralOptions_ClearMetadataCacheResult_NotInitialized" xml:space="preserve">
     <value>元資料快取目錄未初始化，未執行清理。</value>
-  </data>
-  <data name="ScheduledTasks_EditorTitle_Common_Tasks" xml:space="preserve">
-    <value>常用任務</value>
-  </data>
-  <data name="ScheduledTasks_Button_Rebuild_Keys" xml:space="preserve">
-    <value>重建播放進度索引</value>
-  </data>
-  <data name="ScheduledTasks_Button_Extract_MediaInfo" xml:space="preserve">
-    <value>擷取媒體資訊</value>
-  </data>
-  <data name="ScheduledTasks_Button_Merge_MultiVersion" xml:space="preserve">
-    <value>合併多版本</value>
-  </data>
-  <data name="ScheduledTasks_Button_Refresh_Episodes" xml:space="preserve">
-    <value>重新整理單集元資料</value>
   </data>
   <data name="Overview_Status_Caption" xml:space="preserve">
     <value>執行概覽</value>

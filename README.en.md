@@ -263,7 +263,7 @@ The plugin settings are organized into 6 tabs, with a **master switch** at the t
 
 | Tab | Contents |
 |---|---|
-| Basic | Enable Plugin and catch-up, Task Concurrency, Chinese Search, Memory, Common Tasks, Diagnostics and Maintenance |
+| Basic | Enable Plugin and catch-up, Task Concurrency, Chinese Search, Memory, Diagnostics and Maintenance |
 | Advanced Features | Multiple Versions, Playback, Cleanup & Safety, Item Display, Library & Sorting, Logs (4.11) / Notifications & Logs (4.10) |
 | Media Info | Extraction Scope, Extraction Policy, Persistence, Image Capture, ISO & HDR, Advanced · Extraction Control & Performance |
 | Metadata | Chinese metadata, community ratings, Douban enhancements, episode groups, scraping optimization, person enhancement, poster & sorting, metadata refresh, local metadata cache |
