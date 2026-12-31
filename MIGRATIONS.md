@@ -2,7 +2,7 @@
 
 本文约束设置结构变更、旧配置兼容与迁移代码的退场规则。目标是：用户升级不丢设置，同时不让迁移代码无限累积。
 
-- 当前配置结构：schema v1（4.0.0.1 引入，适用于 4.0.3.0）。
+- 当前配置结构：schema v1（4.0.0.1 引入，适用于 4.0.4.0）。
 - **直接升级最低版本：3.0.0.78**。
 - 当前状态：4.0 起不再内置旧布局迁移；旧配置由启动保护拦截，要求先安装 3.0.0.78 完成迁移。
 
@@ -18,6 +18,7 @@
 8. **删除可选字段同样不升级 schema**：如 4.0.1.11 删除 `DirectLinkOptions.EnableMultichannelAudioCompatibility`，旧配置 JSON 中的残留字段反序列化时忽略，行为改为内置，无需迁移。
 9. **4.0.2.0 批量移除可选字段同样不升 schema**：移除演练模式（`Safety`）、配置导出/导入（`ConfigTransfer`）、插件更新设置（`PluginUpdate`）、首页常用任务（`ScheduledTasks`）与豆瓣开放平台 Token（`DoubanAccessToken`）等；旧配置 JSON 残留字段反序列化时忽略，无需迁移。
 10. **4.0.3.0 新增可选字段不升 schema**：`IntroSkipScrapeOptions.TodbApiKey` 为可选密钥，旧配置缺字段时按空值处理；`ScrapeProxyWhitelist` 旧默认值（仅 TMDb/TVDB）读取时自动按新默认（追加 IntroDB、TheIntroDB、TheOtherDB 主机后缀）生效，用户自定义值保持不变。
+11. **4.0.4.0 不涉及配置结构变更**：仅恢复计划任务的插件自动更新行为并将任务名改为「神医助手更新」，不新增/删除配置字段，schema 保持 v1。
 
 ## 已删除迁移（4.0.0.0）
 

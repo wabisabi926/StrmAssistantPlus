@@ -17,7 +17,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 | Item | Value |
 |---|---|
-| Plugin Version | **4.0.3.0** |
+| Plugin Version | **4.0.4.0** |
 | Minimum Emby Version | 4.10.0.0 |
 | Advertised Version | 4.11.0.28 |
 | Tested On | 4.10.3.0 / 4.11.0.28 |
@@ -28,7 +28,12 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
-## Latest Optimizations (v3.0.0.66 ~ v4.0.3.0)
+## Latest Optimizations (v3.0.0.66 ~ v4.0.4.0)
+
+✅ **Automatic plugin updates (4.0.4.0)**
+- The "Strm Assistant Update" scheduled task now downloads, verifies and replaces the plugin DLL automatically when a newer release is available, and asks to restart Emby; one old backup is kept
+- Works across major versions too; if the new version requires a newer Emby, only a notification is sent
+
 
 ✅ **TheOtherDB scraping source (4.0.3.0)**
 - Online scraping adds TheOtherDB (TODB): matches the right playback version by TMDB ID and fills missing intro and credits markers, used as a fallback after IntroDb and TheIntroDB by default

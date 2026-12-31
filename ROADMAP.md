@@ -8,6 +8,11 @@
 >
 > 4.0.2.0 已发布：精简设置与移除多项旧功能（最低支持 Emby 4.10）、4.11 设置页排版与片头关键词黑名单适配、卡片总集数/豆瓣徽章修复、品牌行恢复 💎。下方各版本段保留当时发布记录，不改写历史。
 
+## 🚧 4.0.4.0 准备中（2026-12-31）
+
+- 功能提交 `6719f0f`：在线更新任务恢复自动下载、校验、备份替换；计划任务更名为「神医助手更新」；备份只保留 1 份；跨主版本更新带 `MinRequiredEmbyVersion` 兼容性检查；磁盘已是新版时跳过防重复替换；API 限流回退无摘要时只通知。
+- 当前状态：版本号/CHANGELOG/README/MIGRATIONS 已更新，等待打 tag `v4.0.4.0` 触发 CI 构建发布。
+
 ## ✅ 4.0.3.0 已发布（2026-12-31）
 
 - 用户确认发版后打 tag `v4.0.3.0`（指向 `746d67f`），Build Plugin [`52951898536`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52951898536) 与 Test [`52951883848`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52951883848) 均成功；CI 校验 `v4.0.3.0 == v + csproj Version`。
