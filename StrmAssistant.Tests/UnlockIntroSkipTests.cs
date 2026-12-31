@@ -1,5 +1,6 @@
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
+using StrmAssistant.Common;
 using StrmAssistant.Mod;
 using System;
 using Xunit;
@@ -77,6 +78,48 @@ namespace StrmAssistant.Tests
             UnlockIntroSkip.ApplyDetectionScope(query, new[] { "D:\\TV\\" }, new long[0], true, new long[0]);
 
             Assert.Equal(new long[] { -1 }, query.ParentIds);
+        }
+
+        [Fact]
+        public void AppendExcludeItemIds_MergesAndDeduplicates()
+        {
+            var query = new InternalItemsQuery { ExcludeItemIds = new long[] { 1, 2 } };
+
+            UnlockIntroSkip.AppendExcludeItemIds(query, new long[] { 2, 3, 3, 0 });
+
+            Assert.Equal(new long[] { 1, 2, 3 }, query.ExcludeItemIds);
+        }
+
+        [Fact]
+        public void AppendExcludeItemIds_NoIdsKeepsExisting()
+        {
+            var existing = new long[] { 5 };
+            var query = new InternalItemsQuery { ExcludeItemIds = existing };
+
+            UnlockIntroSkip.AppendExcludeItemIds(query, new long[0]);
+
+            Assert.Same(existing, query.ExcludeItemIds);
+        }
+
+        [Fact]
+        public void ParseBlacklistKeywords_SplitsAndTrims()
+        {
+            Assert.Equal(new[] { "NCOP", "Menu", "特典" },
+                FingerprintApi.ParseBlacklistKeywords(" NCOP , Menu;特典\n , "));
+            Assert.Empty(FingerprintApi.ParseBlacklistKeywords(" "));
+            Assert.Empty(FingerprintApi.ParseBlacklistKeywords(null));
+        }
+
+        [Fact]
+        public void MatchesBlacklistKeyword_ChecksEpisodeAndSeriesNameCaseInsensitive()
+        {
+            var keywords = new[] { "ncop", "特典" };
+
+            Assert.True(FingerprintApi.MatchesBlacklistKeyword("NCOP 1", "Show", keywords));
+            Assert.True(FingerprintApi.MatchesBlacklistKeyword("Episode 1", "某某特典", keywords));
+            Assert.False(FingerprintApi.MatchesBlacklistKeyword("Episode 1", "Show", keywords));
+            Assert.False(FingerprintApi.MatchesBlacklistKeyword(null, null, keywords));
+            Assert.False(FingerprintApi.MatchesBlacklistKeyword("NCOP", "Show", Array.Empty<string>()));
         }
     }
 }

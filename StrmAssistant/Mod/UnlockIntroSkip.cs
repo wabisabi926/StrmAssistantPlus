@@ -236,6 +236,37 @@ namespace StrmAssistant.Mod
         private static void CreateQueryForEpisodeIntroDetectionPostfix(LibraryOptions libraryOptions, ref InternalItemsQuery __result)
         {
             ApplyCurrentDetectionScope(__result);
+
+            if (EmbyVersionAdapter.Instance.ApiVersion >= EmbyApiVersion.V4_11)
+            {
+                ApplyKeywordBlacklist(__result);
+            }
+        }
+
+        internal static void AppendExcludeItemIds(InternalItemsQuery query, IEnumerable<long> ids)
+        {
+            if (query == null || ids == null) return;
+
+            var add = ids.Where(id => id != 0).Distinct().ToArray();
+            if (add.Length == 0) return;
+
+            var existing = query.ExcludeItemIds ?? Array.Empty<long>();
+            query.ExcludeItemIds = existing.Length == 0
+                ? add
+                : existing.Concat(add).Distinct().ToArray();
+        }
+
+        private static void ApplyKeywordBlacklist(InternalItemsQuery query)
+        {
+            try
+            {
+                var ids = Plugin.FingerprintApi.GetKeywordBlacklistEpisodeIds(query);
+                AppendExcludeItemIds(query, ids);
+            }
+            catch (Exception e)
+            {
+                Plugin.Instance.Logger.Debug("UnlockIntroSkip - keyword blacklist skipped: " + e.Message);
+            }
         }
 
         [HarmonyPostfix]

@@ -292,22 +292,86 @@ namespace StrmAssistant.Common
             UpdateLibraryPathsInScope(Plugin.Instance.IntroSkipStore.GetOptions().Fingerprint.MarkerEnabledLibraryScope);
         }
 
+        internal static string[] ParseBlacklistKeywords(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return Array.Empty<string>();
+
+            return raw.Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(k => k.Trim())
+                .Where(k => k.Length > 0)
+                .ToArray();
+        }
+
+        internal static bool MatchesBlacklistKeyword(string episodeName, string seriesName, string[] keywords)
+        {
+            if (keywords == null || keywords.Length == 0) return false;
+
+            return keywords.Any(k =>
+                (!string.IsNullOrEmpty(episodeName) && episodeName.Contains(k, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(seriesName) && seriesName.Contains(k, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        /// <summary>
+        /// 4.11 原生 MarkerDetector 管线用：按当前检测范围查询剧集，返回名称命中关键词黑名单的集 ID，
+        /// 供 UnlockIntroSkip 的查询 postfix 写入 <see cref="InternalItemsQuery.ExcludeItemIds"/>。
+        /// </summary>
+        public long[] GetKeywordBlacklistEpisodeIds(InternalItemsQuery scopedQuery)
+        {
+            var keywords = ParseBlacklistKeywords(Plugin.Instance.IntroSkipStore.GetOptions().Fingerprint
+                .FingerprintBlacklistKeywords);
+            if (keywords.Length == 0 || _libraryManager == null || scopedQuery == null)
+            {
+                return Array.Empty<long>();
+            }
+
+            var query = new InternalItemsQuery
+            {
+                IncludeItemTypes = new[] { nameof(Episode) },
+                Recursive = true,
+                GroupByPresentationUniqueKey = false,
+                HasPath = true
+            };
+
+            if (scopedQuery.ParentIds != null && scopedQuery.ParentIds.Length > 0)
+            {
+                query.ParentIds = scopedQuery.ParentIds;
+            }
+
+            if (scopedQuery.PathStartsWithAny != null && scopedQuery.PathStartsWithAny.Length > 0)
+            {
+                query.PathStartsWithAny = scopedQuery.PathStartsWithAny;
+            }
+
+            if (scopedQuery.ExcludeParentIds != null && scopedQuery.ExcludeParentIds.Length > 0)
+            {
+                query.ExcludeParentIds = scopedQuery.ExcludeParentIds;
+            }
+
+            var matches = _libraryManager.GetItemList(query).OfType<Episode>()
+                .Where(e => MatchesBlacklistKeyword(e.Name, e.SeriesName, keywords))
+                .Select(e => e.InternalId)
+                .Distinct()
+                .ToArray();
+
+            if (matches.Length > 0)
+            {
+                _logger.Info($"IntroSkip - {matches.Length} episode(s) excluded by keyword blacklist");
+            }
+
+            return matches;
+        }
+
         /// <summary>
         /// 关键字黑名单：集名或剧名命中关键字的集跳过声纹片头检测（如 NCOP、Menu、特典）。
         /// </summary>
         private List<Episode> FilterBlacklistKeywords(List<Episode> episodes)
         {
-            var keywords = Plugin.Instance.IntroSkipStore.GetOptions().Fingerprint.FingerprintBlacklistKeywords
-                .Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(k => k.Trim())
-                .Where(k => k.Length > 0)
-                .ToArray();
+            var keywords = ParseBlacklistKeywords(Plugin.Instance.IntroSkipStore.GetOptions().Fingerprint
+                .FingerprintBlacklistKeywords);
 
             if (keywords.Length == 0 || episodes.Count == 0) return episodes;
 
-            var filtered = episodes.Where(e => !keywords.Any(k =>
-                (e.Name?.Contains(k, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                (e.SeriesName?.Contains(k, StringComparison.OrdinalIgnoreCase) ?? false))).ToList();
+            var filtered = episodes.Where(e => !MatchesBlacklistKeyword(e.Name, e.SeriesName, keywords)).ToList();
 
             if (filtered.Count < episodes.Count)
             {
