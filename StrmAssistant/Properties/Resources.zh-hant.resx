@@ -515,7 +515,7 @@
     <value>刮削代理白名單</value>
   </data>
   <data name="NetworkOptions_ScrapeProxyWhitelist_Comma_separated_host_suffixes_that_go_through_the_proxy_in_ScrapeOnly_mode__Default_covers_TMDB_and_TVDB_" xml:space="preserve">
-    <value>僅刮削模式下走代理的主機字尾，逗號分隔。預設涵蓋 TMDb 和 TVDB。</value>
+    <value>僅刮削模式下走代理的主機字尾，逗號分隔。預設涵蓋 TMDb、TVDB、IntroDB 與 TheOtherDB（TODB）。</value>
   </data>
   <data name="ProxyServer_Available" xml:space="preserve">
     <value>可用</value>
@@ -1198,11 +1198,17 @@
   <data name="IntroSkipOptions_TidbApiKey_API_key_increases_daily_usage_limits__Default_is_empty_" xml:space="preserve">
     <value>TheIntroDB（TIDB）的 Key，按 TMDb ID 查詢；留空使用公共限額。</value>
   </data>
+  <data name="IntroSkipOptions_TodbApiKey_TODB_API_Key" xml:space="preserve">
+    <value>Todb API Key</value>
+  </data>
+  <data name="IntroSkipOptions_TodbApiKey_TheOtherDB_PlayBack_API_key_optional__sent_via_Bearer_auth_to_raise_the_rate_limit__Default_is_empty_" xml:space="preserve">
+    <value>可選，提供 API Key 可提高每日使用限額。預設留空。</value>
+  </data>
   <data name="IntroSkipOptions_UnifiedIntroDbProviders_Unified_IntroDb_Providers" xml:space="preserve">
     <value>資料源順序</value>
   </data>
   <data name="IntroSkipOptions_UnifiedIntroDbProviders_Tried_in_order_until_one_succeeds__Default_is_IntroDb_Tidb_" xml:space="preserve">
-    <value>查詢順序。第一個同時提供片頭與片尾的來源會整條採用；都沒有完整資料時才按欄位互補。留空 = IntroDb,Tidb（電影始終先查 TheIntroDB）。</value>
+    <value>查詢順序。第一個同時提供片頭與片尾的來源會整條採用；都沒有完整資料時才按欄位互補。留空 = IntroDb,Tidb,Todb（電影始終先查 TheIntroDB）。國內內容建議把 Todb 排前，如 Todb,Tidb,IntroDb。</value>
   </data>
   <data name="ScrapeIntroDbTask_Name_Scrape_Intro_Credits_from_IntroDb" xml:space="preserve">
     <value>刮削片頭片尾標記</value>

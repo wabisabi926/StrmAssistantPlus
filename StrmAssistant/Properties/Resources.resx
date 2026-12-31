@@ -593,7 +593,7 @@
     <value>Scrape Proxy Whitelist</value>
   </data>
   <data name="NetworkOptions_ScrapeProxyWhitelist_Comma_separated_host_suffixes_that_go_through_the_proxy_in_ScrapeOnly_mode__Default_covers_TMDB_and_TVDB_" xml:space="preserve">
-    <value>Comma-separated host suffixes that go through the proxy in Scrape Only mode. Default covers TMDb and TVDB.</value>
+    <value>Comma-separated host suffixes that go through the proxy in Scrape Only mode. Default covers TMDb, TVDB, IntroDB and TheOtherDB (TODB).</value>
   </data>
   <data name="ProxyServer_Available" xml:space="preserve">
     <value>Available</value>
@@ -1276,11 +1276,17 @@
   <data name="IntroSkipOptions_TidbApiKey_API_key_increases_daily_usage_limits__Default_is_empty_" xml:space="preserve">
     <value>TheIntroDB (TIDB) API key. Lookups use TMDb ID; leave empty for the public limit.</value>
   </data>
+  <data name="IntroSkipOptions_TodbApiKey_TODB_API_Key" xml:space="preserve">
+    <value>Todb API Key</value>
+  </data>
+  <data name="IntroSkipOptions_TodbApiKey_TheOtherDB_PlayBack_API_key_optional__sent_via_Bearer_auth_to_raise_the_rate_limit__Default_is_empty_" xml:space="preserve">
+    <value>Optional. Provide an API key to raise daily usage limits. Default is empty.</value>
+  </data>
   <data name="IntroSkipOptions_UnifiedIntroDbProviders_Unified_IntroDb_Providers" xml:space="preserve">
     <value>Provider Order</value>
   </data>
   <data name="IntroSkipOptions_UnifiedIntroDbProviders_Tried_in_order_until_one_succeeds__Default_is_IntroDb_Tidb_" xml:space="preserve">
-    <value>Query order. The first source that returns both intro and credits is used as a whole; if neither is complete, fields are merged. Empty = IntroDb,Tidb (movies always try TheIntroDB first).</value>
+    <value>Query order. The first source that returns both intro and credits is used as a whole; if none is complete, fields are merged. Empty = IntroDb,Tidb,Todb (movies always try TheIntroDB first). For Chinese content, consider putting Todb first, e.g. Todb,Tidb,IntroDb.</value>
   </data>
   <data name="ScrapeIntroDbTask_Name_Scrape_Intro_Credits_from_IntroDb" xml:space="preserve">
     <value>Scrape Intro &amp; Credits Markers</value>

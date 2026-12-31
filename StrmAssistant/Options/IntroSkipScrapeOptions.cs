@@ -5,6 +5,7 @@ using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Attributes;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.LocalizationAttributes;
+using StrmAssistant.Common;
 using StrmAssistant.Properties;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -58,10 +59,15 @@ namespace StrmAssistant.Options
         [VisibleCondition(nameof(EnableIntroDbScrape), SimpleCondition.IsTrue)]
         public string TidbApiKey { get; set; } = string.Empty;
 
+        [DisplayNameL("IntroSkipOptions_TodbApiKey_TODB_API_Key", typeof(Resources))]
+        [DescriptionL("IntroSkipOptions_TodbApiKey_TheOtherDB_PlayBack_API_key_optional__sent_via_Bearer_auth_to_raise_the_rate_limit__Default_is_empty_", typeof(Resources))]
+        [VisibleCondition(nameof(EnableIntroDbScrape), SimpleCondition.IsTrue)]
+        public string TodbApiKey { get; set; } = string.Empty;
+
         [DisplayNameL("IntroSkipOptions_UnifiedIntroDbProviders_Unified_IntroDb_Providers", typeof(Resources))]
         [DescriptionL("IntroSkipOptions_UnifiedIntroDbProviders_Tried_in_order_until_one_succeeds__Default_is_IntroDb_Tidb_", typeof(Resources))]
         [VisibleCondition(nameof(EnableIntroDbScrape), SimpleCondition.IsTrue)]
-        public string UnifiedIntroDbProviders { get; set; } = "IntroDb,Tidb";
+        public string UnifiedIntroDbProviders { get; set; } = IntroDbApi.DefaultUnifiedProviders;
 
         public void Initialize(ILibraryManager libraryManager)
         {

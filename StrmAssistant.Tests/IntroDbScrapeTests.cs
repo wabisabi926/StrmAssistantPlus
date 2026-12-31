@@ -171,7 +171,307 @@ namespace StrmAssistant.Tests
         {
             var providers = IntroDbApi.ParseUnifiedProviders(string.Empty);
 
-            Assert.Equal(new[] { "IntroDb", "Tidb" }, providers);
+            Assert.Equal(new[] { "IntroDb", "Tidb", "Todb" }, providers);
+        }
+
+        [Fact]
+        public void ParseUnifiedProviders_AcceptsTodbCaseInsensitively()
+        {
+            var providers = IntroDbApi.ParseUnifiedProviders("todb");
+
+            Assert.Equal(new[] { "Todb" }, providers);
+        }
+
+        [Fact]
+        public void ParseUnifiedProviders_LegacyDefaultAddsTodbFallback()
+        {
+            var providers = IntroDbApi.ParseUnifiedProviders("IntroDb,Tidb");
+
+            Assert.Equal(new[] { "IntroDb", "Tidb", "Todb" }, providers);
+        }
+
+        [Fact]
+        public void ParseUnifiedProviders_KeepsExplicitOrderAndDropsUnknownTokens()
+        {
+            var providers = IntroDbApi.ParseUnifiedProviders("Todb, Unknown, IntroDb");
+
+            Assert.Equal(new[] { "Todb", "IntroDb" }, providers);
+        }
+
+        [Fact]
+        public void ParseUnifiedProviders_DeduplicatesCaseInsensitively()
+        {
+            var providers = IntroDbApi.ParseUnifiedProviders("todb,Todb,TIDB");
+
+            Assert.Equal(new[] { "Todb", "Tidb" }, providers);
+        }
+
+        [Fact]
+        public void OrderProviders_MovieWithTodbKeepsRemainingOrder()
+        {
+            var ordered = IntroDbApi.OrderProviders(new List<string> { "IntroDb", "Tidb", "Todb" }, true);
+
+            Assert.Equal(new[] { "Tidb", "IntroDb", "Todb" }, ordered);
+        }
+
+        [Fact]
+        public void BuildTodbRequestBody_MovieUsesTmdbMoviePlatform()
+        {
+            var body = IntroDbApi.BuildTodbRequestBody("535167", null, null, 1);
+
+            using var doc = System.Text.Json.JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            Assert.Equal("tmdb_id_movie", root.GetProperty("platform_type").GetString());
+            Assert.Equal("535167", root.GetProperty("platform_value").GetString());
+            Assert.Equal(1, root.GetProperty("page").GetInt32());
+            Assert.Equal(15, root.GetProperty("page_size").GetInt32());
+            Assert.Equal("marker", root.GetProperty("includes")[0].GetString());
+            Assert.False(root.TryGetProperty("season_number", out _));
+            Assert.False(root.TryGetProperty("episode_number", out _));
+        }
+
+        [Fact]
+        public void BuildTodbRequestBody_TvCarriesSeasonEpisodeAndPage()
+        {
+            var body = IntroDbApi.BuildTodbRequestBody("204541", 1, 2, 2);
+
+            using var doc = System.Text.Json.JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            Assert.Equal("tmdb_id_tv", root.GetProperty("platform_type").GetString());
+            Assert.Equal("204541", root.GetProperty("platform_value").GetString());
+            Assert.Equal(1, root.GetProperty("season_number").GetInt32());
+            Assert.Equal(2, root.GetProperty("episode_number").GetInt32());
+            Assert.Equal(2, root.GetProperty("page").GetInt32());
+        }
+
+        [Fact]
+        public async Task CreateTodbRequest_PostsJsonWithOptionalBearerToken()
+        {
+            using var withKey = IntroDbApi.CreateTodbRequest("{\"page\":1}", " secret-key ", "TestAgent/1.0");
+            Assert.Equal(HttpMethod.Post, withKey.Method);
+            Assert.Equal(IntroDbApi.TodbMetadataUrl, withKey.RequestUri.AbsoluteUri);
+            Assert.Equal("application/json", withKey.Content.Headers.ContentType.MediaType);
+            Assert.Equal("Bearer secret-key", withKey.Headers.Authorization.ToString());
+            Assert.Contains("TestAgent/1.0", withKey.Headers.UserAgent.ToString());
+
+            using var noKey = IntroDbApi.CreateTodbRequest("{}", "", null);
+            Assert.Null(noKey.Headers.Authorization);
+            Assert.Equal("{}", await noKey.Content.ReadAsStringAsync());
+        }
+
+        [Fact]
+        public void BuildTodbCurlConfig_IncludesHeadersAndEscapesBodyAndKey()
+        {
+            var config = IntroDbApi.BuildTodbCurlConfig("{\"a\":\"b\"}", "key\"x", "Agent/1.0");
+
+            Assert.Contains("url = \"https://playback.theotherdb.org/api/metadata\"", config);
+            Assert.Contains("request = \"POST\"", config);
+            Assert.Contains("header = \"Content-Type: application/json\"", config);
+            Assert.Contains("header = \"User-Agent: Agent/1.0\"", config);
+            Assert.Contains("header = \"Authorization: Bearer key\\\"x\"", config);
+            Assert.Contains("data-binary = \"{\\\"a\\\":\\\"b\\\"}\"", config);
+        }
+
+        [Fact]
+        public void BuildTodbCurlConfig_OmitsEmptyAuthorization()
+        {
+            var config = IntroDbApi.BuildTodbCurlConfig("{}", "", "Agent/1.0");
+
+            Assert.DoesNotContain("Authorization", config);
+            Assert.Contains("header = \"User-Agent: Agent/1.0\"", config);
+        }
+
+        [Fact]
+        public void BuildTodbCurlConfig_AddsPluginProxyAndEscapesProxyUser()
+        {
+            var config = IntroDbApi.BuildTodbCurlConfig("{}", "k", "Agent/1.0",
+                "http://127.0.0.1:7890", "user:p\"w");
+
+            Assert.Contains("proxy = \"http://127.0.0.1:7890\"", config);
+            Assert.Contains("proxy-user = \"user:p\\\"w\"", config);
+            Assert.DoesNotContain("noproxy", config);
+        }
+
+        [Fact]
+        public void BuildTodbCurlConfig_ForcesDirectWhenWhitelistBypasses()
+        {
+            var config = IntroDbApi.BuildTodbCurlConfig("{}", "k", "Agent/1.0", bypassProxy: true);
+
+            Assert.Contains("noproxy = \"*\"", config);
+            Assert.DoesNotContain("\nproxy = ", config);
+            Assert.DoesNotContain("proxy-user", config);
+        }
+
+        private static IntroDbApi.TodbResponse TodbResponse(params IntroDbApi.TodbVersion[] versions) =>
+            new IntroDbApi.TodbResponse { items = versions.ToList() };
+
+        private static IntroDbApi.TodbVersion TodbVersion(long? runtime, string platform,
+            params IntroDbApi.TodbMarker[] markers) =>
+            new IntroDbApi.TodbVersion { version_runtime = runtime, version_platform = platform, marker = markers.ToList() };
+
+        private static IntroDbApi.TodbMarker TodbMarker(string type, double? start, double? end) =>
+            new IntroDbApi.TodbMarker { marker_type = type, time_start = start, time_end = end };
+
+        [Fact]
+        public void SelectTodbResult_PicksVersionMatchingRuntimeAndConvertsSecondsToMs()
+        {
+            var response = TodbResponse(
+                TodbVersion(7200, "tencent", TodbMarker("intro", 1, 2), TodbMarker("credits", 7000, null)),
+                TodbVersion(7504, "youku", TodbMarker("intro", 10, 40), TodbMarker("credits", 7400, null)));
+
+            var result = IntroDbApi.SelectTodbResult(response, 7_500_000);
+
+            Assert.NotNull(result);
+            Assert.Equal("Todb", result.Provider);
+            Assert.Single(result.Intro);
+            Assert.Equal(10000, result.Intro[0].start_ms);
+            Assert.Equal(40000, result.Intro[0].end_ms);
+            Assert.Single(result.Credits);
+            Assert.Equal(7_400_000, result.Credits[0].start_ms);
+            Assert.Null(result.Credits[0].end_ms);
+        }
+
+        [Fact]
+        public void SelectTodbResult_ReturnsNullWhenNoVersionWithinTolerance()
+        {
+            var response = TodbResponse(
+                TodbVersion(7504, "youku", TodbMarker("intro", 10, 40)));
+
+            Assert.Null(IntroDbApi.SelectTodbResult(response, 6_000_000));
+        }
+
+        [Fact]
+        public void SelectTodbResult_IgnoresNonIntroCreditsMarkers()
+        {
+            var response = TodbResponse(
+                TodbVersion(5000, "tencent",
+                    TodbMarker("chapter", 100, null),
+                    TodbMarker("recap", 5, 20),
+                    TodbMarker("advertisement", 30, 60),
+                    TodbMarker("post_credits", 4800, 4900),
+                    TodbMarker("preview", 4950, 5000)));
+
+            Assert.Null(IntroDbApi.SelectTodbResult(response, 5_000_000));
+        }
+
+        [Fact]
+        public void SelectTodbResult_DropsIntroWithoutEndAndKeepsCreditsWithoutEnd()
+        {
+            var response = TodbResponse(
+                TodbVersion(5000, "tencent",
+                    TodbMarker("intro", 10, null),
+                    TodbMarker("credits", 4800, null),
+                    TodbMarker("chapter", 100, null)));
+
+            var result = IntroDbApi.SelectTodbResult(response, 5_000_000);
+
+            Assert.NotNull(result);
+            Assert.Null(result.Intro);
+            Assert.Single(result.Credits);
+            Assert.Equal(4_800_000, result.Credits[0].start_ms);
+            Assert.Null(result.Credits[0].end_ms);
+        }
+
+        [Fact]
+        public void SelectTodbResult_ReturnsNullOnEquidistantConflictingVersions()
+        {
+            var response = TodbResponse(
+                TodbVersion(5000, "youku", TodbMarker("intro", 10, 40)),
+                TodbVersion(5000, "tencent", TodbMarker("intro", 80, 120)));
+
+            Assert.Null(IntroDbApi.SelectTodbResult(response, 5_000_000));
+        }
+
+        [Fact]
+        public void SelectTodbResult_ReturnsResultWhenEquidistantVersionsHaveSameMarkers()
+        {
+            var response = TodbResponse(
+                TodbVersion(5000, "youku", TodbMarker("intro", 10, 40)),
+                TodbVersion(5000, "tencent", TodbMarker("intro", 10, 40)));
+
+            var result = IntroDbApi.SelectTodbResult(response, 5_000_000);
+
+            Assert.NotNull(result);
+            Assert.Equal(10000, result.Intro[0].start_ms);
+            Assert.Equal(40000, result.Intro[0].end_ms);
+        }
+
+        [Fact]
+        public void SelectTodbResult_WithoutDurationPrefersSingleUserVersion()
+        {
+            var response = TodbResponse(
+                TodbVersion(5000, "tencent", TodbMarker("credits", 4800, null)),
+                TodbVersion(5000, "user", TodbMarker("intro", 10, 40)));
+
+            var result = IntroDbApi.SelectTodbResult(response, null);
+
+            Assert.NotNull(result);
+            Assert.NotNull(result.Intro);
+            Assert.Null(result.Credits);
+        }
+
+        [Fact]
+        public void SelectTodbResult_WithoutDurationReturnsNullWhenAmbiguous()
+        {
+            var response = TodbResponse(
+                TodbVersion(5000, "tencent", TodbMarker("credits", 4800, null)),
+                TodbVersion(5000, "youku", TodbMarker("intro", 10, 40)));
+
+            Assert.Null(IntroDbApi.SelectTodbResult(response, null));
+        }
+
+        [Fact]
+        public void SelectTodbResult_WithoutDurationAcceptsSingleCandidate()
+        {
+            var response = TodbResponse(
+                TodbVersion(5000, "tencent", TodbMarker("credits", 4800, null)));
+
+            var result = IntroDbApi.SelectTodbResult(response, 0);
+
+            Assert.NotNull(result);
+            Assert.Single(result.Credits);
+        }
+
+        [Fact]
+        public void SelectTodbResult_ReturnsNullForEmptyResponse()
+        {
+            Assert.Null(IntroDbApi.SelectTodbResult(null, 5_000_000));
+            Assert.Null(IntroDbApi.SelectTodbResult(new IntroDbApi.TodbResponse(), 5_000_000));
+            Assert.Null(IntroDbApi.SelectTodbResult(new IntroDbApi.TodbResponse { items = new List<IntroDbApi.TodbVersion>() }, 5_000_000));
+        }
+
+        [Fact]
+        public void BuildTodbCacheKey_DistinguishesRuntimeAndMediaIdentity()
+        {
+            var movie = IntroDbApi.BuildTodbCacheKey("535167", null, null, 7_504_000);
+            var tv = IntroDbApi.BuildTodbCacheKey("204541", 1, 1, 2_565_000);
+
+            Assert.Equal(movie, IntroDbApi.BuildTodbCacheKey(" 535167 ", null, null, 7_504_000));
+            Assert.NotEqual(movie, IntroDbApi.BuildTodbCacheKey("535167", null, null, 7_200_000));
+            Assert.NotEqual(movie, tv);
+        }
+
+        [Fact]
+        public void TodbResponse_DeserializesLiveShapedPayload()
+        {
+            // 取真实接口（三体 S1E1）响应裁剪后的结构，校验字段名契约。
+            const string json = "{\"page\":1,\"page_size\":15,\"has_more\":false,\"items\":[{\"version_id\":5588," +
+                                "\"version_name\":\"腾讯\",\"version_description\":null,\"version_runtime\":2565," +
+                                "\"version_platform\":\"tencent\",\"todbv_id\":3990,\"video_type\":\"tv\"," +
+                                "\"marker\":[{\"marker_id\":14509,\"marker_type\":\"credits\",\"title\":null," +
+                                "\"time_start\":2565,\"time_end\":2565},{\"marker_id\":14510,\"marker_type\":\"chapter\"," +
+                                "\"title\":\"x\",\"time_start\":552,\"time_end\":null},{\"marker_id\":1," +
+                                "\"marker_type\":\"intro\",\"time_start\":0,\"time_end\":27}]}]}";
+
+            var parsed = System.Text.Json.JsonSerializer.Deserialize<IntroDbApi.TodbResponse>(json);
+            var result = IntroDbApi.SelectTodbResult(parsed, 2_565_000);
+
+            Assert.NotNull(result);
+            Assert.Single(result.Intro);
+            Assert.Equal(0, result.Intro[0].start_ms);
+            Assert.Equal(27000, result.Intro[0].end_ms);
+            Assert.Single(result.Credits);
+            Assert.Equal(2_565_000, result.Credits[0].start_ms);
         }
 
         [Fact]

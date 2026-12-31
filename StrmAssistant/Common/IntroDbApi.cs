@@ -10,10 +10,12 @@ using StrmAssistant.Options;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,8 +23,11 @@ using System.Threading.Tasks;
 namespace StrmAssistant.Common
 {
     /// <summary>
-    /// Unified IntroDb API：IntroDb（api.introdb.app，IMDb 定位，片尾字段名 outro）
-    /// 与 Tidb（api.theintrodb.org/v4，TVDB/TMDB 定位，片尾字段名 credits）。
+    /// Unified IntroDb API 的三个在线源：
+    /// IntroDb（api.introdb.app，IMDb 定位，片尾字段名 outro）、
+    /// Tidb（api.theintrodb.org/v4，TVDB/TMDB 定位，片尾字段名 credits）、
+    /// Todb（playback.theotherdb.org/api/metadata，TMDB 定位，返回同一影片的多个播放版本，
+    /// 标记时间单位为整秒，片尾字段名 credits，按播放时长挑选匹配版本）。
     /// 决策策略为“完整源优先”：按顺序查询，第一个同时提供片头与片尾的源整条采用并停止；
     /// 只有所有源都不完整时才做字段级拼接（并记录混源信息）。
     /// 数据写入为带 #DB 后缀的章节标记，仅填充缺失标记或更新自身 #DB 标记。
@@ -34,13 +39,28 @@ namespace StrmAssistant.Common
         /// <summary>TheIntroDB 自 v4 起为唯一维护面，v2/v3 已冻结并会被移除。</summary>
         internal const string TheIntroDbBaseUrl = "https://api.theintrodb.org/v4";
 
+        /// <summary>TheOtherDB 播放元数据接口（官方文档：https://playback.theotherdb.org/docs）。</summary>
+        internal const string TodbMetadataUrl = "https://playback.theotherdb.org/api/metadata";
+
         private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(6);
 
         // v4 限流：/media 匿名 30 次/10 秒、认证 120 次/10 秒；introdb.app 未公布限额。
-        // 取保守间隔：匿名 400ms（25 次/10s）、认证 200ms（50 次/10s），两源共用一条节流时间线。
+        // 取保守间隔：匿名 400ms（25 次/10s）、认证 200ms（50 次/10s），三源共用一条节流时间线。
         private static readonly TimeSpan IntroDbAppRequestInterval = TimeSpan.FromMilliseconds(250);
         private static readonly TimeSpan TheIntroDbRequestIntervalAnonymous = TimeSpan.FromMilliseconds(400);
         private static readonly TimeSpan TheIntroDbRequestIntervalWithKey = TimeSpan.FromMilliseconds(200);
+        private static readonly TimeSpan TodbRequestInterval = TimeSpan.FromMilliseconds(400);
+
+        /// <summary>TODB 单页条数（文档范围 1–30）与最多翻页数（平台版本通常一页内即可覆盖）。</summary>
+        private const int TodbPageSize = 15;
+        private const int TodbMaxPages = 2;
+
+        /// <summary>TODB 播放版本时长匹配容差：至少 5 秒，或本地时长的 1%（取较大者）。</summary>
+        private const double TodbRuntimeToleranceSeconds = 5.0;
+        private const double TodbRuntimeTolerancePercent = 0.01;
+
+        /// <summary>默认数据源顺序。历史配置里的 "IntroDb,Tidb" 视为旧默认值，自动补上 Todb 兜底。</summary>
+        internal const string DefaultUnifiedProviders = "IntroDb,Tidb,Todb";
 
         /// <summary>命中 429 后的冷却窗口，避免在限流期间继续打点。</summary>
         private static readonly TimeSpan RateLimitCooldown = TimeSpan.FromSeconds(10);
@@ -60,10 +80,72 @@ namespace StrmAssistant.Common
             var handler = new HttpClientHandler
             {
                 AllowAutoRedirect = true,
-                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+                // 动态读取插件「网络代理」设置（Global / ScrapeOnly + 白名单）；未启用时回退系统默认代理。
+                Proxy = new PluginAwareWebProxy(),
+                UseProxy = true
             };
 
             return new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
+        }
+
+        /// <summary>
+        /// 让 IntroDbApi 自建的 HttpClient 也遵循插件代理设置；该 HttpClient 不经过 Emby 的
+        /// CreateHttpClientHandler 补丁，因此需要自己实现 IWebProxy。
+        /// </summary>
+        private sealed class PluginAwareWebProxy : IWebProxy
+        {
+            private ICredentials _fallbackCredentials;
+
+            public ICredentials Credentials
+            {
+                get
+                {
+                    var settings = ScrapeProxy.GetSettings();
+                    if (settings != null)
+                    {
+                        return settings.HasCredentials
+                            ? new NetworkCredential(settings.Username, settings.Password)
+                            : null;
+                    }
+
+                    return _fallbackCredentials;
+                }
+                set => _fallbackCredentials = value;
+            }
+
+            public Uri GetProxy(Uri destination)
+            {
+                var settings = ScrapeProxy.GetSettings();
+                if (settings != null)
+                {
+                    return ScrapeProxy.ShouldProxy(settings, destination) ? settings.ProxyUri : destination;
+                }
+
+                try
+                {
+                    return HttpClient.DefaultProxy?.GetProxy(destination) ?? destination;
+                }
+                catch
+                {
+                    return destination;
+                }
+            }
+
+            public bool IsBypassed(Uri host)
+            {
+                var settings = ScrapeProxy.GetSettings();
+                if (settings != null) return !ScrapeProxy.ShouldProxy(settings, host);
+
+                try
+                {
+                    return HttpClient.DefaultProxy?.IsBypassed(host) ?? true;
+                }
+                catch
+                {
+                    return true;
+                }
+            }
         }
 
         public class IntroDbSegment
@@ -110,6 +192,31 @@ namespace StrmAssistant.Common
         {
             public List<IntroDbSegment> intro { get; set; }
             public List<IntroDbSegment> credits { get; set; }
+        }
+
+        /// <summary>TODB /api/metadata：items 为同一影片的多个播放版本（每个平台剪辑版一条）。</summary>
+        internal sealed class TodbResponse
+        {
+            public List<TodbVersion> items { get; set; }
+            public bool? has_more { get; set; }
+        }
+
+        internal sealed class TodbVersion
+        {
+            public string version_name { get; set; }
+            public string version_platform { get; set; }
+            /// <summary>该版本片长，单位秒。</summary>
+            public long? version_runtime { get; set; }
+            public List<TodbMarker> marker { get; set; }
+        }
+
+        internal sealed class TodbMarker
+        {
+            public string marker_type { get; set; }
+            public string title { get; set; }
+            /// <summary>起止时间，单位整秒；time_end 为空表示延续到片尾。</summary>
+            public double? time_start { get; set; }
+            public double? time_end { get; set; }
         }
 
         private readonly IJsonSerializer _jsonSerializer;
@@ -305,23 +412,35 @@ namespace StrmAssistant.Common
         }
 
         /// <summary>
-        /// 解析配置的源顺序。空配置才用默认值；不再偷偷补上未配置的源（允许真正的单源）。
+        /// 解析配置的源顺序。空配置用默认值；配置正好是历史默认 "IntroDb,Tidb" 时补上 Todb 兜底
+        /// （Todb 只在前面的源缺数据时才生效）。不再偷偷补上其余未配置的源（允许真正的单源）。
         /// </summary>
         internal static List<string> ParseUnifiedProviders(string raw)
         {
-            var list = (raw ?? string.Empty)
+            var tokens = (raw ?? string.Empty)
                 .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(p => p.Trim())
+                .Where(p => p.Length > 0)
                 .Where(p => p.Equals("IntroDb", StringComparison.OrdinalIgnoreCase) ||
-                            p.Equals("Tidb", StringComparison.OrdinalIgnoreCase))
-                .Select(p => p.Equals("Tidb", StringComparison.OrdinalIgnoreCase) ? "Tidb" : "IntroDb")
+                            p.Equals("Tidb", StringComparison.OrdinalIgnoreCase) ||
+                            p.Equals("Todb", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            var list = tokens
+                .Select(p => p.Equals("Tidb", StringComparison.OrdinalIgnoreCase) ? "Tidb" :
+                    p.Equals("Todb", StringComparison.OrdinalIgnoreCase) ? "Todb" : "IntroDb")
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
             if (list.Count == 0)
             {
-                list.Add("IntroDb");
-                list.Add("Tidb");
+                return DefaultUnifiedProviders.Split(',').ToList();
+            }
+
+            if (list.Count == 2 && list[0] == "IntroDb" && list[1] == "Tidb")
+            {
+                // 历史默认配置升级：Todb 只做兜底，不改变前面源的命中结果。
+                list.Add("Todb");
             }
 
             return list;
@@ -462,6 +581,12 @@ namespace StrmAssistant.Common
             string tvdbEpisodeId, string imdbId, long? durationMs, int? season, int? episode,
             CancellationToken cancellationToken, string mapping = null)
         {
+            if (provider == "Todb")
+            {
+                return await QueryTodbAsync(tmdbId, durationMs, season, episode, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
             string url;
             string apiKey;
             string mappingFallbackUrl = null;
@@ -647,6 +772,496 @@ namespace StrmAssistant.Common
             {
                 new IntroDbSegment { start_ms = segment.start_ms, end_ms = segment.end_ms }
             };
+        }
+
+        /// <summary>
+        /// 查询 TODB PlayBack：按 TMDB ID + 季集查同一影片的多个播放版本，按本地时长挑选匹配版本，
+        /// 只取 intro / credits 转毫秒。空结果 / 无匹配版本按“无数据”做负缓存，不算请求失败。
+        /// </summary>
+        private async Task<SourceResult> QueryTodbAsync(string tmdbId, long? durationMs, int? season, int? episode,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(tmdbId))
+            {
+                _logger.Debug("IntroDbScrape - Todb source skipped (no TMDB id)");
+                return null;
+            }
+
+            var cacheKey = BuildTodbCacheKey(tmdbId, season, episode, durationMs);
+            if (_cache.TryGetValue(cacheKey, out var cached) && cached.Expiry > DateTime.UtcNow)
+            {
+                return cached.Data;
+            }
+
+            var apiKey = Plugin.Instance.IntroSkipStore.GetOptions().Scrape.TodbApiKey;
+            var userAgent = Plugin.Instance.UserAgent;
+            // TODB 的播放接口位于 Cloudflare 之后：.NET 自带 HttpClient（Schannel）TLS 指纹会被
+            // 直接挑战（403 Just a moment），本机存在 curl 时优先走 curl 子进程传输，其余平台回退 HttpClient。
+            var curlPath = ResolveCurlPath();
+            // curl 子进程不读插件的 Emby 代理补丁，这里按同一套 ScrapeProxy 规则显式传代理参数。
+            var proxySettings = ScrapeProxy.GetSettings();
+            string curlProxyUrl = null;
+            string curlProxyUser = null;
+            var curlBypassProxy = false;
+            if (proxySettings != null)
+            {
+                if (ScrapeProxy.ShouldProxy(proxySettings, TodbMetadataUrl))
+                {
+                    curlProxyUrl = proxySettings.CurlProxyUrl;
+                    curlProxyUser = proxySettings.CurlProxyUser;
+                }
+                else
+                {
+                    curlBypassProxy = true;
+                }
+            }
+
+            try
+            {
+                for (var page = 1; page <= TodbMaxPages; page++)
+                {
+                    var body = BuildTodbRequestBody(tmdbId, season, episode, page);
+
+                    await ThrottleAsync(TodbRequestInterval).ConfigureAwait(false);
+                    _requestCounts.AddOrUpdate("Todb", 1, (_, c) => c + 1);
+
+                    int statusCode;
+                    string responseBody;
+                    if (curlPath != null)
+                    {
+                        var curl = await SendTodbViaCurlAsync(curlPath, body, apiKey, userAgent,
+                                curlProxyUrl, curlProxyUser, curlBypassProxy, cancellationToken)
+                            .ConfigureAwait(false);
+                        if (curl.Failure != null)
+                        {
+                            RecordAndLogFailure("Todb", cacheKey, curl.FailureReason ?? "other", curl.Failure);
+                            return null;
+                        }
+
+                        statusCode = curl.StatusCode;
+                        responseBody = curl.Body;
+                    }
+                    else
+                    {
+                        using var request = CreateTodbRequest(body, apiKey, userAgent);
+                        using var response = await IntroDbHttpClient
+                            .SendAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken)
+                            .ConfigureAwait(false);
+                        statusCode = (int)response.StatusCode;
+                        responseBody = await response.Content.ReadAsStringAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                    }
+
+                    if (statusCode == 429)
+                    {
+                        HandleRateLimit("Todb", cacheKey);
+                        return null;
+                    }
+
+                    if (statusCode != 200)
+                    {
+                        RecordSourceFailure("Todb");
+                        RecordRequestFailure("status " + statusCode);
+                        var loggedBody = responseBody ?? string.Empty;
+                        if (loggedBody.Length > 500) loggedBody = loggedBody.Substring(0, 500);
+                        _logger.Warn("IntroDbScrape - Todb unexpected status {0} for {1}: {2}",
+                            statusCode, cacheKey, loggedBody);
+                        return null;
+                    }
+
+                    TodbResponse parsed = null;
+                    if (!string.IsNullOrWhiteSpace(responseBody))
+                    {
+                        try
+                        {
+                            parsed = JsonSerializer.Deserialize<TodbResponse>(responseBody);
+                        }
+                        catch (JsonException e)
+                        {
+                            RecordAndLogFailure("Todb", cacheKey, "invalid", e);
+                            return null;
+                        }
+                    }
+
+                    var result = SelectTodbResult(parsed, durationMs);
+                    if (result != null && result.HasAny)
+                    {
+                        CacheResult(cacheKey, result);
+                        ResetSourceFailures("Todb");
+                        return result;
+                    }
+
+                    if (parsed?.has_more != true) break;
+                }
+
+                HandleNoData("Todb", cacheKey);
+                return null;
+            }
+            catch (OperationCanceledException e) when (!cancellationToken.IsCancellationRequested)
+            {
+                RecordAndLogFailure("Todb", cacheKey, "timeout", e);
+                return null;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                RecordAndLogFailure("Todb", cacheKey, ClassifyRequestFailure(e), e);
+                return null;
+            }
+        }
+
+        internal static string BuildTodbCacheKey(string tmdbId, int? season, int? episode, long? durationMs)
+        {
+            var isEpisode = season.HasValue && episode.HasValue;
+            return string.Format("todb|{0}|{1}|{2}|{3}|{4}",
+                isEpisode ? "tv" : "movie",
+                (tmdbId ?? string.Empty).Trim(),
+                season?.ToString() ?? string.Empty,
+                episode?.ToString() ?? string.Empty,
+                durationMs ?? 0);
+        }
+
+        /// <summary>构造 TODB /api/metadata 请求体；剧集携带季集号，电影不带。</summary>
+        internal static string BuildTodbRequestBody(string tmdbId, int? season, int? episode, int page = 1)
+        {
+            var isEpisode = season.HasValue && episode.HasValue;
+            var payload = new Dictionary<string, object>
+            {
+                ["platform_type"] = isEpisode ? "tmdb_id_tv" : "tmdb_id_movie",
+                ["platform_value"] = (tmdbId ?? string.Empty).Trim(),
+                ["includes"] = new[] { "marker" },
+                ["page"] = page,
+                ["page_size"] = TodbPageSize
+            };
+
+            if (isEpisode)
+            {
+                payload["season_number"] = season.Value;
+                payload["episode_number"] = episode.Value;
+            }
+
+            return JsonSerializer.Serialize(payload);
+        }
+
+        internal static HttpRequestMessage CreateTodbRequest(string body, string apiKey, string userAgent)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, TodbMetadataUrl)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json")
+            };
+            request.Headers.TryAddWithoutValidation("Accept", "application/json");
+            if (!string.IsNullOrWhiteSpace(userAgent))
+            {
+                request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
+            }
+
+            if (!string.IsNullOrWhiteSpace(apiKey))
+            {
+                request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + apiKey.Trim());
+            }
+
+            return request;
+        }
+
+        private sealed class CurlSendResult
+        {
+            public int StatusCode { get; set; }
+            public string Body { get; set; }
+            public Exception Failure { get; set; }
+            public string FailureReason { get; set; }
+        }
+
+        /// <summary>查找系统自带的 curl 可执行文件；找不到返回 null（走 HttpClient 回退）。</summary>
+        internal static string ResolveCurlPath()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                var systemDir = Environment.GetFolderPath(Environment.SpecialFolder.System);
+                if (!string.IsNullOrEmpty(systemDir))
+                {
+                    var exe = Path.Combine(systemDir, "curl.exe");
+                    if (File.Exists(exe)) return exe;
+                }
+
+                return null;
+            }
+
+            foreach (var path in new[] { "/usr/bin/curl", "/usr/local/bin/curl", "/bin/curl" })
+            {
+                if (File.Exists(path)) return path;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// curl 配置文件（--config）内容：请求体与密钥不经过命令行参数，避免进程列表泄露。
+        /// proxyUrl/proxyUser 非空时走插件配置的代理；bypassProxy 为 true 时强制直连（忽略环境变量代理）。
+        /// </summary>
+        internal static string BuildTodbCurlConfig(string body, string apiKey, string userAgent,
+            string proxyUrl = null, string proxyUser = null, bool bypassProxy = false)
+        {
+            var builder = new StringBuilder();
+            builder.Append("url = \"").Append(TodbMetadataUrl).Append("\"\n");
+            builder.Append("request = \"POST\"\n");
+            builder.Append("header = \"Content-Type: application/json\"\n");
+            builder.Append("header = \"Accept: */*\"\n");
+            if (!string.IsNullOrWhiteSpace(userAgent))
+            {
+                builder.Append("header = \"User-Agent: ").Append(EscapeCurlConfigValue(userAgent)).Append("\"\n");
+            }
+
+            if (!string.IsNullOrWhiteSpace(apiKey))
+            {
+                builder.Append("header = \"Authorization: Bearer ").Append(EscapeCurlConfigValue(apiKey.Trim()))
+                    .Append("\"\n");
+            }
+
+            if (!string.IsNullOrWhiteSpace(proxyUrl))
+            {
+                builder.Append("proxy = \"").Append(EscapeCurlConfigValue(proxyUrl)).Append("\"\n");
+                if (!string.IsNullOrWhiteSpace(proxyUser))
+                {
+                    builder.Append("proxy-user = \"").Append(EscapeCurlConfigValue(proxyUser)).Append("\"\n");
+                }
+            }
+            else if (bypassProxy)
+            {
+                // 插件代理已启用但该主机不在白名单（仅刮削模式）：与 Emby 侧一样直连。
+                builder.Append("noproxy = \"*\"\n");
+            }
+
+            builder.Append("data-binary = \"").Append(EscapeCurlConfigValue(body ?? string.Empty)).Append("\"\n");
+            return builder.ToString();
+        }
+
+        private static string EscapeCurlConfigValue(string value)
+        {
+            return (value ?? string.Empty).Replace("\\", "\\\\").Replace("\"", "\\\"");
+        }
+
+        private static async Task<CurlSendResult> SendTodbViaCurlAsync(string curlPath, string body, string apiKey,
+            string userAgent, string proxyUrl, string proxyUser, bool bypassProxy, CancellationToken cancellationToken)
+        {
+            var configPath = Path.Combine(Path.GetTempPath(), "sa-todb-" + Guid.NewGuid().ToString("N") + ".cfg");
+
+            try
+            {
+                File.WriteAllText(configPath,
+                    BuildTodbCurlConfig(body, apiKey, userAgent, proxyUrl, proxyUser, bypassProxy),
+                    new UTF8Encoding(false));
+
+                var startInfo = new ProcessStartInfo
+                {
+                    FileName = curlPath,
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                    StandardOutputEncoding = Encoding.UTF8,
+                    StandardErrorEncoding = Encoding.UTF8
+                };
+                startInfo.ArgumentList.Add("--silent");
+                startInfo.ArgumentList.Add("--show-error");
+                startInfo.ArgumentList.Add("--connect-timeout");
+                startInfo.ArgumentList.Add("10");
+                startInfo.ArgumentList.Add("--max-time");
+                startInfo.ArgumentList.Add("25");
+                startInfo.ArgumentList.Add("--config");
+                startInfo.ArgumentList.Add(configPath);
+                startInfo.ArgumentList.Add("--write-out");
+                startInfo.ArgumentList.Add("\n%{http_code}");
+
+                using var process = new Process { StartInfo = startInfo };
+                if (!process.Start())
+                {
+                    return new CurlSendResult
+                    {
+                        Failure = new Exception("curl failed to start"),
+                        FailureReason = "other"
+                    };
+                }
+
+                var stdoutTask = process.StandardOutput.ReadToEndAsync();
+                var stderrTask = process.StandardError.ReadToEndAsync();
+                using (cancellationToken.Register(() =>
+                       {
+                           try
+                           {
+                               if (!process.HasExited) process.Kill();
+                           }
+                           catch
+                           {
+                               // 取消时进程可能已退出，忽略
+                           }
+                       }))
+                {
+                    await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+                }
+
+                var stdout = await stdoutTask.ConfigureAwait(false);
+                var stderr = await stderrTask.ConfigureAwait(false);
+
+                var split = stdout.LastIndexOf('\n');
+                var statusText = (split >= 0 ? stdout.Substring(split + 1) : stdout).Trim();
+                var responseBody = split >= 0 ? stdout.Substring(0, split) : string.Empty;
+
+                if (!int.TryParse(statusText, out var statusCode) || statusCode <= 0)
+                {
+                    // curl 28 = 操作超时；其余非 0 退出码按网络失败处理。
+                    var reason = process.ExitCode == 28 ? "timeout" : "other";
+                    var message = "curl exit " + process.ExitCode +
+                                  (string.IsNullOrWhiteSpace(stderr) ? string.Empty : ": " + stderr.Trim());
+                    return new CurlSendResult
+                    {
+                        Failure = new Exception(message),
+                        FailureReason = reason
+                    };
+                }
+
+                return new CurlSendResult { StatusCode = statusCode, Body = responseBody };
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(configPath)) File.Delete(configPath);
+                }
+                catch
+                {
+                    // 临时文件清理失败不影响结果
+                }
+            }
+        }
+
+        /// <summary>
+        /// 从 TODB 返回的多个播放版本里挑选与本地时长匹配的一个并映射为 intro / credits。
+        /// 规则：时长匹配容差内取最接近的版本；超出容差、等距但标记冲突、多个候选无时长可判断时返回 null
+        /// （宁可不写，也不能把不同剪辑版的标记写到错的位置）。
+        /// </summary>
+        internal static SourceResult SelectTodbResult(TodbResponse response, long? durationMs)
+        {
+            var versions = response?.items;
+            if (versions == null || versions.Count == 0) return null;
+
+            var candidates = new List<(TodbVersion Version, SourceResult Result)>();
+            foreach (var version in versions)
+            {
+                if (version == null) continue;
+                var mapped = MapTodbMarkers(version);
+                if (mapped.HasAny) candidates.Add((version, mapped));
+            }
+
+            if (candidates.Count == 0) return null;
+
+            if (durationMs.HasValue && durationMs.Value > 0)
+            {
+                var localSeconds = durationMs.Value / 1000.0;
+                var tolerance = Math.Max(TodbRuntimeToleranceSeconds, localSeconds * TodbRuntimeTolerancePercent);
+
+                double minDiff = double.MaxValue;
+                foreach (var candidate in candidates)
+                {
+                    if (!candidate.Version.version_runtime.HasValue) continue;
+                    var diff = Math.Abs(candidate.Version.version_runtime.Value - localSeconds);
+                    if (diff <= tolerance && diff < minDiff) minDiff = diff;
+                }
+
+                if (minDiff == double.MaxValue) return null;
+
+                var nearest = candidates
+                    .Where(c => c.Version.version_runtime.HasValue &&
+                                Math.Abs(Math.Abs(c.Version.version_runtime.Value - localSeconds) - minDiff) < 0.001)
+                    .ToList();
+
+                return nearest.Count == 1 || AllSameResult(nearest) ? nearest[0].Result : null;
+            }
+
+            if (candidates.Count == 1) return candidates[0].Result;
+            if (AllSameResult(candidates)) return candidates[0].Result;
+
+            // 没有本地时长：只有唯一的“默认”版本（platform=user）可用，其余歧义情况放弃。
+            var userVersions = candidates
+                .Where(c => string.Equals(c.Version.version_platform, "user", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            return userVersions.Count == 1 ? userVersions[0].Result : null;
+        }
+
+        private static SourceResult MapTodbMarkers(TodbVersion version)
+        {
+            var result = new SourceResult { Provider = "Todb" };
+
+            foreach (var marker in version.marker ?? Enumerable.Empty<TodbMarker>())
+            {
+                if (marker == null || string.IsNullOrWhiteSpace(marker.marker_type)) continue;
+
+                var type = marker.marker_type.Trim().ToLowerInvariant();
+                if (type == "intro")
+                {
+                    // 片头必须首尾齐全，否则无法判断跳过终点。
+                    var start = ToMilliseconds(marker.time_start);
+                    var end = ToMilliseconds(marker.time_end);
+                    if (!start.HasValue || !end.HasValue || end.Value <= start.Value) continue;
+
+                    if (result.Intro == null) result.Intro = new List<IntroDbSegment>();
+                    result.Intro.Add(new IntroDbSegment { start_ms = start, end_ms = end });
+                }
+                else if (type == "credits")
+                {
+                    var start = ToMilliseconds(marker.time_start);
+                    if (!start.HasValue || start.Value <= 0) continue;
+
+                    var end = ToMilliseconds(marker.time_end);
+                    if (end.HasValue && end.Value < start.Value) end = null;
+
+                    if (result.Credits == null) result.Credits = new List<IntroDbSegment>();
+                    result.Credits.Add(new IntroDbSegment { start_ms = start, end_ms = end });
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>TODB 时间为整秒（允许小数），统一转为毫秒；非法值返回 null。</summary>
+        private static long? ToMilliseconds(double? seconds)
+        {
+            if (!seconds.HasValue) return null;
+
+            var value = seconds.Value;
+            if (double.IsNaN(value) || double.IsInfinity(value) || value < 0) return null;
+
+            return (long)Math.Round(value * 1000.0);
+        }
+
+        private static bool AllSameResult(IReadOnlyList<(TodbVersion Version, SourceResult Result)> candidates)
+        {
+            for (var i = 1; i < candidates.Count; i++)
+            {
+                if (!SameSegments(candidates[0].Result.Intro, candidates[i].Result.Intro) ||
+                    !SameSegments(candidates[0].Result.Credits, candidates[i].Result.Credits))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool SameSegments(List<IntroDbSegment> left, List<IntroDbSegment> right)
+        {
+            var leftCount = left?.Count ?? 0;
+            var rightCount = right?.Count ?? 0;
+            if (leftCount != rightCount) return false;
+
+            for (var i = 0; i < leftCount; i++)
+            {
+                if (left[i].start_ms != right[i].start_ms || left[i].end_ms != right[i].end_ms) return false;
+            }
+
+            return true;
         }
 
         /// <summary>该媒体/该集在源站没有提交：按无数据处理并做负缓存，避免短期内重复请求。</summary>

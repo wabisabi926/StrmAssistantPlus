@@ -5858,5 +5858,23 @@ namespace StrmAssistant.Properties {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string IntroSkipOptions_TodbApiKey_TODB_API_Key {
+            get {
+                return ResourceManager.GetString("IntroSkipOptions_TodbApiKey_TODB_API_Key", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string IntroSkipOptions_TodbApiKey_TheOtherDB_PlayBack_API_key_optional__sent_via_Bearer_auth_to_raise_the_rate_limit__Default_is_empty_ {
+            get {
+                return ResourceManager.GetString("IntroSkipOptions_TodbApiKey_TheOtherDB_PlayBack_API_key_optional__sent_via_Bearer_auth_to_raise_the_rate_limit__Default_is_empty_", resourceCulture);
+            }
+        }
+
     }
 }

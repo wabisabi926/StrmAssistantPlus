@@ -48,8 +48,15 @@ namespace StrmAssistant
         [DisplayNameL("NetworkOptions_ScrapeProxyWhitelist_Scrape_Proxy_Whitelist", typeof(Resources))]
         [DescriptionL("NetworkOptions_ScrapeProxyWhitelist_Comma_separated_host_suffixes_that_go_through_the_proxy_in_ScrapeOnly_mode__Default_covers_TMDB_and_TVDB_", typeof(Resources))]
         [VisibleCondition(nameof(ShowScrapeProxyWhitelist), SimpleCondition.IsTrue)]
-        public string ScrapeProxyWhitelist { get; set; } =
+        public string ScrapeProxyWhitelist { get; set; } = DefaultScrapeProxyWhitelist;
+
+        /// <summary>旧版默认白名单，仅覆盖 TMDb / TVDB；读取时自动升级为当前默认。</summary>
+        internal const string LegacyDefaultScrapeProxyWhitelist =
             "api.themoviedb.org,image.tmdb.org,www.themoviedb.org,api.thetvdb.com,www.thetvdb.com,thetvdb.com";
+
+        /// <summary>当前默认白名单：在 TMDb / TVDB 基础上覆盖 IntroDB、TheIntroDB 与 TheOtherDB（TODB）。</summary>
+        internal const string DefaultScrapeProxyWhitelist =
+            LegacyDefaultScrapeProxyWhitelist + ",introdb.app,theintrodb.org,theotherdb.org";
 
         [Browsable(false)]
         public bool ShowScrapeProxyWhitelist => EnableProxyServer && ProxyMode == ProxyRoutingMode.ScrapeOnly;
