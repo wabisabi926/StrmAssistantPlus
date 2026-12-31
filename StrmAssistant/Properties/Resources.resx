@@ -403,8 +403,14 @@
   <data name="ItemDisplayOptions_EditorTitle_Item_Display" xml:space="preserve">
     <value>UI Display</value>
   </data>
+  <data name="ItemDisplayOptions_HidePersonPreference_Hide_Mode" xml:space="preserve">
+    <value>Hide Mode</value>
+  </data>
   <data name="LibraryOrderOptions_EditorTitle_Library_and_Order" xml:space="preserve">
     <value>Libraries &amp; Sorting</value>
+  </data>
+  <data name="LibraryOrderOptions_OptimizeItemOrderPreferences_Order_Options" xml:space="preserve">
+    <value>Order Options</value>
   </data>
   <data name="SearchLogOptions_EditorTitle_Search_and_Logs" xml:space="preserve">
     <value>Search &amp; Logs</value>

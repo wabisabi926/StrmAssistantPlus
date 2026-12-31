@@ -325,8 +325,14 @@
   <data name="ItemDisplayOptions_EditorTitle_Item_Display" xml:space="preserve">
     <value>介面顯示</value>
   </data>
+  <data name="ItemDisplayOptions_HidePersonPreference_Hide_Mode" xml:space="preserve">
+    <value>隱藏方式</value>
+  </data>
   <data name="LibraryOrderOptions_EditorTitle_Library_and_Order" xml:space="preserve">
     <value>媒體庫與排序</value>
+  </data>
+  <data name="LibraryOrderOptions_OptimizeItemOrderPreferences_Order_Options" xml:space="preserve">
+    <value>排序最佳化項目</value>
   </data>
   <data name="SearchLogOptions_EditorTitle_Search_and_Logs" xml:space="preserve">
     <value>搜尋與日誌</value>

@@ -1,12 +1,12 @@
 ﻿using Emby.Web.GenericEdit.Common;
 using Emby.Web.GenericEdit.Elements;
-using Emby.Web.GenericEdit.Elements.List;
 using Emby.Web.GenericEdit.PropertyDiff;
 using MediaBrowser.Common;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Model.Logging;
 using StrmAssistant.Mod;
 using StrmAssistant.Options.UIBaseClasses.Store;
+using StrmAssistant.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -89,32 +89,31 @@ namespace StrmAssistant.Options.Store
 
                     var items = Plugin.LibraryApi.GetItemsByIds(blacklistShowIds);
 
-                    options.Fingerprint.FingerprintBlacklistShowsResult.Clear();
+                    var resolvedShows = new List<string>();
 
                     foreach (var item in items.Where(item => item is Series || item is Season))
                     {
-                        var listItem = new GenericListItem();
-
                         if (item is Series series)
                         {
-                            listItem.PrimaryText = $"{series.Name} ({series.InternalId}) - {series.ContainingFolderPath}";
+                            resolvedShows.Add($"{series.Name} ({series.InternalId}) - {series.ContainingFolderPath}");
                         }
                         else if (item is Season season)
                         {
-                            listItem.PrimaryText =
-                                $"{season.SeriesName} - {season.Name} ({season.InternalId}) - {season.ContainingFolderPath}";
+                            resolvedShows.Add(
+                                $"{season.SeriesName} - {season.Name} ({season.InternalId}) - {season.ContainingFolderPath}");
                         }
-
-                        listItem.Icon = IconNames.block;
-                        listItem.IconMode = ItemListIconMode.SmallRegular;
-
-                        options.Fingerprint.FingerprintBlacklistShowsResult.Add(listItem);
                     }
+
+                    options.Fingerprint.FingerprintBlacklistShowsStatus = resolvedShows.Count > 0
+                        ? new StatusItem(
+                            Resources.IntroSkipOptions_BlacklistShows_Optional_Blacklist_Shows,
+                            string.Join("；", resolvedShows), ItemStatus.Succeeded)
+                        : new StatusItem();
                 }
                 else
                 {
                     options.Fingerprint.FingerprintBlacklistShows = string.Empty;
-                    options.Fingerprint.FingerprintBlacklistShowsResult.Clear();
+                    options.Fingerprint.FingerprintBlacklistShowsStatus = new StatusItem();
                 }
 
                 var changes = PropertyChangeDetector.DetectObjectPropertyChanges(IntroSkipOptions, options);

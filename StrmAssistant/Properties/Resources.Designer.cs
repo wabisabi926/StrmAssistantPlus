@@ -4134,9 +4134,27 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
+        public static string ItemDisplayOptions_HidePersonPreference_Hide_Mode {
+            get {
+                return ResourceManager.GetString("ItemDisplayOptions_HidePersonPreference_Hide_Mode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
         public static string LibraryOrderOptions_EditorTitle_Library_and_Order {
             get {
                 return ResourceManager.GetString("LibraryOrderOptions_EditorTitle_Library_and_Order", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string LibraryOrderOptions_OptimizeItemOrderPreferences_Order_Options {
+            get {
+                return ResourceManager.GetString("LibraryOrderOptions_OptimizeItemOrderPreferences_Order_Options", resourceCulture);
             }
         }
 

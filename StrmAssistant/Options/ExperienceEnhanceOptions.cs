@@ -85,11 +85,10 @@ namespace StrmAssistant.Options
                     nameof(SearchLogOptions.ShowMediaInfo),
                     nameof(SearchLogOptions.BlockSearchRecommend));
 
-                // 合并/画质设置在前，拆分电影按钮和进度作为操作放到组尾。
+                // 合并/画质设置在前，拆分电影按钮和状态作为操作放到组尾。
                 EditorGroupHelper.MoveItemsToEnd(editContainer, "MultipleVersions",
                     nameof(VersionMergeOptions.SplitMoviesButton),
-                    nameof(VersionMergeOptions.SplitMoviesProgress),
-                    nameof(VersionMergeOptions.SplitMovieProgressSeparator));
+                    nameof(VersionMergeOptions.SplitMoviesStatus));
 
                 LocalizationHelper.ApplyDescriptions(editContainer, this);
             }

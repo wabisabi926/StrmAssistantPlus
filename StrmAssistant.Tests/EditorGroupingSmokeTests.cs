@@ -237,9 +237,14 @@ namespace StrmAssistant.Tests
             Assert.True(versions.FindIndex(i => NameOrId(i, "MultiVersionSortOption")) <
                         versions.FindIndex(i => NameOrId(i, "SplitMoviesButton")));
             Assert.True(versions.FindIndex(i => NameOrId(i, "SplitMoviesButton")) <
-                        versions.FindIndex(i => NameOrId(i, "SplitMoviesProgress")));
+                        versions.FindIndex(i => NameOrId(i, "SplitMoviesStatus")));
 
             var itemDisplay = groups.First(g => NameOrId(g, "ItemDisplay"));
+            Assert.Equal(Resources.ItemDisplayOptions_HidePersonPreference_Hide_Mode,
+                itemDisplay.EditorItems.First(i => NameOrId(i, "HidePersonPreference")).DisplayName);
+            var libraryOrder = groups.First(g => NameOrId(g, "LibraryOrder"));
+            Assert.Equal(Resources.LibraryOrderOptions_OptimizeItemOrderPreferences_Order_Options,
+                libraryOrder.EditorItems.First(i => NameOrId(i, "OptimizeItemOrderPreferences")).DisplayName);
             var notifications = groups.First(g => NameOrId(g, "NotificationsLogs"));
             Assert.Equal(Resources.ExperienceEnhanceOptions_Group_NotificationAndLogs, notifications.DisplayName);
             Assert.Contains(itemDisplay.EditorItems, i => NameOrId(i, "ShowMediaInfo"));

@@ -1,6 +1,5 @@
 ﻿using Emby.Media.Common.Extensions;
 using Emby.Web.GenericEdit.Elements;
-using Emby.Web.GenericEdit.Elements.List;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Tasks;
 using MediaBrowser.Model.Plugins;
@@ -50,24 +49,17 @@ namespace StrmAssistant.Options.View
 
         private async Task HandleSplitMovieButton()
         {
-            ExperienceEnhanceOptions.Merge.SplitMoviesButton.IsEnabled = false;
-            ExperienceEnhanceOptions.Merge.SplitMoviesProgress.Clear();
-            var progressItem = new GenericListItem
-            {
-                Icon = IconNames.work_outline,
-                IconMode = ItemListIconMode.SmallRegular,
-                Status = ItemStatus.InProgress,
-                HasPercentage = true
-            };
-            ExperienceEnhanceOptions.Merge.SplitMoviesProgress.Add(progressItem);
+            var merge = ExperienceEnhanceOptions.Merge;
+            merge.SplitMoviesButton.IsEnabled = false;
+
+            var status = new StatusItem(
+                Resources.ExperienceEnhanceOptions_SplitMovieButton_Split_multi_version_movies_in_all_libraries,
+                "0%", ItemStatus.InProgress);
+            merge.SplitMoviesStatus = status;
             RaiseUIViewInfoChanged();
             await Task.Delay(10.ms());
 
             var movies = Plugin.LibraryApi.FetchSplitMovieItems();
-            progressItem.PercentComplete = 20;
-            RaiseUIViewInfoChanged();
-            await Task.Delay(10.ms());
-
             var total = movies.Count;
             var current = 0;
 
@@ -75,9 +67,8 @@ namespace StrmAssistant.Options.View
             {
                 _libraryManager.SplitItems(item);
                 current++;
-                var percentDone = current * 100 / total;
-                var adjustedProgress = 20 + percentDone * 80 / 100;
-                progressItem.PercentComplete = adjustedProgress;
+                var percentDone = total > 0 ? current * 100 / total : 100;
+                status.StatusText = $"{current}/{total} ({percentDone}%)";
                 Plugin.Instance.Logger.Info(
                     $"MergeMovie - Split group " +
                     $"{current}/{total} - {item.Path}");
@@ -85,14 +76,12 @@ namespace StrmAssistant.Options.View
                 await Task.Delay(10.ms());
             }
 
-            ExperienceEnhanceOptions.Merge.SplitMoviesButton.IsEnabled = true;
-            progressItem.HasPercentage = false;
-            progressItem.SecondaryText = Resources.Operation_Success;
-            progressItem.Icon = IconNames.info;
-            progressItem.Status = ItemStatus.Succeeded;
+            merge.SplitMoviesButton.IsEnabled = true;
+            status.StatusText = Resources.Operation_Success;
+            status.Status = ItemStatus.Succeeded;
             RaiseUIViewInfoChanged();
             await Task.Delay(2000);
-            ExperienceEnhanceOptions.Merge.SplitMoviesProgress.Clear();
+            merge.SplitMoviesStatus = new StatusItem();
             RaiseUIViewInfoChanged();
         }
     }

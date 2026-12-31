@@ -53,7 +53,7 @@ namespace StrmAssistant.Options
         [Browsable(false)]
         public List<EditorSelectOption> ItemOrderOptionList { get; set; } = new List<EditorSelectOption>();
 
-        [DisplayName("")]
+        [DisplayNameL("LibraryOrderOptions_OptimizeItemOrderPreferences_Order_Options", typeof(Resources))]
         [EditMultilSelect]
         [SelectItemsSource(nameof(ItemOrderOptionList))]
         [VisibleCondition(nameof(OptimizeMediaItemOrder), SimpleCondition.IsTrue)]

@@ -2,7 +2,6 @@ using Emby.Media.Common.Extensions;
 using Emby.Web.GenericEdit;
 using Emby.Web.GenericEdit.Common;
 using Emby.Web.GenericEdit.Elements;
-using Emby.Web.GenericEdit.Elements.List;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Attributes;
 using MediaBrowser.Model.Entities;
@@ -103,14 +102,11 @@ namespace StrmAssistant.Options
                 ConfirmationPrompt = Resources.IntroSkipOptions_ClearIntro_Confirmation
             };
 
-        [VisibleCondition(nameof(HasClearIntroResult), SimpleCondition.IsTrue)]
-        public GenericItemList ClearIntroResult { get; set; } = new GenericItemList();
-
-        [VisibleCondition(nameof(HasClearIntroResult), SimpleCondition.IsTrue)]
-        public SpacerItem ClearIntroResultSeparator { get; set; } = new SpacerItem(SpacerSize.Small);
+        [VisibleCondition(nameof(HasClearIntroStatus), SimpleCondition.IsTrue)]
+        public StatusItem ClearIntroStatus { get; set; } = new StatusItem();
 
         [Browsable(false)]
-        public bool HasClearIntroResult => ClearIntroResult.Count > 0;
+        public bool HasClearIntroStatus => !string.IsNullOrEmpty(ClearIntroStatus?.Caption);
 
         public void Initialize(ILibraryManager libraryManager)
         {

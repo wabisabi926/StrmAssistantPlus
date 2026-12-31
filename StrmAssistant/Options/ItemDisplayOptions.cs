@@ -41,7 +41,7 @@ namespace StrmAssistant.Options
         [Browsable(false)]
         public List<EditorSelectOption> HidePersonOptionList { get; set; } = new List<EditorSelectOption>();
 
-        [DisplayName("")]
+        [DisplayNameL("ItemDisplayOptions_HidePersonPreference_Hide_Mode", typeof(Resources))]
         [EditMultilSelect]
         [SelectItemsSource(nameof(HidePersonOptionList))]
         [VisibleCondition(nameof(HidePersonNoImage), SimpleCondition.IsTrue)]

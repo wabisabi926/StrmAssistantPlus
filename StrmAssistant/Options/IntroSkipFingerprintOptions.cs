@@ -1,7 +1,6 @@
 using Emby.Web.GenericEdit;
 using Emby.Web.GenericEdit.Common;
 using Emby.Web.GenericEdit.Elements;
-using Emby.Web.GenericEdit.Elements.List;
 using Emby.Web.GenericEdit.Validation;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
@@ -77,14 +76,12 @@ namespace StrmAssistant.Options
         [EnabledCondition(nameof(IsModSupported), SimpleCondition.IsTrue)]
         public string FingerprintBlacklistKeywords { get; set; } = string.Empty;
 
-        [VisibleCondition(nameof(HasFingerprintBlacklistShowsResult), SimpleCondition.IsTrue)]
-        public GenericItemList FingerprintBlacklistShowsResult { get; set; } = new GenericItemList();
-
-        [VisibleCondition(nameof(HasFingerprintBlacklistShowsResult), SimpleCondition.IsTrue)]
-        public SpacerItem FingerprintBlacklistShowsResultSeparator { get; set; } = new SpacerItem(SpacerSize.Medium);
+        [VisibleCondition(nameof(HasFingerprintBlacklistShowsStatus), SimpleCondition.IsTrue)]
+        public StatusItem FingerprintBlacklistShowsStatus { get; set; } = new StatusItem();
 
         [Browsable(false)]
-        public bool HasFingerprintBlacklistShowsResult => UnlockIntroSkip && FingerprintBlacklistShowsResult.Count > 0;
+        public bool HasFingerprintBlacklistShowsStatus =>
+            UnlockIntroSkip && !string.IsNullOrEmpty(FingerprintBlacklistShowsStatus?.Caption);
 
         [Browsable(false)]
         public bool ShowParallelMarkerComputation =>

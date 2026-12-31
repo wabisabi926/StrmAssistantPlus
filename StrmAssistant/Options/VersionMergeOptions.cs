@@ -2,7 +2,6 @@ using Emby.Media.Common.Extensions;
 using Emby.Web.GenericEdit;
 using Emby.Web.GenericEdit.Common;
 using Emby.Web.GenericEdit.Elements;
-using Emby.Web.GenericEdit.Elements.List;
 using MediaBrowser.Model.Attributes;
 using MediaBrowser.Model.LocalizationAttributes;
 using StrmAssistant.Properties;
@@ -69,14 +68,12 @@ namespace StrmAssistant.Options
                 ConfirmationPrompt = Resources.ExperienceEnhanceOptions_SplitMovieButton_Confirmation
             };
 
-        [VisibleCondition(nameof(HasSplitMoviesProgress), SimpleCondition.IsTrue)]
-        public GenericItemList SplitMoviesProgress { get; set; } = new GenericItemList();
-
-        [VisibleCondition(nameof(HasSplitMoviesProgress), SimpleCondition.IsTrue)]
-        public SpacerItem SplitMovieProgressSeparator { get; set; } = new SpacerItem(SpacerSize.Small);
+        [VisibleCondition(nameof(HasSplitMoviesStatus), SimpleCondition.IsTrue)]
+        public StatusItem SplitMoviesStatus { get; set; } = new StatusItem();
 
         [Browsable(false)]
-        public bool HasSplitMoviesProgress => MergeMultiVersion && SplitMoviesProgress.Count > 0;
+        public bool HasSplitMoviesStatus =>
+            MergeMultiVersion && !string.IsNullOrEmpty(SplitMoviesStatus?.Caption);
 
         [Browsable(false)]
         public bool IsModSupported =>

@@ -1,4 +1,4 @@
-using Emby.Web.GenericEdit.Elements.List;
+using Emby.Web.GenericEdit.Elements;
 using StrmAssistant.Options;
 using System;
 using System.IO;
@@ -76,22 +76,26 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
-        public void DynamicResultLists_RequireItemsBeforeShowing()
+        public void DynamicStatusItems_RequireCaptionBeforeShowing()
         {
             var merge = new VersionMergeOptions { MergeMultiVersion = true };
-            Assert.False(merge.HasSplitMoviesProgress);
-            merge.SplitMoviesProgress.Add(new GenericListItem());
-            Assert.True(merge.HasSplitMoviesProgress);
+            Assert.False(merge.HasSplitMoviesStatus);
+            merge.SplitMoviesStatus = new StatusItem("Split", "50%", ItemStatus.InProgress);
+            Assert.True(merge.HasSplitMoviesStatus);
+            merge.MergeMultiVersion = false;
+            Assert.False(merge.HasSplitMoviesStatus);
 
             var playback = new IntroSkipPlaybackOptions();
-            Assert.False(playback.HasClearIntroResult);
-            playback.ClearIntroResult.Add(new GenericListItem());
-            Assert.True(playback.HasClearIntroResult);
+            Assert.False(playback.HasClearIntroStatus);
+            playback.ClearIntroStatus = new StatusItem("Clear", "50%", ItemStatus.InProgress);
+            Assert.True(playback.HasClearIntroStatus);
 
             var fingerprint = new IntroSkipFingerprintOptions { UnlockIntroSkip = true };
-            Assert.False(fingerprint.HasFingerprintBlacklistShowsResult);
-            fingerprint.FingerprintBlacklistShowsResult.Add(new GenericListItem());
-            Assert.True(fingerprint.HasFingerprintBlacklistShowsResult);
+            Assert.False(fingerprint.HasFingerprintBlacklistShowsStatus);
+            fingerprint.FingerprintBlacklistShowsStatus = new StatusItem("Blacklist", "Show");
+            Assert.True(fingerprint.HasFingerprintBlacklistShowsStatus);
+            fingerprint.UnlockIntroSkip = false;
+            Assert.False(fingerprint.HasFingerprintBlacklistShowsStatus);
         }
 
         [Fact]
