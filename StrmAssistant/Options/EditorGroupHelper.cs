@@ -111,6 +111,20 @@ namespace StrmAssistant.Options
             to.EditorItems = (to.EditorItems ?? Array.Empty<EditorBase>()).Concat(moved).ToArray();
         }
 
+        /// <summary>把指定的编辑项从分组中移除（仅影响 UI，不改变字段存储路径）。</summary>
+        public static void RemoveItems(EditObjectContainer container, string groupName, params string[] itemNames)
+        {
+            if (container?.EditorRoot?.EditorItems == null || itemNames == null || itemNames.Length == 0) return;
+
+            var group = container.EditorRoot.EditorItems.OfType<EditorGroup>()
+                .FirstOrDefault(g => NameOrId(g, groupName));
+            if (group?.EditorItems == null) return;
+
+            group.EditorItems = group.EditorItems
+                .Where(item => !itemNames.Any(name => NameOrId(item, name)))
+                .ToArray();
+        }
+
         /// <summary>把指定编辑项按原相对顺序移到目标分组末尾。</summary>
         public static void MoveItemsToEnd(EditObjectContainer container, string groupName, params string[] itemNames)
         {

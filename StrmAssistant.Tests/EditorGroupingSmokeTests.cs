@@ -125,6 +125,8 @@ namespace StrmAssistant.Tests
             Assert.Contains(community.EditorItems, i => NameOrId(i, "EnableMdbListProviderRatings"));
             Assert.Contains(community.EditorItems, i => NameOrId(i, "MdbListProviderRatingSources"));
             var communityItems = community.EditorItems.ToList();
+            Assert.True(communityItems.FindIndex(i => NameOrId(i, "WorkflowNote")) <
+                        communityItems.FindIndex(i => NameOrId(i, "CommunityRatingSource")));
             Assert.True(communityItems.FindIndex(i => NameOrId(i, "EnableMdbListCriticRating")) <
                         communityItems.FindIndex(i => NameOrId(i, "EnableMdbListProviderRatings")));
             Assert.True(communityItems.FindIndex(i => NameOrId(i, "EnableMdbListProviderRatings")) <
@@ -212,8 +214,17 @@ namespace StrmAssistant.Tests
                 groups.Select(g => g.Name).ToArray());
 
             var network = groups.First(g => NameOrId(g, "NetworkDirectLink")).EditorItems.ToList();
-            Assert.True(network.FindIndex(i => NameOrId(i, "ProxyServerStatus")) <
-                        network.FindIndex(i => NameOrId(i, "ScrapeProxyWhitelist")));
+            Assert.DoesNotContain(network, i => NameOrId(i, "ProxyServerStatus"));
+
+            var enabled = new NetworkProxyOptions();
+            enabled.Network.EnableProxyServer = true;
+            enabled.Network.ProxyServerUrl = "http://127.0.0.1:7890";
+            enabled.Initialize();
+            var enabledContainer = (EditObjectContainer)enabled.CreateEditContainer();
+            var enabledNetwork = enabledContainer.EditorRoot.EditorItems.OfType<EditorGroup>()
+                .First(g => NameOrId(g, "NetworkDirectLink")).EditorItems.ToList();
+            Assert.True(enabledNetwork.FindIndex(i => NameOrId(i, "ProxyServerStatus")) <
+                        enabledNetwork.FindIndex(i => NameOrId(i, "ScrapeProxyWhitelist")));
         }
 
         [Fact]

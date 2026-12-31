@@ -162,6 +162,12 @@ namespace StrmAssistant.Options
                     new EditorGroupSpec(Resources.MetadataEnhanceOptions_Group_MetadataCache,
                         "MetadataCache", "MetadataCache"));
 
+                // 4.11 的 fieldset 遇到非表单控件会切块；社区评分的说明 Label 放在组首，
+                // 避免把表单字段拆成两块卡片。
+                EditorGroupHelper.MoveItemBefore(editContainer, "CommunityRating",
+                    nameof(CommunityRatingOptions.WorkflowNote),
+                    nameof(CommunityRatingOptions.CommunityRatingSource));
+
                 // 影评人评分来自 MdbList（IMDb 体系），归入社区评分组；只换 UI 位置。
                 EditorGroupHelper.MoveItems(editContainer, "DoubanAssist", "CommunityRating",
                     "EnableMdbListCriticRating");
