@@ -1,10 +1,17 @@
-# 后续计划 / Roadmap
+﻿# 后续计划 / Roadmap
 
 本文件随仓库同步，换机器 `git clone` 后即可看到。内部设计文档仍在本地 `docs/`（被 `.gitignore` 排除，不入库）。
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
+> 4.0.3.0 已发布：在线刮削新增 TheOtherDB（TODB）第三数据源与可选 Todb API Key；在线刮削（IntroDB / TheIntroDB / TODB）统一走插件网络代理设置，默认刮削白名单覆盖三源。
+>
 > 4.0.2.0 已发布：精简设置与移除多项旧功能（最低支持 Emby 4.10）、4.11 设置页排版与片头关键词黑名单适配、卡片总集数/豆瓣徽章修复、品牌行恢复 💎。下方各版本段保留当时发布记录，不改写历史。
+
+## 🚧 4.0.3.0 准备中（2026-12-31）
+
+- 功能提交 `a06d45c`：TODB 第三源（playback.theotherdb.org/api/metadata，按片长匹配版本，只取 intro/credits，系统 curl 传输规避 Cloudflare 对 .NET TLS 指纹的挑战）+ 共享 ScrapeProxy（IntroDbApi 自建 HttpClient 与 curl 子进程遵循插件代理）+ 默认刮削白名单扩展 + TodbApiKey 选项/文案对齐 Pro。
+- 当前状态：版本号/CHANGELOG/README/MIGRATIONS 已更新，等待打 tag `v4.0.3.0` 触发 CI 构建发布。
 
 ## ✅ 4.0.2.0 已发布（2026-12-31）
 

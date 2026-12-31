@@ -1,4 +1,16 @@
-# 更新日志 / Changelog
+﻿# 更新日志 / Changelog
+
+## StrmAssistantPlus v4.0.3.0（2026-12-31）
+
+✨ 新增
+
+- 在线刮削：新增 TheOtherDB（TODB）数据源，按 TMDB ID 匹配对应的播放版本，补齐片头片尾标记
+- TODB API Key：设置页新增可选密钥，填写后可提高每日使用限额
+
+⚡ 优化
+
+- 刮削代理：在线刮削（IntroDB、TheIntroDB、TODB）现在也跟随插件网络代理设置；默认刮削代理白名单覆盖这三个数据源
+- 数据源顺序：默认在 IntroDb、TheIntroDB 之后用 Todb 兜底；说明补充国内内容可把 Todb 排前
 
 ## StrmAssistantPlus v4.0.2.0（2026-12-31）
 

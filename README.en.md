@@ -1,4 +1,4 @@
-# Emby StrmAssistant Plus
+﻿# Emby StrmAssistant Plus
 
 ![logo](StrmAssistant/Properties/thumb.png "logo")
 
@@ -17,7 +17,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 | Item | Value |
 |---|---|
-| Plugin Version | **4.0.2.0** |
+| Plugin Version | **4.0.3.0** |
 | Minimum Emby Version | 4.10.0.0 |
 | Advertised Version | 4.11.0.28 |
 | Tested On | 4.10.3.0 / 4.11.0.28 |
@@ -28,7 +28,13 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
-## Latest Optimizations (v3.0.0.66 ~ v4.0.2.0)
+## Latest Optimizations (v3.0.0.66 ~ v4.0.3.0)
+
+✅ **TheOtherDB scraping source (4.0.3.0)**
+- Online scraping adds TheOtherDB (TODB): matches the right playback version by TMDB ID and fills missing intro and credits markers, used as a fallback after IntroDb and TheIntroDB by default
+- New optional "Todb API Key" setting raises the daily usage limit
+- Online scraping (IntroDb / TheIntroDB / TODB) now follows the plugin network proxy settings; the default scrape proxy whitelist covers all three sources
+
 
 ✅ **Settings cleanup and 4.11 layout fixes (4.0.2.0)**
 - Fixes the Emby 4.11 settings layout: no more large blank gaps in groups, broken empty-label selects or split groups; the proxy status banner is placed at the end of its group, the media-info persistence radio group gets a title, and the 💎 mark is restored on the brand line
@@ -206,7 +212,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 - **Fingerprint detection**: audio fingerprint extraction based on Emby's native intro detection
 - **Behavior detection**: marks intros/credits from playback behavior
-- **Online scraping**: syncs markers from IntroDB / TheIntroDB, with batch scraping by library or series
+- **Online scraping**: syncs markers from IntroDB / TheIntroDB / TheOtherDB (TODB), with batch scraping by library or series
 - **Manual control**: mark, clear, or re-detect per episode or per season
 
 ### Multi-Version
