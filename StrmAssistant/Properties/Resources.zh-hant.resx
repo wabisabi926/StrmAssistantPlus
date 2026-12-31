@@ -1880,10 +1880,10 @@
     <value>首次快進起點超過此值時，將片頭起點記為 0；範圍 30–120，預設 60。</value>
   </data>
   <data name="PluginUpdateTask_Name_Check_Plugin_Updates" xml:space="preserve">
-    <value>檢查外掛更新</value>
+    <value>神醫助手更新</value>
   </data>
   <data name="PluginUpdateTask_Description_Checks_GitHub_Releases_and_optionally_updates" xml:space="preserve">
-    <value>每週檢查官方 GitHub Release，發現新版本時只通知；請手動下載安裝。</value>
+    <value>每週檢查官方 GitHub Release，發現新版本時自動下載、校驗並替換外掛 DLL（只保留一份舊版備份），重啟 Emby 後生效；若新版本要求的 Emby 版本高於目前版本，則只通知。</value>
   </data>
   <data name="PluginUpdate_Notify_UpdateAvailable" xml:space="preserve">
     <value>發現外掛更新 {0}。</value>
@@ -1953,5 +1953,50 @@
   </data>
   <data name="ScheduledTask_Category_PluginUpdate" xml:space="preserve">
     <value>外掛更新</value>
+  </data>
+  <data name="PluginUpdate_Notify_Updated" xml:space="preserve">
+    <value>神醫助手已更新到 {0}，請重啟 Emby 生效。</value>
+  </data>
+  <data name="PluginUpdate_Notify_EmbyRequired" xml:space="preserve">
+    <value>發現新版本 {0}，但需要 Emby ≥ {1}（目前 {2}），未自動更新。請先升級 Emby。</value>
+  </data>
+  <data name="PluginUpdate_Notify_ManualUpdateRequired" xml:space="preserve">
+    <value>發現新版本 {0}，但 GitHub API 限流無法校驗下載內容，未自動更新。請手動下載安裝。</value>
+  </data>
+  <data name="PluginUpdate_Activity_Updated" xml:space="preserve">
+    <value>神醫助手已更新</value>
+  </data>
+  <data name="PluginUpdate_Error_NoAsset" xml:space="preserve">
+    <value>發布版本 {0} 中沒有符合的 DLL 資產。</value>
+  </data>
+  <data name="PluginUpdate_Error_CurrentDllNotFound" xml:space="preserve">
+    <value>無法定位目前外掛 DLL。</value>
+  </data>
+  <data name="PluginUpdate_Error_ReplaceFailed" xml:space="preserve">
+    <value>替換外掛檔案失敗，下載檔案已保留。</value>
+  </data>
+  <data name="PluginUpdate_Error_SizeMismatch" xml:space="preserve">
+    <value>下載檔案大小與發布資產不一致。</value>
+  </data>
+  <data name="PluginUpdate_Error_DigestMismatch" xml:space="preserve">
+    <value>下載檔案 SHA-256 校驗失敗。</value>
+  </data>
+  <data name="PluginUpdate_Error_AssemblyMismatch" xml:space="preserve">
+    <value>下載檔案不是目前外掛程式集。</value>
+  </data>
+  <data name="PluginUpdate_Error_VersionMismatch" xml:space="preserve">
+    <value>下載檔案版本與發布版本不一致。</value>
+  </data>
+  <data name="PluginUpdate_Error_DownloadForbidden" xml:space="preserve">
+    <value>外掛下載失敗（403/429），請檢查發布資產或代理。</value>
+  </data>
+  <data name="PluginUpdate_Error_DownloadNotFound" xml:space="preserve">
+    <value>下載網址不存在（404）：Release 資產可能已被刪除。</value>
+  </data>
+  <data name="PluginUpdate_Error_MissingDigest" xml:space="preserve">
+    <value>發布資產缺少有效 SHA-256，自動安裝已略過。請檢查資產或重試。</value>
+  </data>
+  <data name="PluginUpdate_Error_MinEmbyUnreadable" xml:space="preserve">
+    <value>無法讀取新版本要求的最低 Emby 版本，未自動更新，請手動安裝。</value>
   </data>
 </root>

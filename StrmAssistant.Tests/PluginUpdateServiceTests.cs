@@ -82,5 +82,132 @@ namespace StrmAssistant.Tests
             Assert.False(string.IsNullOrWhiteSpace(
                 PluginUpdateService.DescribeGitHubHttpError(null)));
         }
+
+        [Fact]
+        public void SelectAsset_PicksOnlyExactVersionedDll()
+        {
+            var version = new Version(5, 0, 0, 0);
+            var assets = new[]
+            {
+                new PluginReleaseAsset
+                {
+                    Name = "StrmAssistantPlus_v4.0.3.0.dll",
+                    DownloadUrl = "https://github.com/wabisabi926/StrmAssistantPlus/releases/download/v4.0.3.0/a.dll"
+                },
+                new PluginReleaseAsset
+                {
+                    Name = "StrmAssistantPlus_v5.0.0.0.dll",
+                    DownloadUrl = "https://github.com/wabisabi926/StrmAssistantPlus/releases/download/v5.0.0.0/b.dll"
+                },
+                new PluginReleaseAsset
+                {
+                    Name = "StrmAssistantLite_v5.0.0.0.dll",
+                    DownloadUrl = "https://github.com/wabisabi926/StrmAssistantPlus/releases/download/v5.0.0.0/c.dll"
+                }
+            };
+
+            var asset = PluginUpdateService.SelectAsset(assets, version);
+
+            Assert.NotNull(asset);
+            Assert.Equal("StrmAssistantPlus_v5.0.0.0.dll", asset.Name);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("StrmAssistantPlus_v5.0.0.0.zip")]
+        [InlineData("Other_v5.0.0.0.dll")]
+        public void SelectAsset_RejectsWrongName(string name)
+        {
+            var assets = new[]
+            {
+                new PluginReleaseAsset
+                {
+                    Name = name,
+                    DownloadUrl = "https://github.com/wabisabi926/StrmAssistantPlus/releases/download/v5.0.0.0/x"
+                }
+            };
+
+            Assert.Null(PluginUpdateService.SelectAsset(assets, new Version(5, 0, 0, 0)));
+        }
+
+        [Fact]
+        public void SelectAsset_RejectsRelativeOrMalformedUrl()
+        {
+            var assets = new[]
+            {
+                new PluginReleaseAsset { Name = "StrmAssistantPlus_v5.0.0.0.dll", DownloadUrl = "/relative/x.dll" }
+            };
+
+            Assert.Null(PluginUpdateService.SelectAsset(assets, new Version(5, 0, 0, 0)));
+        }
+
+        [Theory]
+        [InlineData("sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")]
+        [InlineData("0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
+            "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")]
+        public void GetDigestHex_AcceptsSha256(string digest, string expected)
+        {
+            Assert.Equal(expected, PluginUpdateService.GetDigestHex(digest));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("md5:0123456789abcdef0123456789abcdef")]
+        [InlineData("sha256:short")]
+        public void GetDigestHex_RejectsInvalid(string digest)
+        {
+            Assert.Null(PluginUpdateService.GetDigestHex(digest));
+        }
+
+        [Fact]
+        public void RequireSha256Digest_ThrowsWhenMissing()
+        {
+            var asset = new PluginReleaseAsset { Name = "StrmAssistantPlus_v5.0.0.0.dll" };
+
+            Assert.Throws<InvalidOperationException>(() => PluginUpdateService.RequireSha256Digest(asset));
+        }
+
+        [Fact]
+        public void ComputeSha256_MatchesKnownHash()
+        {
+            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(),
+                "strm-sha-test-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                System.IO.File.WriteAllText(path, "abc");
+                Assert.Equal("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                    PluginUpdateService.ComputeSha256(path));
+            }
+            finally
+            {
+                try { System.IO.File.Delete(path); } catch { }
+            }
+        }
+
+        [Fact]
+        public void ReadAssemblyVersion_AndMinEmbyVersion_ReadBuiltPluginAssembly()
+        {
+            var path = typeof(StrmAssistant.Plugin).Assembly.Location;
+            Assert.False(string.IsNullOrEmpty(path));
+            Assert.True(System.IO.File.Exists(path));
+
+            var version = PluginUpdateService.ReadAssemblyVersion(path);
+            Assert.NotNull(version);
+            Assert.True(version.Major >= 4);
+
+            Assert.True(PluginUpdateService.TryReadMinEmbyVersion(path, out var minEmby));
+            Assert.Equal(PluginUpdateService.ParseVersion(StrmAssistant.Plugin.MinRequiredEmbyVersion), minEmby);
+        }
+
+        [Fact]
+        public void ReadAssemblyVersion_MissingOrNonAssembly_ReturnsNull()
+        {
+            Assert.Null(PluginUpdateService.ReadAssemblyVersion(null));
+            Assert.Null(PluginUpdateService.ReadAssemblyVersion("C:\\nonexistent\\x.dll"));
+            Assert.False(PluginUpdateService.TryReadMinEmbyVersion("C:\\nonexistent\\x.dll", out _));
+        }
     }
 }

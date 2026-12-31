@@ -5876,5 +5876,140 @@ namespace StrmAssistant.Properties {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Activity_Updated {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Activity_Updated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_AssemblyMismatch {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_AssemblyMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_CurrentDllNotFound {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_CurrentDllNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_DigestMismatch {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_DigestMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_DownloadForbidden {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_DownloadForbidden", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_DownloadNotFound {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_DownloadNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_MinEmbyUnreadable {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_MinEmbyUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_MissingDigest {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_MissingDigest", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_NoAsset {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_NoAsset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_ReplaceFailed {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_ReplaceFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_SizeMismatch {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_SizeMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Error_VersionMismatch {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Error_VersionMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Notify_EmbyRequired {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Notify_EmbyRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Notify_ManualUpdateRequired {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Notify_ManualUpdateRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
+        public static string PluginUpdate_Notify_Updated {
+            get {
+                return ResourceManager.GetString("PluginUpdate_Notify_Updated", resourceCulture);
+            }
+        }
+
     }
 }
