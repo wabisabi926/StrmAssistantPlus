@@ -40,13 +40,17 @@ namespace StrmAssistant.Options
                     new EditorGroupSpec(Resources.MetadataEnhanceOptions_Group_AltMovieDb,
                         "TmdbReplacement", "TmdbReplacement"));
 
-                // 4.11 的 fieldset 会按非表单控件（StatusItem）把组切成多个块；代理关闭时
-                // 隐藏的状态条夹在中间会留下一条空白带，因此未显示状态时直接从 EditorItems 移除。
+                // 4.11 的 fieldset 会按非表单控件（StatusItem）把组切成多个 fieldset-fields 卡片：
+                // 关闭代理时隐藏的状态条夹在中间会留下空白带，直接从 EditorItems 移除；
+                // 显示状态时两版统一移到组尾，避免把表单字段切成两张卡片（4.10 仅位置变化）。
                 if (!Network.ShowProxyServerStatus)
                 {
                     EditorGroupHelper.RemoveItems(editContainer, "NetworkDirectLink",
                         nameof(NetworkOptions.ProxyServerStatus));
                 }
+
+                EditorGroupHelper.MoveItemsToEnd(editContainer, "NetworkDirectLink",
+                    nameof(NetworkOptions.ProxyServerStatus));
 
                 LocalizationHelper.ApplyDescriptions(editContainer, this);
             }

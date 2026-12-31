@@ -99,6 +99,14 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
+        public void ReplaceUnplayedWithTotal_UsesCountIndicatorSelector()
+        {
+            var source = ReadSource("StrmAssistant/Web/Resources/strmassistant.js");
+
+            Assert.Contains("card.querySelector('.countIndicator')", source);
+        }
+
+        [Fact]
         public void SettingsStyle_HidesEmptySubtitleWithoutSearchOrCleanupScript()
         {
             var source = ReadSource("StrmAssistant/Web/Resources/strmassistant.js");

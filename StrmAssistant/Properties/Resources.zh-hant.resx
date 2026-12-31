@@ -427,6 +427,9 @@
   <data name="MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Save_and_restore_song_metadata_and_enable_audio_catchup__Default_is_OFF_" xml:space="preserve">
     <value>儲存並還原歌曲名稱、專輯、演出者、類型、音軌編號、光碟編號、年份與 Provider ID；開啟後音訊納入自動補漏。預設為關閉。</value>
   </data>
+  <data name="MediaInfoPersistOptions_PersistMediaInfoMode_Media_Info_Persistence" xml:space="preserve">
+    <value>媒體資訊持久化</value>
+  </data>
   <data name="MediaInfoExtractOptions_MediaInfoJsonRootFolder_MediaInfo_Json_Root_Folder" xml:space="preserve">
     <value>媒體資訊 JSON 目錄</value>
   </data>

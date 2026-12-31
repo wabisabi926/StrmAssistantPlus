@@ -5717,6 +5717,15 @@ namespace StrmAssistant.Properties {
         /// <summary>
         ///   Looks up a localized string.
         /// </summary>
+        public static string MediaInfoPersistOptions_PersistMediaInfoMode_Media_Info_Persistence {
+            get {
+                return ResourceManager.GetString("MediaInfoPersistOptions_PersistMediaInfoMode_Media_Info_Persistence", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string.
+        /// </summary>
         public static string MetadataEnhanceOptions_EnableMdbListProviderRatings_Description {
             get {
                 return ResourceManager.GetString("MetadataEnhanceOptions_EnableMdbListProviderRatings_Description", resourceCulture);

@@ -27,7 +27,7 @@ namespace StrmAssistant.Options
         [Browsable(false)]
         public List<EditorRadioOption> PersistMediaInfoOptionList { get; set; } = new List<EditorRadioOption>();
 
-        [DisplayName("")]
+        [DisplayNameL("MediaInfoPersistOptions_PersistMediaInfoMode_Media_Info_Persistence", typeof(Resources))]
         [SelectItemsSource(nameof(PersistMediaInfoOptionList))]
         [SelectShowRadioGroup]
         public string PersistMediaInfoMode { get; set; } =

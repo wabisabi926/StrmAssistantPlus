@@ -100,7 +100,10 @@ namespace StrmAssistant.Tests
             Assert.Contains(perf.EditorItems, i => NameOrId(i, "ImageExtractionTimeoutMultiplier"));
 
             var persist = groups.First(g => NameOrId(g, "MediaInfoPersist"));
-            Assert.Contains(persist.EditorItems, i => i.Id == "MediaInfoPersist.PersistMediaInfoMode");
+            var persistMode = persist.EditorItems.FirstOrDefault(i => i.Id == "MediaInfoPersist.PersistMediaInfoMode");
+            Assert.NotNull(persistMode);
+            Assert.Equal(Resources.MediaInfoPersistOptions_PersistMediaInfoMode_Media_Info_Persistence,
+                persistMode.DisplayName);
             Assert.Equal("MediaInfoPersist.ClearEmbeddedMetadata", persist.EditorItems.Last().Id);
             Assert.DoesNotContain(persist.EditorItems, i => NameOrId(i, "EnableImageCapture"));
 
@@ -223,8 +226,8 @@ namespace StrmAssistant.Tests
             var enabledContainer = (EditObjectContainer)enabled.CreateEditContainer();
             var enabledNetwork = enabledContainer.EditorRoot.EditorItems.OfType<EditorGroup>()
                 .First(g => NameOrId(g, "NetworkDirectLink")).EditorItems.ToList();
-            Assert.True(enabledNetwork.FindIndex(i => NameOrId(i, "ProxyServerStatus")) <
-                        enabledNetwork.FindIndex(i => NameOrId(i, "ScrapeProxyWhitelist")));
+            Assert.True(enabledNetwork.Count > 0);
+            Assert.True(NameOrId(enabledNetwork.Last(), "ProxyServerStatus"));
         }
 
         [Fact]

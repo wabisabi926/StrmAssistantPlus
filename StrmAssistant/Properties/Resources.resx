@@ -505,6 +505,9 @@
   <data name="MediaInfoPersistOptions_EnableAudioMetadataSnapshot_Save_and_restore_song_metadata_and_enable_audio_catchup__Default_is_OFF_" xml:space="preserve">
     <value>Saves and restores track name, album, artists, genres, track and disc numbers, year, and provider IDs; enables audio catch-up when turned on. Default is off.</value>
   </data>
+  <data name="MediaInfoPersistOptions_PersistMediaInfoMode_Media_Info_Persistence" xml:space="preserve">
+    <value>Media Info Persistence</value>
+  </data>
   <data name="MediaInfoExtractOptions_MediaInfoJsonRootFolder_MediaInfo_Json_Root_Folder" xml:space="preserve">
     <value>MediaInfo JSON Folder</value>
   </data>

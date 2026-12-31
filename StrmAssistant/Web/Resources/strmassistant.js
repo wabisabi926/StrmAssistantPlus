@@ -1017,7 +1017,11 @@ define([
                         const total = byId[card.getAttribute('data-id')];
                         if (total === undefined) { card.setAttribute('data-sa-total', '1'); return; }
                         card.setAttribute('data-sa-total', '1');
-                        const ind = card.querySelector('.cardIndicators .indicator') ||
+                        // Emby 4.10/4.11 的未看集数指示器 class 为 countIndicator
+                        // （getPlayedIndicatorHtml(item, 'cardIndicator card') 生成）；
+                        // 保留旧 .cardIndicators .indicator / .indicator 兜底，兼容更早版本。
+                        const ind = card.querySelector('.countIndicator') ||
+                            card.querySelector('.cardIndicators .indicator') ||
                             card.querySelector('.indicator');
                         if (ind && /^\d+$/.test((ind.textContent || '').trim())) {
                             ind.textContent = total;
