@@ -4,14 +4,20 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
+> 4.0.4.0 已发布：计划任务「神医助手更新」恢复自动下载校验替换，仅保留一份旧版备份，支持跨主版本（带最低 Emby 版本检查）。
+>
 > 4.0.3.0 已发布：在线刮削新增 TheOtherDB（TODB）第三数据源与可选 Todb API Key；在线刮削（IntroDB / TheIntroDB / TODB）统一走插件网络代理设置，默认刮削白名单覆盖三源。
 >
 > 4.0.2.0 已发布：精简设置与移除多项旧功能（最低支持 Emby 4.10）、4.11 设置页排版与片头关键词黑名单适配、卡片总集数/豆瓣徽章修复、品牌行恢复 💎。下方各版本段保留当时发布记录，不改写历史。
 
-## 🚧 4.0.4.0 准备中（2026-12-31）
+## ✅ 4.0.4.0 已发布（2026-12-31）
 
-- 功能提交 `6719f0f`：在线更新任务恢复自动下载、校验、备份替换；计划任务更名为「神医助手更新」；备份只保留 1 份；跨主版本更新带 `MinRequiredEmbyVersion` 兼容性检查；磁盘已是新版时跳过防重复替换；API 限流回退无摘要时只通知。
-- 当前状态：版本号/CHANGELOG/README/MIGRATIONS 已更新，等待打 tag `v4.0.4.0` 触发 CI 构建发布。
+- 用户确认发版后打 tag `v4.0.4.0`（指向 `53f4747`），Build Plugin [`52981883830`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52981883830) 与 Test [`52981877127`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52981877127) 均成功；CI 校验 `v4.0.4.0 == v + csproj Version`。
+- Release [`StrmAssistantPlus v4.0.4.0`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.4.0) 已发布，资产 `StrmAssistantPlus_v4.0.4.0.dll`（8,375,296 B，SHA-256 `44503c842404d4ec7d6cc84cb9c30e08f11b05f3f83001eb7f7f9c5b3ecfa227`，与发布 digest 一致）。
+- 本地候选 8,373,760 B / SHA-256 `606b5710ba48176fbd999c456358d1c4e70ba5b6ad5452535415989a13157902`（CI 构建环境差异）。
+- 变更：计划任务「检查插件更新」更名「神医助手更新」并恢复自动更新（下载→大小/SHA-256/程序集名/版本校验→备份替换→提示重启，不自动重启）；备份只保留 1 份（含清理旧手工 .bak）；跨主版本同样更新，替换前读取新 DLL 的 `MinRequiredEmbyVersion`，当前 Emby 不满足或无法读取时只通知；磁盘已是新版时跳过防重复替换；GitHub API 限流回退页面无摘要时只通知手动更新。
+- 验证：972/972 测试通过，Release 0 警告 0 错误；4.11 停用 Lite（改名 `StrmAssistantLite.dll.bak`），4.10.3.0 / 4.11.0.28 仅加载 Plus 且 Healthy 34 patches，任务列表仅一个「神医助手更新」；4.10 真实在线更新端到端（临时 4.0.2.0 测试版→下载官方 v4.0.3.0 资产 200→校验替换→备份 4.0.2.0→清理 5 份旧备份只留 1 份→重复触发走“磁盘已是新版等待重启”跳过），测完已恢复最终新构建。
+- 代码提交：`6719f0f`（功能）、`53f4747`（版本准备）、docs 发布记录提交。
 
 ## ✅ 4.0.3.0 已发布（2026-12-31）
 
