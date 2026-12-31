@@ -107,6 +107,18 @@ namespace StrmAssistant.Tests
         }
 
         [Fact]
+        public void DoubanBadge_FallbackUsesDetailMediaInfoAnchors()
+        {
+            var source = ReadSource("StrmAssistant/Web/Resources/strmassistant.js");
+
+            Assert.Contains(".detail-mediaInfoPrimary", source);
+            Assert.Contains(".detail-mediaInfoSecondary", source);
+            Assert.DoesNotContain(".itemMiscInfo-primary", source);
+            Assert.DoesNotContain(".itemMiscInfo'", source);
+            Assert.DoesNotContain(".infoWrapper", source);
+        }
+
+        [Fact]
         public void SettingsStyle_HidesEmptySubtitleWithoutSearchOrCleanupScript()
         {
             var source = ReadSource("StrmAssistant/Web/Resources/strmassistant.js");

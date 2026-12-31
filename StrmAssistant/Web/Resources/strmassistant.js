@@ -596,10 +596,12 @@ define([
                 const star = page.querySelector('.starRatingContainer');
                 const critic = page.querySelector('.mediaInfoCriticRating');
                 const anchor = critic || star;
-                // 补位锚点：两个原生评分都缺失时，插到详情页信息区开头
-                const fallback = page.querySelector('.itemMiscInfo-primary') ||
-                    page.querySelector('.itemMiscInfo') ||
-                    page.querySelector('.infoWrapper');
+                // 补位锚点：两个原生评分都缺失时，插到详情页主信息行开头。
+                // 旧版 itemMiscInfo 系列与 infoWrapper 兜底在 4.10/4.11 已不存在；
+                // 两版详情页真实信息容器是 .detail-mediaInfoPrimary / .detail-mediaInfoSecondary。
+                const primary = page.querySelector('.detail-mediaInfoPrimary');
+                const fallback = (primary && !primary.classList.contains('hide') ? primary : null) ||
+                    page.querySelector('.detail-mediaInfoSecondary');
 
                 let badge = page.querySelector('.' + DOUBAN_BADGE_CLASS);
                 if (!badge) {
