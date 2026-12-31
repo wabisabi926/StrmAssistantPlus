@@ -8,10 +8,15 @@
 >
 > 4.0.2.0 已发布：精简设置与移除多项旧功能（最低支持 Emby 4.10）、4.11 设置页排版与片头关键词黑名单适配、卡片总集数/豆瓣徽章修复、品牌行恢复 💎。下方各版本段保留当时发布记录，不改写历史。
 
-## 🚧 4.0.3.0 准备中（2026-12-31）
+## ✅ 4.0.3.0 已发布（2026-12-31）
 
-- 功能提交 `a06d45c`：TODB 第三源（playback.theotherdb.org/api/metadata，按片长匹配版本，只取 intro/credits，系统 curl 传输规避 Cloudflare 对 .NET TLS 指纹的挑战）+ 共享 ScrapeProxy（IntroDbApi 自建 HttpClient 与 curl 子进程遵循插件代理）+ 默认刮削白名单扩展 + TodbApiKey 选项/文案对齐 Pro。
-- 当前状态：版本号/CHANGELOG/README/MIGRATIONS 已更新，等待打 tag `v4.0.3.0` 触发 CI 构建发布。
+- 用户确认发版后打 tag `v4.0.3.0`（指向 `746d67f`），Build Plugin [`52951898536`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52951898536) 与 Test [`52951883848`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52951883848) 均成功；CI 校验 `v4.0.3.0 == v + csproj Version`。
+- Release [`StrmAssistantPlus v4.0.3.0`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.3.0) 已发布，资产 `StrmAssistantPlus_v4.0.3.0.dll`（8,353,280 B，SHA-256 `eac7491a7f5935e83b2a4b2a153208b0fd0ad251cd64d60598417f8d8c4f02bc`），FileVersion 与 ProductVersion 均为 4.0.3.0。
+- 本地候选 8,351,744 B / SHA-256 `ac9da7ed70b95465478cb9d09f9ce9a6301f1b907e509818bb3803b6a93fc06f`（CI 构建环境差异，与 4.0.1.6–4.0.2.0 同现象）；两端版本元数据一致。
+- 变更：在线刮削新增 TheOtherDB（TODB）第三源（TMDB 定位、按片长匹配播放版本、只映射 intro/credits、秒转毫秒）；新增可选 `TodbApiKey`；新增 `ScrapeProxy` 共享代理解析，IntroDbApi 自建 HttpClient 与 curl 子进程均遵循插件 Global/ScrapeOnly 白名单；默认刮削白名单追加 `introdb.app`、`theintrodb.org`、`theotherdb.org`（旧默认值自动升级）；TODB 请求优先系统 curl 规避 Cloudflare 对 .NET TLS 指纹的挑战。
+- 验证：944/944 测试通过，Release 0 警告 0 错误；4.10.3.0 / 4.11.0.28 实机端到端均 `Requests: Todb=167, IntroDb=57, Tidb=53`、164 集写入标记、TODB 0 失败；本地测试代理实机抓包三源 `CONNECT` 均走插件代理。
+- 代码提交：`a06d45c`（功能）、`746d67f`（版本准备）、docs 发布记录提交。
+- 待用户配合：ARM64 NAS 实机 DLL 哈希与完整功能一致性核对，4.0.3.0 未做 ARM64 实机复验。
 
 ## ✅ 4.0.2.0 已发布（2026-12-31）
 
