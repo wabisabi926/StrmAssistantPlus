@@ -11,9 +11,9 @@ namespace StrmAssistant.Tests
         private const string Baseline = StrmAssistant.Plugin.AdvertisedEmbyVersion;
 
         [Theory]
-        [InlineData("zh-CN", "插件版本：v{0}；Emby 适配基线：" + Baseline)]
-        [InlineData("zh-Hant", "外掛版本：v{0}；Emby 適配基準：" + Baseline)]
-        [InlineData("en-US", "Plugin: v{0}; Emby compatibility baseline: " + Baseline)]
+        [InlineData("zh-CN", "插件版本：v{0} 💎 Emby 适配基线：" + Baseline)]
+        [InlineData("zh-Hant", "外掛版本：v{0} 💎 Emby 適配基準：" + Baseline)]
+        [InlineData("en-US", "Plugin: v{0} 💎 Emby compatibility baseline: " + Baseline)]
         public void BrandLine_UsesLocalizedProfessionalFormat(string cultureName, string template)
         {
             var original = CultureInfo.CurrentUICulture;
@@ -23,7 +23,7 @@ namespace StrmAssistant.Tests
                 var text = new BrandOptions().PluginVersion.Text;
 
                 Assert.Equal(string.Format(template, AboutOptions.GetVersion()), text);
-                Assert.DoesNotContain("💎", text);
+                Assert.Contains("💎", text);
                 Assert.DoesNotContain("｜", text);
                 Assert.DoesNotContain(" | ", text);
                 Assert.DoesNotContain("+", text);

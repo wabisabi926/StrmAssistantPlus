@@ -99,7 +99,7 @@
     <value>剧集/混合库；留空包含全部。</value>
   </data>
   <data name="BrandOptions_PluginVersion" xml:space="preserve">
-    <value>插件版本：v{0}；Emby 适配基线：{1}</value>
+    <value>插件版本：v{0} 💎 Emby 适配基线：{1}</value>
   </data>
   <data name="PluginOptions_EditorTitle_Strm_Assistant" xml:space="preserve">
     <value>神医助手 Plus</value>

@@ -186,7 +186,7 @@
     <value>TV and mixed libraries; leave blank to include all.</value>
   </data>
   <data name="BrandOptions_PluginVersion" xml:space="preserve">
-    <value>Plugin: v{0}; Emby compatibility baseline: {1}</value>
+    <value>Plugin: v{0} 💎 Emby compatibility baseline: {1}</value>
   </data>
   <data name="PluginOptions_EditorTitle_Strm_Assistant" xml:space="preserve">
     <value>StrmAssistant Plus</value>
