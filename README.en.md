@@ -17,7 +17,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 | Item | Value |
 |---|---|
-| Plugin Version | **4.0.1.11** |
+| Plugin Version | **4.0.2.0** |
 | Minimum Emby Version | 4.10.0.0 |
 | Advertised Version | 4.11.0.28 |
 | Tested On | 4.10.3.0 / 4.11.0.28 |
@@ -28,7 +28,13 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
-## Latest Optimizations (v3.0.0.66 ~ v4.0.1.11)
+## Latest Optimizations (v3.0.0.66 ~ v4.0.2.0)
+
+✅ **Settings cleanup and 4.11 layout fixes (4.0.2.0)**
+- Fixes the Emby 4.11 settings layout: no more large blank gaps in groups, broken empty-label selects or split groups; the proxy status banner is placed at the end of its group, the media-info persistence radio group gets a title, and the 💎 mark is restored on the brand line
+- Fixes the series-card "total episodes" badge and the Douban rating badge fallback on item pages; the intro-detection keyword blacklist works again on Emby 4.11
+- Simplifies settings and drops legacy features: dry-run mode, config export/import, auto-download/GitHub settings for plugin updates, Douban open-platform access token, and home-page shortcut buttons; minimum supported Emby is now 4.10 (4.9 and earlier are no longer supported)
+
 
 ✅ **Music direct link and media check noise reduction (4.0.1.11)**
 - Multichannel STRM music is no longer misjudged as direct-play for HLS/transcoding requests; Emby transcodes it while keeping source channels, and the "Multichannel Audio Compatibility" switch is removed
