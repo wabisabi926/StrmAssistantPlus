@@ -4,16 +4,22 @@
 
 约定：完成一项就删掉对应小节，并把行为变更写进 `CHANGELOG.md`。
 
+> 4.0.4.1 已发布：在线刮削文案对齐 TheOtherDB（启用说明/API Key 名称与说明），默认数据源顺序调整为 IntroDb,Todb,Tidb，旧默认自动归一。
+>
 > 4.0.4.0 已发布：计划任务「神医助手更新」恢复自动下载校验替换，仅保留一份旧版备份，支持跨主版本（带最低 Emby 版本检查）。
 >
 > 4.0.3.0 已发布：在线刮削新增 TheOtherDB（TODB）第三数据源与可选 Todb API Key；在线刮削（IntroDB / TheIntroDB / TODB）统一走插件网络代理设置，默认刮削白名单覆盖三源。
 >
 > 4.0.2.0 已发布：精简设置与移除多项旧功能（最低支持 Emby 4.10）、4.11 设置页排版与片头关键词黑名单适配、卡片总集数/豆瓣徽章修复、品牌行恢复 💎。下方各版本段保留当时发布记录，不改写历史。
 
-## 🚧 4.0.4.1 准备中（2027-01-01）
+## ✅ 4.0.4.1 已发布（2027-01-01）
 
-- 功能提交 `c84d35e`：在线刮削文案对齐 TheOtherDB（启用说明 / TheOtherDB API Key 名称与说明 / 默认顺序说明）；`DefaultUnifiedProviders` 改为 `IntroDb,Todb,Tidb`，旧默认配置自动归一，自定义顺序保留。
-- 当前状态：版本号/CHANGELOG/README/MIGRATIONS 已更新，等待打 tag `v4.0.4.1` 触发 CI 构建发布。
+- 用户确认发版后打 tag `v4.0.4.1`（指向 `508da4b`），Build Plugin [`53091234563`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/53091234563) 与 Test [`53091225765`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/53091225765) 均成功；CI 校验 `v4.0.4.1 == v + csproj Version`。
+- Release [`StrmAssistantPlus v4.0.4.1`](https://github.com/wabisabi926/StrmAssistantPlus/releases/tag/v4.0.4.1) 已发布，资产 `StrmAssistantPlus_v4.0.4.1.dll`（8,375,296 B，SHA-256 `011325d999ddc0ceac1f0a4c61f3d981e9cf18365be10699449f09b1d46e42d5`，与发布 digest 一致）。
+- 本地候选 8,373,760 B / SHA-256 `98dfbe9806bc230bed4b72e7fc0d216afd8dcfa8cbe768941f4b956f576467d3`（CI 构建环境差异）。
+- 变更：在线刮削文案对齐 TheOtherDB（启用说明改为从 TheOtherDB、IntroDB、TheIntroDB 补齐；密钥项更名 TheOtherDB API Key，说明与前两源统一）；默认数据源顺序改为 IntroDb,Todb,Tidb（国内建议 Todb,IntroDb,Tidb）；旧默认 IntroDb,Tidb 与 IntroDb,Tidb,Todb 自动归一，自定义顺序保留。
+- 验证：975/975 测试通过，Release 0 警告 0 错误；4.10.3.0 实机设置页 4 条新文案全部生效、旧文案消失（4.11 留给 Lite 实机测试，未动）。
+- 代码提交：`c84d35e`（文案与默认顺序）、`508da4b`（版本准备）、docs 发布记录提交。
 
 ## ✅ 4.0.4.0 已发布（2026-12-31）
 
