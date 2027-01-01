@@ -1,5 +1,13 @@
 ﻿# 更新日志 / Changelog
 
+## StrmAssistantPlus v4.0.4.1（2027-01-01）
+
+⚡ 优化
+
+- 在线刮削文案：「启用在线刮削」说明改为从 TheOtherDB、IntroDB、TheIntroDB 补齐缺失标记
+- 密钥项更名为「TheOtherDB API Key」，说明与前两个源统一（TheOtherDB（TODB）的 Key，按 TMDb ID 查询；留空使用公共限额）
+- 默认数据源顺序调整为 IntroDb,Todb,Tidb（国内内容建议 Todb,IntroDb,Tidb）；旧默认 IntroDb,Tidb 与 IntroDb,Tidb,Todb 自动归一，自定义顺序不变
+
 ## StrmAssistantPlus v4.0.4.0（2026-12-31）
 
 ✨ 新增

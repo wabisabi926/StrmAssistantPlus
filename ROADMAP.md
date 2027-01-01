@@ -10,6 +10,11 @@
 >
 > 4.0.2.0 已发布：精简设置与移除多项旧功能（最低支持 Emby 4.10）、4.11 设置页排版与片头关键词黑名单适配、卡片总集数/豆瓣徽章修复、品牌行恢复 💎。下方各版本段保留当时发布记录，不改写历史。
 
+## 🚧 4.0.4.1 准备中（2027-01-01）
+
+- 功能提交 `c84d35e`：在线刮削文案对齐 TheOtherDB（启用说明 / TheOtherDB API Key 名称与说明 / 默认顺序说明）；`DefaultUnifiedProviders` 改为 `IntroDb,Todb,Tidb`，旧默认配置自动归一，自定义顺序保留。
+- 当前状态：版本号/CHANGELOG/README/MIGRATIONS 已更新，等待打 tag `v4.0.4.1` 触发 CI 构建发布。
+
 ## ✅ 4.0.4.0 已发布（2026-12-31）
 
 - 用户确认发版后打 tag `v4.0.4.0`（指向 `53f4747`），Build Plugin [`52981883830`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52981883830) 与 Test [`52981877127`](https://github.com/wabisabi926/StrmAssistantPlus/actions/runs/52981877127) 均成功；CI 校验 `v4.0.4.0 == v + csproj Version`。

@@ -17,7 +17,7 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 | Item | Value |
 |---|---|
-| Plugin Version | **4.0.4.0** |
+| Plugin Version | **4.0.4.1** |
 | Minimum Emby Version | 4.10.0.0 |
 | Advertised Version | 4.11.0.28 |
 | Tested On | 4.10.3.0 / 4.11.0.28 |
@@ -28,7 +28,12 @@ Community Edition based on StrmAssistant, continuously adapted to the latest Emb
 
 > **Before upgrading to 4.0**: legacy config migrations are no longer bundled. Direct upgrade is supported only from **3.0.0.78 or later**. If you are on an older version, install 3.0.0.78 and start Emby once to complete the migration, then upgrade to 4.0.
 
-## Latest Optimizations (v3.0.0.66 ~ v4.0.4.0)
+## Latest Optimizations (v3.0.0.66 ~ v4.0.4.1)
+
+✅ **Online scraping wording and default order (4.0.4.1)**
+- "Enable online scraping" now describes filling markers from TheOtherDB, IntroDB and TheIntroDB; the key field is renamed "TheOtherDB API Key" with the same description style as the other two sources
+- Default provider order is now IntroDb,Todb,Tidb (for Chinese content, Todb,IntroDb,Tidb); legacy defaults are normalized automatically, custom orders stay unchanged
+
 
 ✅ **Automatic plugin updates (4.0.4.0)**
 - The "Strm Assistant Update" scheduled task now downloads, verifies and replaces the plugin DLL automatically when a newer release is available, and asks to restart Emby; one old backup is kept
