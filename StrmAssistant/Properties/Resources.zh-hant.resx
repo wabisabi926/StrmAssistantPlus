@@ -1172,7 +1172,7 @@
     <value>啟用線上刮削</value>
   </data>
   <data name="IntroSkipOptions_EnableIntroDbScrape_Scrape_intro_credits_markers_from_TheIntroDB_when_refreshing_series_or_movies__fill_missing_only__Default_is_OFF_" xml:space="preserve">
-    <value>從 IntroDB、TheIntroDB 補齊缺失標記。預設關閉。</value>
+    <value>從 TheOtherDB、IntroDB、TheIntroDB 補齊缺失標記。預設關閉。</value>
   </data>
   <data name="IntroSkipOptions_ScrapeLibraryScope_Scrape_Library_Scope" xml:space="preserve">
     <value>刮削媒體庫</value>
@@ -1199,16 +1199,16 @@
     <value>TheIntroDB（TIDB）的 Key，按 TMDb ID 查詢；留空使用公共限額。</value>
   </data>
   <data name="IntroSkipOptions_TodbApiKey_TODB_API_Key" xml:space="preserve">
-    <value>Todb API Key</value>
+    <value>TheOtherDB API Key</value>
   </data>
   <data name="IntroSkipOptions_TodbApiKey_TheOtherDB_PlayBack_API_key_optional__sent_via_Bearer_auth_to_raise_the_rate_limit__Default_is_empty_" xml:space="preserve">
-    <value>可選，提供 API Key 可提高每日使用限額。預設留空。</value>
+    <value>TheOtherDB（TODB）的 Key，按 TMDb ID 查詢；留空使用公共限額。</value>
   </data>
   <data name="IntroSkipOptions_UnifiedIntroDbProviders_Unified_IntroDb_Providers" xml:space="preserve">
     <value>資料源順序</value>
   </data>
   <data name="IntroSkipOptions_UnifiedIntroDbProviders_Tried_in_order_until_one_succeeds__Default_is_IntroDb_Tidb_" xml:space="preserve">
-    <value>查詢順序。第一個同時提供片頭與片尾的來源會整條採用；都沒有完整資料時才按欄位互補。留空 = IntroDb,Tidb,Todb（電影始終先查 TheIntroDB）。國內內容建議把 Todb 排前，如 Todb,Tidb,IntroDb。</value>
+    <value>查詢順序。第一個同時提供片頭與片尾的來源會整條採用；都沒有完整資料時才按欄位互補。留空 = IntroDb,Todb,Tidb（電影始終先查 TheIntroDB）。國內內容建議把 Todb 排前，如 Todb,IntroDb,Tidb。</value>
   </data>
   <data name="ScrapeIntroDbTask_Name_Scrape_Intro_Credits_from_IntroDb" xml:space="preserve">
     <value>刮削片頭片尾標記</value>

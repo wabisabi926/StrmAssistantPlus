@@ -171,7 +171,7 @@ namespace StrmAssistant.Tests
         {
             var providers = IntroDbApi.ParseUnifiedProviders(string.Empty);
 
-            Assert.Equal(new[] { "IntroDb", "Tidb", "Todb" }, providers);
+            Assert.Equal(new[] { "IntroDb", "Todb", "Tidb" }, providers);
         }
 
         [Fact]
@@ -182,12 +182,24 @@ namespace StrmAssistant.Tests
             Assert.Equal(new[] { "Todb" }, providers);
         }
 
-        [Fact]
-        public void ParseUnifiedProviders_LegacyDefaultAddsTodbFallback()
+        [Theory]
+        [InlineData("IntroDb,Tidb")]
+        [InlineData("IntroDb,Tidb,Todb")]
+        [InlineData("introdb, TIDB, todb")]
+        public void ParseUnifiedProviders_LegacyDefaultsNormalizeToNewDefault(string raw)
         {
-            var providers = IntroDbApi.ParseUnifiedProviders("IntroDb,Tidb");
+            var providers = IntroDbApi.ParseUnifiedProviders(raw);
 
-            Assert.Equal(new[] { "IntroDb", "Tidb", "Todb" }, providers);
+            Assert.Equal(new[] { "IntroDb", "Todb", "Tidb" }, providers);
+        }
+
+        [Fact]
+        public void ParseUnifiedProviders_KeepsNewDefaultAndCustomOrder()
+        {
+            Assert.Equal(new[] { "IntroDb", "Todb", "Tidb" },
+                IntroDbApi.ParseUnifiedProviders("IntroDb,Todb,Tidb"));
+            Assert.Equal(new[] { "Todb", "IntroDb", "Tidb" },
+                IntroDbApi.ParseUnifiedProviders("Todb,IntroDb,Tidb"));
         }
 
         [Fact]

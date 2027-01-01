@@ -59,8 +59,11 @@ namespace StrmAssistant.Common
         private const double TodbRuntimeToleranceSeconds = 5.0;
         private const double TodbRuntimeTolerancePercent = 0.01;
 
-        /// <summary>默认数据源顺序。历史配置里的 "IntroDb,Tidb" 视为旧默认值，自动补上 Todb 兜底。</summary>
-        internal const string DefaultUnifiedProviders = "IntroDb,Tidb,Todb";
+        /// <summary>
+        /// 默认数据源顺序。历史默认 "IntroDb,Tidb" 与 4.0.3–4.0.4 的默认 "IntroDb,Tidb,Todb"
+        /// 解析时自动归一为新默认顺序。
+        /// </summary>
+        internal const string DefaultUnifiedProviders = "IntroDb,Todb,Tidb";
 
         /// <summary>命中 429 后的冷却窗口，避免在限流期间继续打点。</summary>
         private static readonly TimeSpan RateLimitCooldown = TimeSpan.FromSeconds(10);
@@ -412,8 +415,9 @@ namespace StrmAssistant.Common
         }
 
         /// <summary>
-        /// 解析配置的源顺序。空配置用默认值；配置正好是历史默认 "IntroDb,Tidb" 时补上 Todb 兜底
-        /// （Todb 只在前面的源缺数据时才生效）。不再偷偷补上其余未配置的源（允许真正的单源）。
+        /// 解析配置的源顺序。空配置用默认值；历史默认 "IntroDb,Tidb" 与 4.0.3–4.0.4 的默认
+        /// "IntroDb,Tidb,Todb" 归一为新默认顺序（Todb 排第二，Tidb 兜底）。
+        /// 不再偷偷补上其余未配置的源（允许真正的单源）。
         /// </summary>
         internal static List<string> ParseUnifiedProviders(string raw)
         {
@@ -437,10 +441,14 @@ namespace StrmAssistant.Common
                 return DefaultUnifiedProviders.Split(',').ToList();
             }
 
-            if (list.Count == 2 && list[0] == "IntroDb" && list[1] == "Tidb")
+            var isLegacyDefault =
+                (list.Count == 2 && list[0] == "IntroDb" && list[1] == "Tidb") ||
+                (list.Count == 3 && list[0] == "IntroDb" && list[1] == "Tidb" && list[2] == "Todb");
+
+            if (isLegacyDefault)
             {
-                // 历史默认配置升级：Todb 只做兜底，不改变前面源的命中结果。
-                list.Add("Todb");
+                // 历史默认配置归一到新默认顺序；用户自定义的其他顺序保持不变。
+                return DefaultUnifiedProviders.Split(',').ToList();
             }
 
             return list;
